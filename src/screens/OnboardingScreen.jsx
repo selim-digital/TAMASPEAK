@@ -29,7 +29,7 @@ const REASON_STEP = {
   options: [
     { value: 'racines', icone: 'sprout', label: 'Mes racines & ma famille' },
     { value: 'proches', icone: 'chat', label: 'Parler avec mes proches' },
-    { value: 'culture', icone: 'book', label: 'La culture amazighe' },
+    { value: 'culture', icone: 'yaz', label: 'La culture amazighe' },
     { value: 'defi', icone: 'target', label: 'Le plaisir d’apprendre' },
   ],
 }
@@ -387,7 +387,12 @@ export function OnboardingScreen({ hasProfile = false, presetLang = null, onFini
                 selected === o.value ? 'border-turquoise bg-turquoise/10 text-turquoise-deep' : 'border-line bg-cream text-ink'
               }`}
             >
-              {o.icone && <Icon name={o.icone} size={18} className="mr-2 align-[-3px]" />}
+              {/* The yaz is not a pictogram like the others: it is the sign of the culture itself. */}
+              {o.icone === 'yaz' ? (
+                <span className="tifinagh mr-2 inline-block w-[1.125rem] text-center font-extrabold" aria-hidden="true">ⵣ</span>
+              ) : (
+                o.icone && <Icon name={o.icone} size={18} className="mr-2 align-[-3px]" />
+              )}
               {o.label}
             </button>
           ))}
