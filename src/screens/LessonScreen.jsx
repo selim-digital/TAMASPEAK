@@ -12,6 +12,7 @@ import { hasVoice } from '../lib/speakerVoice.js'
 import { trouverEmprunt } from '../data/emprunts.js'
 import { dejaVu, marquerVu } from '../lib/emprunts.js'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 const PRAISES = ['Igerrez !', 'Yelha !', 'Bravo !', 'Excellent !', 'Continue !']
@@ -30,7 +31,7 @@ function QuiParle({ member }) {
       <div className="fam-anim flex-none" aria-hidden="true">
         <member.Comp height={44} />
       </div>
-      <span className="text-[11px] font-extrabold text-turquoise-deep">{member.name}</span>
+      <span className="text-caption font-extrabold text-turquoise-deep">{member.name}</span>
     </div>
   )
 }
@@ -60,14 +61,14 @@ function SpeakerButton({ onPlay, big }) {
 function AudioBadge({ mode }) {
   if (mode === 'contrib')
     return (
-      <span className="rounded-full bg-turquoise/15 px-1.5 py-0.5 text-[9px] font-bold text-turquoise-deep">
+      <span className="rounded-full bg-turquoise/15 px-1.5 py-0.5 text-caption font-bold text-turquoise-deep">
         voix d’un locuteur
       </span>
     )
   if (isProvisional(mode))
     return (
       <span
-        className="rounded-full bg-sand-2 px-1.5 py-0.5 text-[9px] font-bold text-ink-soft"
+        className="rounded-full bg-sand-2 px-1.5 py-0.5 text-caption font-bold text-ink-soft"
         title="Voix de synthèse — enregistrement natif à venir"
       >
         voix provisoire
@@ -137,8 +138,8 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
   }, [index])
 
   function praiseFor(n) {
-    if (n >= 3) return `En feu ! ×${n} 🔥`
-    if (n === 2) return 'Combo ×2 ! 🔥'
+    if (n >= 3) return `En feu ! ×${n}`
+    if (n === 2) return 'Combo ×2 !'
     // Quand quelqu'un a posé la question, c'est lui qui félicite : un éloge
     // anonyme ne construit personne, celui d'un personnage qu'on retrouve si.
     if (quiParle) return quiParle.cheers[(index + n) % quiParle.cheers.length]
@@ -247,15 +248,17 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
     return () => window.removeEventListener('keydown', auClavier)
   }, [quitter])
   const repondues = index + (answered ? 1 : 0)
+  // On a short screen the mascot shrinks: seeing the four answers at once matters more.
+  const ecranCourt = typeof window !== 'undefined' && window.matchMedia?.('(max-height: 640px)').matches
 
   const actionLabel = !answered ? (isMatch ? 'Associe les paires' : 'Vérifier') : isLast ? 'Terminer' : 'Continuer'
   const actionDisabled = !answered && (isMatch || !selected)
 
   return (
     <div className="animate-enter relative flex min-h-0 flex-1 flex-col bg-cream">
-      <div className="flex items-center gap-2 px-2 pt-6 pb-1">
-        <button type="button" onClick={demanderSortie} aria-label="Quitter la leçon" className="grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ✕
+      <div className="flex items-center gap-2 px-2 pt-6 pb-1 court:pt-2">
+        <button type="button" onClick={demanderSortie} aria-label="Quitter la leçon" className="grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="close" size={24} stroke={2.4} />
         </button>
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-sand-2" role="progressbar" aria-label="Avancement de la leçon" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
           <div className="h-full rounded-full bg-action transition-[width] duration-300" style={{ width: `${progress}%` }} />
@@ -263,7 +266,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
         {/* The words to review — shown only when there is something to review, in soft ink: it
             informs, it does not threaten. Those words come back in the end-of-lesson quiz. */}
         {aRevoir > 0 ? (
-          <span key={shakeKey} className={`flex flex-none items-center gap-1 pr-2 text-[12px] font-bold text-ink-soft ${shakeKey ? 'animate-shake' : ''}`}>
+          <span key={shakeKey} className={`flex flex-none items-center gap-1 pr-2 text-caption font-bold text-ink-soft ${shakeKey ? 'animate-shake' : ''}`}>
             <span aria-hidden="true">↺</span> {aRevoir} à revoir
           </span>
         ) : (
@@ -271,15 +274,15 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
         )}
       </div>
 
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4 court:pt-1">
         {/* La bulle s'élargit quand c'est un personnage qui félicite : ses
             répliques sont des phrases, pas des interjections — « nowrap » les
             ferait déborder de l'écran. */}
         {answered && isCorrect && praise && (
           <div
             key={praise.key}
-            className={`animate-float-up pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-2xl bg-action px-3 py-1 text-center text-sm font-extrabold text-white shadow-lg ${
-              quiParle ? 'max-w-[80%] text-[12.5px] leading-snug' : 'whitespace-nowrap'
+            className={`animate-float-up pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-2xl bg-action px-3 py-1 text-center text-small font-extrabold text-white shadow-lg ${
+              quiParle ? 'max-w-[80%] text-small leading-snug' : 'whitespace-nowrap'
             }`}
           >
             {praise.text}
@@ -292,17 +295,17 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
           <div className="min-w-0 flex-1 pt-1">
             {/* End-of-lesson quiz: 3 review questions, labelled as such. */}
             {ex.quizFin && (
-              <span className="animate-rise mb-1.5 inline-block rounded-full bg-coral/10 px-2.5 py-1 text-[12px] font-extrabold uppercase tracking-wide text-danger-text">
+              <span className="animate-rise mb-1.5 inline-block rounded-full bg-coral/10 px-2.5 py-1 text-caption font-extrabold uppercase tracking-wide text-danger-text">
                 Quiz de fin de leçon — on révise !
               </span>
             )}
             <QuiParle member={quiParle} />
-            <h2 className="text-[18px] font-extrabold tracking-tight">{ex.prompt}</h2>
+            <h2 className="text-subtitle font-extrabold tracking-tight">{ex.prompt}</h2>
           </div>
           <div className="pointer-events-none -mt-3 flex-none" aria-hidden="true">
             <Akermus
               key={`${index}-${answered ? (isCorrect ? 'c' : 'w') : 'q'}`}
-              height={78}
+              height={ecranCourt ? 52 : 78}
               state={answered ? (isCorrect ? 'celebrate' : 'console') : audioFirst ? 'curious' : 'idle'}
             />
           </div>
@@ -324,15 +327,15 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
               )
             ) : (
               <>
-                <div className={`relative mt-4 flex items-center gap-3 rounded-2xl border-2 border-line bg-sand p-3.5 ${audioFirst ? 'justify-center' : ''}`}>
+                <div className={`relative mt-4 flex items-center gap-3 rounded-2xl border-2 border-line bg-sand p-3.5 court:mt-2 court:p-2.5 ${audioFirst ? 'justify-center' : ''}`}>
                   {montreSon && <SpeakerButton onPlay={handlePlay} big={audioFirst} />}
                   {!audioFirst && (
                     <div>
-                      <div key={pulse} className="animate-pop text-[17px] font-extrabold">
+                      <div key={pulse} className="animate-pop text-subtitle font-extrabold">
                         {ex.word}
                       </div>
                       {montreSon && (
-                        <div className="mt-0.5 flex items-center gap-2 text-[11px] font-semibold text-ink-soft">
+                        <div className="mt-0.5 flex items-center gap-2 text-caption font-semibold text-ink-soft">
                           {ex.kind === 'fr-to-kab' ? `▶ écouter « ${ex.answer} »` : '▶ écouter la prononciation'}
                           <AudioBadge mode={audioMode} />
                         </div>
@@ -341,7 +344,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
                   )}
                 </div>
                 {audioFirst && (
-                  <div className="mt-1.5 flex items-center justify-center gap-2 text-center text-[11px] font-semibold text-ink-soft">
+                  <div className="mt-1.5 flex items-center justify-center gap-2 text-center text-caption font-semibold text-ink-soft">
                     {answered ? `« ${ex.word} »` : isSentence ? 'écoute la phrase, puis choisis' : 'appuie pour réécouter'}
                     <AudioBadge mode={audioMode} />
                   </div>
@@ -351,7 +354,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
 
             {/* `mt-auto`: on a tall phone the answers sit at the bottom of the free space, within
                 thumb reach of the action button, instead of stacking under the header. */}
-            <div className="mt-auto flex flex-col gap-2.5 pb-2 pt-4">
+            <div className="mt-auto flex flex-col gap-2.5 pb-2 pt-4 court:gap-1.5 court:pt-2 sm:grid sm:grid-cols-2 sm:gap-3">
               {ex.choices.map((choice, i) => (
                 <div key={`${index}-${i}`} className={choiceState(choice) === 'correct' ? 'animate-spring-pick' : ''}>
                   <ExerciseChoice
@@ -368,7 +371,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
         )}
       </div>
 
-      <div className="flex flex-col gap-3 px-4 pb-5 pt-3">
+      <div className="flex flex-col gap-3 px-4 pb-5 pt-3 court:gap-2 court:pb-3 court:pt-2">
         {answered && !isMatch && (
           <FeedbackBar
             correct={isCorrect}
@@ -397,10 +400,10 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
             <div className="mt-4 flex items-start gap-3">
               <Akermus height={84} state="console" className="flex-none" />
               <div className="min-w-0 flex-1">
-                <h2 id="quitter-titre" className="text-[20px] font-extrabold leading-tight tracking-tight">
+                <h2 id="quitter-titre" className="text-title font-extrabold leading-tight tracking-tight">
                   Quitter la leçon ?
                 </h2>
-                <p className="mt-1 text-[14px] leading-snug text-ink-soft">
+                <p className="mt-1 text-small leading-snug text-ink-soft">
                   Tu as répondu à {repondues} question{repondues > 1 ? 's' : ''} sur {total}. Si tu quittes maintenant, la leçon
                   reprendra du début.
                 </p>
@@ -410,7 +413,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
               <Button autoFocus onClick={() => setQuitter(false)}>
                 Continuer la leçon
               </Button>
-              <button type="button" onClick={onExit} className="min-h-11 w-full text-[15px] font-bold text-danger-text underline underline-offset-4">
+              <button type="button" onClick={onExit} className="min-h-11 w-full text-body font-bold text-danger-text underline underline-offset-4">
                 Quitter quand même
               </button>
             </div>

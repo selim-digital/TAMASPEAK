@@ -21,7 +21,7 @@ import { sfx } from '../lib/sfx.js'
 /** Bandeau d'avertissement, discret mais lisible. */
 function Reserve({ children }) {
   return (
-    <p className="mt-3 w-full rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-[11px] leading-snug text-ink">
+    <p className="mt-3 w-full rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-caption leading-snug text-ink">
       {children}
     </p>
   )
@@ -48,12 +48,12 @@ export function DuelIntroScreen({ duel, course, avatar, onStart, onCancel }) {
 
       {incoming ? (
         <>
-          <h2 className="mt-3 text-[21px] font-extrabold leading-tight">
+          <h2 className="mt-3 text-title font-extrabold leading-tight">
             {duel.from
               ? `${duel.from} te défie${memory ? ' au Mémory' : mots ? ' aux mots croisés' : ''} !`
               : `Tu as reçu un défi${memory ? ' de Mémory' : mots ? ' de mots croisés' : ''} !`}
           </h2>
-          <p className="mt-1.5 text-[13px] leading-snug text-ink-soft">
+          <p className="mt-1.5 text-small leading-snug text-ink-soft">
             {memory ? (
               <>
                 {duel.total} paires en <b className="text-ink">{course.name}</b> — exactement le même
@@ -73,10 +73,10 @@ export function DuelIntroScreen({ duel, course, avatar, onStart, onCancel }) {
             )}
           </p>
           <div className="mt-4 w-full rounded-2xl border border-line bg-cream px-4 py-3">
-            <div className="text-[10px] font-extrabold uppercase tracking-wide text-ink-soft">
+            <div className="text-caption font-extrabold uppercase tracking-wide text-ink-soft">
               {mots ? 'Temps' : 'Score'} {scoreDouteux ? 'annoncé' : 'à battre'}
             </div>
-            <div className="mt-1 text-[15px] font-extrabold tabular-nums">
+            <div className="mt-1 text-body font-extrabold tabular-nums">
               {memory ? `${duel.correct} coups pour ${duel.total} paires` : mots ? `${fmtTemps(duel.correct)} pour ${duel.total} mots` : (
                 <>
                   {scoreBar(duel.correct, duel.total)} {duel.correct}/{duel.total}
@@ -93,7 +93,7 @@ export function DuelIntroScreen({ duel, course, avatar, onStart, onCancel }) {
         </>
       ) : (
         <>
-          <h2 className="mt-3 text-[21px] font-extrabold leading-tight">
+          <h2 className="mt-3 text-title font-extrabold leading-tight">
             {memory
               ? 'Défier un ami au Mémory'
               : mots
@@ -102,7 +102,7 @@ export function DuelIntroScreen({ duel, course, avatar, onStart, onCancel }) {
                   ? `Défier ${distant.avec}`
                   : 'Défier un ami'}
           </h2>
-          <p className="mt-1.5 max-w-[290px] text-[13px] leading-snug text-ink-soft">
+          <p className="mt-1.5 max-w-[290px] text-small leading-snug text-ink-soft">
             {memory ? (
               <>
                 Tu joues d’abord un tapis de <b className="text-ink">{duel.size} paires</b> en{' '}
@@ -151,7 +151,7 @@ export function DuelIntroScreen({ duel, course, avatar, onStart, onCancel }) {
         </Button>
       </div>
 
-      <p className="mt-3 text-[10px] leading-snug text-ink-soft">
+      <p className="mt-3 text-caption leading-snug text-ink-soft">
         {distant
           ? 'Défi de cercle : chacun joue sur son téléphone, les scores sont gardés pour vous deux.'
           : 'Le défi voyage entièrement dans le lien — aucun compte, aucun serveur.'}
@@ -222,20 +222,20 @@ export function DuelResultScreen({ duel, course, result, name, avatar, onDone })
 
       <Akermus height={128} state={replying && !won && !tie ? 'console' : 'celebrate'} />
 
-      <h2 className="mt-3 text-[21px] font-extrabold leading-tight">
+      <h2 className="mt-3 text-title font-extrabold leading-tight">
         {replying
           ? won
-            ? 'Tu as gagné ! 🎉'
+            ? 'Tu as gagné !'
             : tie
-              ? 'Égalité ! 🤝'
+              ? 'Égalité !'
               : 'Presque !'
           : distant
-            ? `Défi envoyé à ${distant.avec} ⚔`
+            ? `Défi envoyé à ${distant.avec}`
             : 'Ton défi est prêt'}
       </h2>
 
       {distant && !replying && (
-        <p className="mt-1.5 text-[12px] leading-snug text-ink-soft">
+        <p className="mt-1.5 text-caption leading-snug text-ink-soft">
           {distant.avec} vient de recevoir une notification — tu seras prévenu·e dès qu’il ou elle
           aura joué.
         </p>
@@ -244,21 +244,21 @@ export function DuelResultScreen({ duel, course, result, name, avatar, onDone })
       <div className="mt-4 w-full rounded-2xl border border-line bg-cream px-4 py-3">
         <div className="flex items-center gap-2.5">
           <Avatar id={avatar} size={34} />
-          <span className="flex-1 text-left text-[12.5px] font-extrabold">{name || 'Toi'}</span>
-          <span className="text-[13px] font-extrabold tabular-nums">{fmtScore(mine, total)}</span>
+          <span className="flex-1 text-left text-small font-extrabold">{name || 'Toi'}</span>
+          <span className="text-small font-extrabold tabular-nums">{fmtScore(mine, total)}</span>
         </div>
         {replying && (
           <div className="mt-2 flex items-center gap-2.5 border-t border-line pt-2">
-            <span className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full border border-line bg-sand text-[13px] font-extrabold text-ink-soft">
+            <span className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full border border-line bg-sand text-small font-extrabold text-ink-soft">
               {(duel.from || '?').slice(0, 1).toUpperCase()}
             </span>
-            <span className="flex-1 text-left text-[12.5px] font-extrabold">
+            <span className="flex-1 text-left text-small font-extrabold">
               {duel.from || 'Ton ami'}
               {duel.scoreVerifie === false && (
-                <span className="ml-1 text-[10px] font-bold text-coral-dark">score annoncé</span>
+                <span className="ml-1 text-caption font-bold text-coral-dark">score annoncé</span>
               )}
             </span>
-            <span className="text-[13px] font-extrabold tabular-nums text-ink-soft">{fmtScore(theirs, duel.total)}</span>
+            <span className="text-small font-extrabold tabular-nums text-ink-soft">{fmtScore(theirs, duel.total)}</span>
           </div>
         )}
       </div>
@@ -283,7 +283,7 @@ export function DuelResultScreen({ duel, course, result, name, avatar, onDone })
         )}
       </div>
 
-      {flash && <p className="animate-rise mt-3 text-[11.5px] font-bold text-turquoise-deep">{flash}</p>}
+      {flash && <p className="animate-rise mt-3 text-caption font-bold text-turquoise-deep">{flash}</p>}
     </div>
   )
 }

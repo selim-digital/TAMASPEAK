@@ -1,3 +1,4 @@
+import { rem } from '../../lib/rem.js'
 /**
  * Aqcic (le petit garçon) — celebrating, arms up.
  * House style: no face, no eyes; blush + posture only.
@@ -12,6 +13,7 @@ export function Aqcic({ height = 150, className = '' }) {
       viewBox="0 0 140 170"
       height={height}
       width={(height * 140) / 170}
+      style={{ height: rem(height), width: rem((height * 140) / 170) }}
       className={className}
       role="img"
       aria-label="Aqcic, bravo"

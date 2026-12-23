@@ -6,6 +6,7 @@ import { playWord } from '../lib/audio.js'
 import { sfx } from '../lib/sfx.js'
 import { lire, ecrire } from '../lib/storage.js'
 import { JEUX } from '../data/economy.js'
+import { Icon } from '../components/Icon.jsx'
 
 /**
  * Mémory — retrouve chaque mot amazigh (écrit en TIFINAGH, graphie latine
@@ -231,17 +232,17 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
 
       {/* En-tête : titre, compteur de coups, barre de paires */}
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-lg font-extrabold">{duel ? 'Mémory — duel' : 'Mémory'}</h2>
+        <h2 className="text-subtitle font-extrabold">{duel ? 'Mémory — duel' : 'Mémory'}</h2>
         {/* Le combo s'envole dès deux paires d'affilée */}
         {serie >= 2 && !gagne && (
-          <span key={serie} className="animate-float-up text-[12px] font-extrabold text-coral-dark" aria-hidden="true">
-            Combo ×{serie} 🔥
+          <span key={serie} className="animate-float-up text-caption font-extrabold text-coral-dark" aria-hidden="true">
+            Combo ×{serie}
           </span>
         )}
-        <span className="ml-auto rounded-full border border-line bg-sand px-2.5 py-1 text-[10.5px] font-extrabold tabular-nums text-ink-soft">
+        <span className="ml-auto rounded-full border border-line bg-sand px-2.5 py-1 text-caption font-extrabold tabular-nums text-ink-soft">
           {coups} {coups > 1 ? 'coups' : 'coup'}
         </span>
       </div>
@@ -255,7 +256,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
       <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
         <FiligraneTapis />
         {duel ? (
-          <p className="relative mt-1 text-center text-[10.5px] font-bold text-ink-soft">
+          <p className="relative mt-1 text-center text-caption font-bold text-ink-soft">
             Le même tapis que {duel.from || 'ton ami'} — le moins de coups gagne.
           </p>
         ) : (
@@ -267,14 +268,14 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
                   key={t.paires}
                   type="button"
                   onClick={() => rejouer(t.paires)}
-                  className={`flex-1 py-1.5 text-[11.5px] font-extrabold transition ${
+                  className={`flex-1 py-1.5 text-caption font-extrabold transition ${
                     i > 0 ? 'border-l border-line' : ''
                   } ${taille === t.paires ? 'bg-turquoise text-white' : 'text-ink-soft'}`}
                 >
                   {t.cartes}
                 </button>
               ))}
-              <span className="grid place-items-center border-l border-line bg-sand px-2 text-[9px] font-bold uppercase tracking-wide text-ink-soft">
+              <span className="grid place-items-center border-l border-line bg-sand px-2 text-caption font-bold uppercase tracking-wide text-ink-soft">
                 cartes
               </span>
             </div>
@@ -283,7 +284,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
               <button
                 type="button"
                 onClick={() => changerNiveau(false)}
-                className={`flex-1 py-1.5 text-[11px] font-extrabold transition ${
+                className={`flex-1 py-1.5 text-caption font-extrabold transition ${
                   !dur ? 'bg-turquoise text-white' : 'text-ink-soft'
                 }`}
               >
@@ -292,7 +293,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
               <button
                 type="button"
                 onClick={() => changerNiveau(true)}
-                className={`flex-1 border-l border-line py-1.5 text-[11px] font-extrabold transition ${
+                className={`flex-1 border-l border-line py-1.5 text-caption font-extrabold transition ${
                   dur ? 'bg-coral text-white' : 'text-ink-soft'
                 }`}
               >
@@ -350,18 +351,18 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
                       <span className={`flex flex-col items-center ${petites ? 'gap-0' : 'gap-0.5'}`}>
                         <span
                           className={`tifinagh font-extrabold leading-tight text-turquoise-deep ${
-                            enTifinagh(carte.mot).length > 6 || petites ? 'break-all text-[10.5px]' : 'text-[14px]'
+                            enTifinagh(carte.mot).length > 6 || petites ? 'break-all text-caption' : 'text-small'
                           }`}
                         >
                           {enTifinagh(carte.mot)}
                         </span>
                         {!estTifinagh(carte.mot) && (
-                          <span className="break-words text-[8.5px] font-bold leading-tight text-ink-soft">
+                          <span className="break-words text-caption font-bold leading-tight text-ink-soft">
                             {carte.mot}
                           </span>
                         )}
                         {!dur && carte.scene && (
-                          <span className="break-words text-[8px] font-bold italic leading-tight text-coral-dark">
+                          <span className="break-words text-caption font-bold italic leading-tight text-coral-dark">
                             {carte.sens}
                           </span>
                         )}
@@ -370,14 +371,14 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
                       // L'illustration des leçons — plein cadre, sans yeux.
                       <Scene id={carte.scene} className="h-full w-full [&>svg]:h-full [&>svg]:w-full" />
                     ) : (
-                      <span className="tifinagh break-words text-[11px] font-extrabold leading-tight text-ink">
+                      <span className="tifinagh break-words text-caption font-extrabold leading-tight text-ink">
                         {carte.texte}
                       </span>
                     )}
                     {/* sceau de paire gagnée */}
                     {acquise && (
                       <span
-                        className="animate-pop absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-gold text-[9px] font-extrabold text-white"
+                        className="animate-pop absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-gold text-caption font-extrabold text-white"
                         aria-hidden="true"
                       >
                         ✓
@@ -394,8 +395,8 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
         {gagne ? (
           <div className="animate-pop-in relative mt-4 rounded-2xl border-2 border-gold bg-cream px-3 py-4 text-center shadow-[0_6px_16px_-10px_rgba(224,168,62,.5)]">
             <Etoiles n={etoiles} />
-            <div className="mt-1.5 text-[16px] font-extrabold text-turquoise-deep">Igerrez ! Toutes les paires !</div>
-            <div className="mt-0.5 text-[11px] font-bold text-ink-soft">
+            <div className="mt-1.5 text-body font-extrabold text-turquoise-deep">Igerrez ! Toutes les paires !</div>
+            <div className="mt-0.5 text-caption font-bold text-ink-soft">
               {coups} coups pour {nbPaires} paires
               {!duel && <> · +{JEUX.memory.xpGain} XP</>}
             </div>
@@ -404,7 +405,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
                 <button
                   type="button"
                   onClick={() => onFinishDuel?.({ coups, paires: nbPaires })}
-                  className="flex-1 rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
+                  className="flex-1 rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
                 >
                   Voir le résultat
                 </button>
@@ -413,14 +414,14 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
                   <button
                     type="button"
                     onClick={() => rejouer()}
-                    className="flex-1 rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
+                    className="flex-1 rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
                   >
                     Rejouer
                   </button>
                   <button
                     type="button"
                     onClick={onBack}
-                    className="flex-1 rounded-xl border-2 border-line bg-cream py-2.5 text-[13px] font-extrabold text-ink-soft"
+                    className="flex-1 rounded-xl border-2 border-line bg-cream py-2.5 text-small font-extrabold text-ink-soft"
                   >
                     Retour
                   </button>
@@ -429,7 +430,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
             </div>
           </div>
         ) : (
-          <p className="relative mt-3 text-center text-[10.5px] leading-snug text-ink-soft">
+          <p className="relative mt-3 text-center text-caption leading-snug text-ink-soft">
             Chaque mot en tifinagh a son image (ou son sens) quelque part — les cartes « mot » se font entendre.
           </p>
         )}

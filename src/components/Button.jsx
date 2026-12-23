@@ -6,12 +6,12 @@
  * colours: that size is what makes 3.2:1 / 3.3:1 acceptable (large-text threshold, 3:1).
  * Do not shrink these labels without darkening the fill.
  */
-const FILLED = 'text-white text-[19px] [text-shadow:0_1px_0_rgba(0,0,0,.16)]'
+const FILLED = 'text-white text-button [text-shadow:0_1px_0_rgba(0,0,0,.16)]'
 const VARIANTS = {
   primary: `bg-action shadow-[0_5px_0_var(--color-action-dark)] ${FILLED}`,
   coral: `bg-coral-action shadow-[0_5px_0_var(--color-coral-action-dark)] ${FILLED}`,
-  ghost: 'bg-transparent text-turquoise-deep shadow-none text-[15px]',
-  neutral: 'bg-sand-2 text-ink shadow-[0_5px_0_var(--color-line)] text-[15px]',
+  ghost: 'bg-transparent text-turquoise-deep shadow-none text-body',
+  neutral: 'bg-sand-2 text-ink shadow-[0_5px_0_var(--color-line)] text-body',
 }
 
 /* A disabled button turns grey instead of fading: at 60% opacity the turquoise still read as

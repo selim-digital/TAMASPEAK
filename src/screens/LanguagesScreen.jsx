@@ -4,6 +4,7 @@ import { LAND_BY_ID } from '../data/journey.js'
 import { progressOf, lessonsDone } from '../lib/progress.js'
 import { FlameIcon, StarIcon } from '../components/jewels/StatIcons.jsx'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
 
 /**
  * « Mes langues » — le tableau de bord multilingue. Chaque langue amazighe
@@ -18,13 +19,13 @@ export function LanguagesScreen({ store, onPick, onBack }) {
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
         {onBack && (
-          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-            ←
+          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+            <Icon name="back" size={24} stroke={2.4} />
           </button>
         )}
-        <h2 className="text-lg font-extrabold">Mes langues</h2>
+        <h2 className="text-subtitle font-extrabold">Mes langues</h2>
       </div>
-      <p className="px-4 pb-2 text-[11.5px] leading-snug text-ink-soft">
+      <p className="px-4 pb-2 text-caption leading-snug text-ink-soft">
         Tu peux en apprendre plusieurs en parallèle — chacune garde sa propre progression.
       </p>
 
@@ -61,25 +62,25 @@ export function LanguagesScreen({ store, onPick, onBack }) {
                   />
                   <div className="relative flex h-full items-center justify-between px-3.5 text-white">
                     <div>
-                      <div className="text-[15px] font-extrabold leading-tight drop-shadow-sm">
+                      <div className="text-body font-extrabold leading-tight drop-shadow-sm">
                         {lang.name}
                         {lang.autonym !== lang.name && (
-                          <span className="text-[11.5px] font-bold opacity-90"> · {lang.autonym}</span>
+                          <span className="text-caption font-bold opacity-90"> · {lang.autonym}</span>
                         )}
                       </div>
-                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] opacity-90">{lang.region}</div>
+                      <div className="text-caption font-bold uppercase tracking-[0.12em] opacity-90">{lang.region}</div>
                     </div>
                     <span className="flex flex-none items-center gap-1.5">
                       {/* Le mot BÊTA se voit SUR la carte, pas seulement dans
                           un écran de détail : on n'embarque personne dans une
                           version d'essai sans le lui dire en face. */}
                       {lang.beta && (
-                        <span className="rounded-full bg-coral px-2 py-0.5 text-[9.5px] font-extrabold text-white">
+                        <span className="rounded-full bg-coral px-2 py-0.5 text-caption font-extrabold text-white">
                           BÊTA
                         </span>
                       )}
                       {isActive && (
-                        <span className="rounded-full bg-white/90 px-2 py-0.5 text-[9.5px] font-extrabold" style={{ color: lang.accentDeep }}>
+                        <span className="rounded-full bg-white/90 px-2 py-0.5 text-caption font-extrabold" style={{ color: lang.accentDeep }}>
                           EN COURS
                         </span>
                       )}
@@ -90,7 +91,7 @@ export function LanguagesScreen({ store, onPick, onBack }) {
                 <div className="bg-cream px-3.5 py-2">
                   {hasStarted ? (
                     <>
-                      <div className="flex items-center gap-3 text-[11px] font-extrabold text-ink-soft tabular-nums">
+                      <div className="flex items-center gap-3 text-caption font-extrabold text-ink-soft tabular-nums">
                         <span className="flex items-center gap-1">
                           <StarIcon size={16} /> {progress.xp} XP
                         </span>
@@ -110,23 +111,23 @@ export function LanguagesScreen({ store, onPick, onBack }) {
                     </>
                   ) : (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11.5px] text-ink-soft">{lang.blurb}</span>
+                      <span className="text-caption text-ink-soft">{lang.blurb}</span>
                       <span
-                        className="flex-none text-[11.5px] font-extrabold"
+                        className="flex-none text-caption font-extrabold"
                         style={{ color: ready ? lang.accentDeep : 'var(--color-ink-soft)' }}
                       >
                         {!ready ? 'Bientôt' : lang.beta ? 'Essayer →' : 'Commencer →'}
                       </span>
                     </div>
                   )}
-                  {lang.note && <p className="mt-1.5 text-[10px] leading-snug text-ink-soft">{lang.note}</p>}
+                  {lang.note && <p className="mt-1.5 text-caption leading-snug text-ink-soft">{lang.note}</p>}
                 </div>
               </button>
             )
           })}
         </div>
 
-        <p className="mt-4 text-center text-[10.5px] leading-snug text-ink-soft">
+        <p className="mt-4 text-center text-caption leading-snug text-ink-soft">
           Le cours de kabyle est le plus avancé. Les trois autres démarrent par deux unités —
           le contenu s'étoffera, et reste à valider par des locuteurs natifs.
         </p>

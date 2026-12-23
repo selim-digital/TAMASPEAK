@@ -14,6 +14,8 @@ import {
   quitterFamille,
   invitationFamilleUrl,
 } from '../lib/abonnement.js'
+import { Icon } from '../components/Icon.jsx'
+import { rem } from '../lib/rem.js'
 
 /**
  * L'abonnement — la page des tarifs, et la gestion de ce qu'on a pris.
@@ -37,9 +39,9 @@ import {
 
 function Ligne({ children }) {
   return (
-    <li className="flex items-start gap-2 text-[12px] leading-snug">
+    <li className="flex items-start gap-2 text-caption leading-snug">
       <span className="mt-[3px] flex-none text-turquoise-deep" aria-hidden="true">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="13" height="13" style={{ width: rem(13), height: rem(13) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 12.5l5.5 5.5L20 6.5" />
         </svg>
       </span>
@@ -64,21 +66,21 @@ function Formule({ plan, prix, avantages, vedette, mention, occupe, onPrendre })
       }`}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-[14px] font-extrabold">{plan.nom}</h3>
+        <h3 className="text-small font-extrabold">{plan.nom}</h3>
         {/* A fact the buyer can check, in place of "Le plus pris": that claim was hard-coded,
             not measured, and a sales screen must not say what it cannot show. */}
         {mention && (
-          <span className="flex-none rounded-full bg-enamel-yellow/25 px-2 py-0.5 text-[12px] font-extrabold text-ink">
+          <span className="flex-none rounded-full bg-enamel-yellow/25 px-2 py-0.5 text-caption font-extrabold text-ink">
             {mention}
           </span>
         )}
       </div>
-      <p className="mt-0.5 text-[11px] leading-snug text-ink-soft">{plan.detail}</p>
+      <p className="mt-0.5 text-caption leading-snug text-ink-soft">{plan.detail}</p>
       <div className="mt-2 flex items-baseline gap-1">
-        <span className="text-[26px] font-extrabold leading-none tracking-tight text-turquoise-deep tabular-nums">
+        <span className="text-display font-extrabold leading-none tracking-tight text-turquoise-deep tabular-nums">
           {prix.prix}
         </span>
-        <span className="text-[12px] font-bold text-ink-soft">par mois</span>
+        <span className="text-caption font-bold text-ink-soft">par mois</span>
       </div>
       <ul className="mt-2.5 flex flex-col gap-1.5">
         {avantages.map((a) => (
@@ -92,7 +94,7 @@ function Formule({ plan, prix, avantages, vedette, mention, occupe, onPrendre })
           sfx.click()
           onPrendre()
         }}
-        className={`mt-3 min-h-11 w-full rounded-xl py-2.5 text-[13px] font-extrabold transition-transform active:translate-y-[2px] disabled:opacity-60 ${
+        className={`mt-3 min-h-11 w-full rounded-xl py-2.5 text-small font-extrabold transition-transform active:translate-y-[2px] disabled:opacity-60 ${
           vedette
             ? 'bg-action text-white shadow-[0_3px_0_var(--color-action-dark)]'
             : 'bg-sand-2 text-ink shadow-[0_3px_0_var(--color-line)]'
@@ -133,21 +135,21 @@ function Famille({ famille, onChange }) {
 
   return (
     <>
-      <div className="mt-6 mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+      <div className="mt-6 mb-2 text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">
         Mon pack famille — {prises + 1}/{FAMILLE_TAILLE} personnes
       </div>
 
       <div className="flex flex-col gap-2">
         {famille.membres.map((m) => (
           <div key={m.id} className="flex items-center gap-2 rounded-2xl border border-line bg-cream px-3 py-2.5">
-            <span className="flex-1 text-[12.5px] font-extrabold">{m.nom || 'Un proche'}</span>
+            <span className="flex-1 text-small font-extrabold">{m.nom || 'Un proche'}</span>
             <button
               type="button"
               onClick={async () => {
                 await retirerFamille(m.id)
                 onChange()
               }}
-              className="flex-none rounded-lg border border-line px-2 py-1 text-[10px] font-extrabold text-ink-soft"
+              className="flex-none rounded-lg border border-line px-2 py-1 text-caption font-extrabold text-ink-soft"
             >
               Retirer
             </button>
@@ -157,13 +159,13 @@ function Famille({ famille, onChange }) {
         {famille.invitations.map((i) => (
           <div key={i.id} className="flex items-center gap-2 rounded-2xl border border-dashed border-turquoise/50 bg-turquoise/5 px-3 py-2.5">
             <span className="flex-1">
-              <span className="block text-[12.5px] font-extrabold tracking-[0.12em]">{i.code}</span>
-              <span className="block text-[10px] text-ink-soft">Place réservée — envoie ce lien</span>
+              <span className="block text-small font-extrabold tracking-[0.12em]">{i.code}</span>
+              <span className="block text-caption text-ink-soft">Place réservée — envoie ce lien</span>
             </span>
             <button
               type="button"
               onClick={() => partager(i.code)}
-              className="flex-none rounded-lg bg-turquoise px-2.5 py-1.5 text-[10.5px] font-extrabold text-white"
+              className="flex-none rounded-lg bg-turquoise px-2.5 py-1.5 text-caption font-extrabold text-white"
             >
               Envoyer
             </button>
@@ -176,13 +178,13 @@ function Famille({ famille, onChange }) {
           type="button"
           disabled={occupe}
           onClick={inviter}
-          className="mt-2 w-full rounded-xl border-2 border-dashed border-line py-2.5 text-[12px] font-extrabold text-ink-soft disabled:opacity-60"
+          className="mt-2 w-full rounded-xl border-2 border-dashed border-line py-2.5 text-caption font-extrabold text-ink-soft disabled:opacity-60"
         >
           + Ajouter un proche ({restantes} place{restantes > 1 ? 's' : ''} libre{restantes > 1 ? 's' : ''})
         </button>
       )}
 
-      {flash && <p className="animate-rise mt-2 text-center text-[11.5px] font-bold text-turquoise-deep">{flash}</p>}
+      {flash && <p className="animate-rise mt-2 text-center text-caption font-bold text-turquoise-deep">{flash}</p>}
     </>
   )
 }
@@ -212,13 +214,13 @@ function Gestion({ etat, onChange }) {
       <div className="rounded-2xl border-2 border-turquoise bg-turquoise/5 p-3.5">
         <div className="flex items-center gap-2">
           <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-turquoise text-white" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="17" height="17" style={{ width: rem(17), height: rem(17) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 12.5l5.5 5.5L20 6.5" />
             </svg>
           </span>
           <div className="min-w-0">
-            <div className="text-[13px] font-extrabold">{libelle}</div>
-            <div className="text-[10.5px] leading-snug text-ink-soft">
+            <div className="text-small font-extrabold">{libelle}</div>
+            <div className="text-caption leading-snug text-ink-soft">
               {etat.plan === 'famille' ? `Pack ${FAMILLE_TAILLE} personnes` : 'Une personne'}
               {fin && ` · ${etat.annuleALaFin ? 'jusqu’au' : 'prochaine échéance le'} ${fin}`}
             </div>
@@ -226,7 +228,7 @@ function Gestion({ etat, onChange }) {
         </div>
 
         {etat.statut === 'retard' && (
-          <p className="mt-2 rounded-xl bg-coral/10 px-2.5 py-2 text-[11px] leading-snug text-ink">
+          <p className="mt-2 rounded-xl bg-coral/10 px-2.5 py-2 text-caption leading-snug text-ink">
             Ta carte a peut-être expiré. Tes leçons restent ouvertes jusqu’au {fin || 'terme en cours'} —
             le temps de la mettre à jour, sans se presser.
           </p>
@@ -243,7 +245,7 @@ function Gestion({ etat, onChange }) {
             setOccupe(false)
             onChange()
           }}
-          className="mt-3 w-full rounded-xl border border-line bg-cream py-2.5 text-[12px] font-extrabold text-ink-soft disabled:opacity-60"
+          className="mt-3 w-full rounded-xl border border-line bg-cream py-2.5 text-caption font-extrabold text-ink-soft disabled:opacity-60"
         >
           Quitter ce pack famille
         </button>
@@ -264,7 +266,7 @@ function Gestion({ etat, onChange }) {
           >
             Gérer mon abonnement
           </Button>
-          <p className="mt-1.5 text-center text-[10px] leading-snug text-ink-soft">
+          <p className="mt-1.5 text-center text-caption leading-snug text-ink-soft">
             Changer de carte, télécharger tes factures, ou résilier — en un clic, chez Stripe.
             Une résiliation garde l’accès jusqu’à la fin du mois déjà payé.
           </p>
@@ -275,7 +277,7 @@ function Gestion({ etat, onChange }) {
         <Famille famille={etat.famille} onChange={onChange} />
       )}
 
-      {flash && <p className="animate-rise mt-2 text-center text-[11.5px] font-bold text-coral">{flash}</p>}
+      {flash && <p className="animate-rise mt-2 text-center text-caption font-bold text-coral">{flash}</p>}
     </>
   )
 }
@@ -308,22 +310,22 @@ export function AbonnementScreen({ onBack, retour }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-lg font-extrabold">Tama Speak en entier</h2>
+        <h2 className="text-subtitle font-extrabold">Tama Speak en entier</h2>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
         {/* Le retour de Stripe, dit en clair : un paiement qui se termine sans
             un mot laisse toujours un doute (« ça a marché ou pas ? »). */}
         {retour === 'ok' && (
-          <div className="animate-rise mb-3 rounded-2xl border-2 border-turquoise bg-turquoise/10 px-3 py-2.5 text-[12px] font-bold leading-snug">
+          <div className="animate-rise mb-3 rounded-2xl border-2 border-turquoise bg-turquoise/10 px-3 py-2.5 text-caption font-bold leading-snug">
             Merci — c’est en place. Tanemmirt ! Tous les cours sont ouverts.
           </div>
         )}
         {retour === 'annule' && (
-          <div className="animate-rise mb-3 rounded-2xl border border-line bg-sand px-3 py-2.5 text-[12px] leading-snug text-ink-soft">
+          <div className="animate-rise mb-3 rounded-2xl border border-line bg-sand px-3 py-2.5 text-caption leading-snug text-ink-soft">
             Rien n’a été débité. La première unité de chaque cours reste ouverte, autant que tu veux.
           </div>
         )}
@@ -331,17 +333,17 @@ export function AbonnementScreen({ onBack, retour }) {
         {/* Mode test : dit franchement, et en haut. Quelqu'un qui « paie »
             sans que rien ne soit débité doit le savoir avant, pas après. */}
         {etat?.modeTest && (
-          <div className="mb-3 rounded-2xl border-2 border-coral bg-coral/10 px-3 py-2.5 text-[11.5px] font-bold leading-snug">
+          <div className="mb-3 rounded-2xl border-2 border-coral bg-coral/10 px-3 py-2.5 text-caption font-bold leading-snug">
             Mode test — aucun paiement réel. Utilise la carte d’essai
             <span className="tabular-nums"> 4242 4242 4242 4242</span>, une date future et
             n’importe quel code.
           </div>
         )}
 
-        {etat === undefined && <p className="mt-6 text-center text-[12px] text-ink-soft">· · ·</p>}
+        {etat === undefined && <p className="mt-6 text-center text-caption text-ink-soft">· · ·</p>}
 
         {etat === null && (
-          <p className="mt-6 text-center text-[12px] leading-snug text-ink-soft">
+          <p className="mt-6 text-center text-caption leading-snug text-ink-soft">
             Les tarifs ne se chargent pas — tu es peut-être hors ligne.
             <br />
             Tes leçons, elles, restent ouvertes.
@@ -355,7 +357,7 @@ export function AbonnementScreen({ onBack, retour }) {
 
         {/* Accès ouvert sans rien avoir payé : on le dit tel quel. */}
         {etat && !abonnementReel(etat) && etat.abonne && (
-          <div className="rounded-2xl border border-line bg-sand px-3 py-3 text-center text-[12px] leading-snug text-ink-soft">
+          <div className="rounded-2xl border border-line bg-sand px-3 py-3 text-center text-caption leading-snug text-ink-soft">
             {etat.paiementOuvert
               ? 'Tout est ouvert pendant la mise en route des abonnements. Rien à faire, et rien à payer.'
               : 'Les abonnements ne sont pas encore ouverts. En attendant, tous les cours sont accessibles.'}
@@ -363,7 +365,7 @@ export function AbonnementScreen({ onBack, retour }) {
                 inexpliqué envoie chercher la panne du côté de Stripe alors
                 qu'il manque une adresse dans ADMIN_EMAILS. */}
             {etat.modeTest && etat.connecte && etat.admin === false && (
-              <span className="mt-2 block text-[10.5px] leading-snug">
+              <span className="mt-2 block text-caption leading-snug">
                 Pendant les essais, seuls les comptes listés dans <b>ADMIN_EMAILS</b> voient les
                 formules. Ce compte n’en fait pas partie.
               </span>
@@ -375,7 +377,7 @@ export function AbonnementScreen({ onBack, retour }) {
           <>
             <div className="mb-3 flex items-end gap-2">
               <Akermus height={64} />
-              <p className="mb-1 flex-1 rounded-2xl rounded-bl-md border border-line bg-sand p-2.5 text-[11.5px] font-semibold leading-snug">
+              <p className="mb-1 flex-1 rounded-2xl rounded-bl-md border border-line bg-sand p-2.5 text-caption font-semibold leading-snug">
                 La première unité de chaque cours est <b>gratuite pour toujours</b>. Pour la suite —
                 les dix unités du kabyle et tous les autres cours — c’est ici.
               </p>
@@ -415,24 +417,24 @@ export function AbonnementScreen({ onBack, retour }) {
                   />
                 </div>
 
-                <p className="mt-3 text-center text-[10.5px] leading-relaxed text-ink-soft">
+                <p className="mt-3 text-center text-caption leading-relaxed text-ink-soft">
                   {etat.essaiJours} jours d’essai gratuit, puis le montant indiqué, TTC, par mois.
                   <br />
                   Résiliable à tout moment, en un clic, sans avoir à écrire à personne.
                 </p>
 
                 <div className="mt-4 rounded-2xl border border-line bg-sand px-3 py-2.5">
-                  <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+                  <div className="text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">
                     Tarif {etat.zoneLibelle}
                   </div>
-                  <p className="mt-1 text-[11px] leading-snug text-ink-soft">
+                  <p className="mt-1 text-caption leading-snug text-ink-soft">
                     Le prix suit la région d’où tu te connectes. En Afrique et en Asie, il est
                     volontairement plus bas : une app qui enseigne les langues amazighes et resterait
                     hors de portée en Afrique du Nord aurait manqué son sujet.
                   </p>
                 </div>
 
-                <p className="mt-3 text-center text-[10px] leading-relaxed text-ink-soft">
+                <p className="mt-3 text-center text-caption leading-relaxed text-ink-soft">
                   Paiement par carte, Apple&nbsp;Pay, Google&nbsp;Pay et les moyens de paiement
                   locaux — traité par Stripe. Tama Speak ne voit ni ne conserve aucune donnée
                   bancaire.
@@ -443,7 +445,7 @@ export function AbonnementScreen({ onBack, retour }) {
         {/* `whitespace-pre-line` : le détail technique du mode test arrive
             après un saut de ligne, il ne doit pas se coller au message. */}
         {erreur && (
-          <p className="animate-rise mt-3 whitespace-pre-line break-words text-center text-[11.5px] font-bold text-coral">
+          <p className="animate-rise mt-3 whitespace-pre-line break-words text-center text-caption font-bold text-coral">
             {erreur}
           </p>
         )}

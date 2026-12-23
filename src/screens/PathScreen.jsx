@@ -6,6 +6,7 @@ import { recitDe } from '../data/voyage.js'
 import { cheerFor, FAMILY } from '../components/mascots/Family.jsx'
 import { sfx } from '../lib/sfx.js'
 import { Avatar } from '../components/Avatar.jsx'
+import { rem } from '../lib/rem.js'
 
 /** Position horizontale du nœud i sur le chemin sinueux. */
 const offsetOf = (i) => Math.round(Math.sin(i * 0.9) * 66)
@@ -29,7 +30,7 @@ function Filigree() {
  *  courant — masquée par le fond encre de la bulle, choix assumé. */
 function Connector({ from, to }) {
   return (
-    <svg width="264" height="26" viewBox="0 0 264 26" className="pointer-events-none overflow-visible" aria-hidden="true">
+    <svg width="264" height="26" style={{ width: rem(264), height: rem(26) }} viewBox="0 0 264 26" className="pointer-events-none overflow-visible" aria-hidden="true">
       <path
         d={`M${132 + from} -8 C ${132 + from} 8, ${132 + to} 18, ${132 + to} 34`}
         fill="none"
@@ -51,10 +52,10 @@ function UnitBanner({ unit, land, progress = 0 }) {
       <img src={land.img} alt="" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(10,122,105,.88),rgba(10,122,105,.48)_55%,rgba(30,37,48,.16))]" />
       <div className="relative px-4 py-3 text-white">
-        <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] opacity-90">
+        <div className="text-caption font-bold uppercase tracking-[0.14em] opacity-90">
           {unit.level} · {unit.unitLabel} — {land.region}
         </div>
-        <div className="mt-0.5 text-[15px] font-extrabold drop-shadow-sm">{unit.title}</div>
+        <div className="mt-0.5 text-body font-extrabold drop-shadow-sm">{unit.title}</div>
       </div>
       <div className="absolute inset-x-0 bottom-0 h-[5px] bg-black/15">
         <div
@@ -83,20 +84,20 @@ function UniteVerrouillee({ unit, onAbonnement }) {
       className="mx-auto mt-3 mb-4 flex w-full max-w-[280px] items-center gap-2.5 rounded-2xl border-2 border-line bg-cream px-3 py-3 text-left transition-transform active:scale-[0.98]"
     >
       <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-sand-2 text-ink-soft" aria-hidden="true">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="17" height="17" style={{ width: rem(17), height: rem(17) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
           <rect x="4.5" y="10.5" width="15" height="10" rx="3" />
           <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />
         </svg>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[12.5px] font-extrabold">
+        <span className="block text-small font-extrabold">
           {lecons} leçon{lecons > 1 ? 's' : ''} de plus, ici
         </span>
-        <span className="block text-[10.5px] leading-snug text-ink-soft">
+        <span className="block text-caption leading-snug text-ink-soft">
           Ouvre tous les cours — et emmène ta famille avec toi.
         </span>
       </span>
-      <span className="flex-none text-[11px] font-extrabold text-turquoise-deep">Voir →</span>
+      <span className="flex-none text-caption font-extrabold text-turquoise-deep">Voir →</span>
     </button>
   )
 }
@@ -144,19 +145,19 @@ function EtapeVoyage({ unitIndex, land, memeLieu = false }) {
 
       {seuil && (
         <>
-          <div className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-coral-dark">
+          <div className="mt-1 text-caption font-extrabold uppercase tracking-[0.14em] text-coral-dark">
             {seuil.titre}
           </div>
-          <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink">{seuil.texte}</p>
+          <p className="mt-0.5 text-caption leading-relaxed text-ink">{seuil.texte}</p>
         </>
       )}
 
       {arrivee && (
-        <p className={`text-[11.5px] leading-relaxed text-ink-soft ${seuil ? 'mt-1.5' : 'mt-1'}`}>{arrivee}</p>
+        <p className={`text-caption leading-relaxed text-ink-soft ${seuil ? 'mt-1.5' : 'mt-1'}`}>{arrivee}</p>
       )}
 
       {rencontre && (
-        <p className="mt-1.5 text-[10.5px] leading-snug text-ink-soft">
+        <p className="mt-1.5 text-caption leading-snug text-ink-soft">
           <b className="text-turquoise-deep">{rencontre.nom}</b> — {rencontre.metier}.
         </p>
       )}
@@ -179,7 +180,7 @@ function FamilyCheer({ cheer, onOpen }) {
       >
         <member.Comp height={62} />
       </button>
-      <div className="relative mb-2 flex-1 rounded-2xl rounded-bl-md border border-line bg-cream p-2.5 text-[11.5px] font-semibold leading-snug">
+      <div className="relative mb-2 flex-1 rounded-2xl rounded-bl-md border border-line bg-cream p-2.5 text-caption font-semibold leading-snug">
         <b className="text-turquoise-deep">{member.name}</b> — {message}
       </div>
     </div>
@@ -198,9 +199,9 @@ function TopRow({ course, onOpen, onProfile, onNotifs, notifCount = 0, avatar })
         aria-label={`Langue : ${course.name}. Changer de langue`}
       >
         <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: course.accent }} />
-        <span className="text-[12px] font-extrabold">{course.name}</span>
-        {course.autonym !== course.name && <span className="text-[11px] font-bold text-ink-soft">{course.autonym}</span>}
-        <span className="text-[11px] font-extrabold text-ink-soft">⌄</span>
+        <span className="text-caption font-extrabold">{course.name}</span>
+        {course.autonym !== course.name && <span className="text-caption font-bold text-ink-soft">{course.autonym}</span>}
+        <span className="text-caption font-extrabold text-ink-soft">⌄</span>
       </button>
       {/* La cloche : badge corail tant qu'il reste du non-lu. */}
       <button
@@ -209,12 +210,12 @@ function TopRow({ course, onOpen, onProfile, onNotifs, notifCount = 0, avatar })
         aria-label={notifCount > 0 ? `Notifications — ${notifCount} non lues` : 'Notifications'}
         className="relative -my-3 -mx-1.5 grid h-11 w-11 flex-none place-items-center text-ink-soft transition-transform active:scale-90"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="20" height="20" style={{ width: rem(20), height: rem(20) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 9a6 6 0 1 1 12 0c0 4 1.6 5.4 2.4 6.2.3.3.1.8-.4.8H4c-.5 0-.7-.5-.4-.8C4.4 14.4 6 13 6 9z" />
           <path d="M10 19a2 2 0 0 0 4 0" />
         </svg>
         {notifCount > 0 && (
-          <span className="absolute right-1 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-0.5 text-[9px] font-extrabold text-white">
+          <span className="absolute right-1 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-0.5 text-caption font-extrabold text-white">
             {notifCount > 9 ? '9+' : notifCount}
           </span>
         )}
@@ -323,7 +324,7 @@ export function PathScreen({
           continuer sa leçon. */}
 
       {indice && (
-        <p className="animate-rise mx-3.5 mb-1 rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-center text-[11px] font-bold leading-snug text-ink">
+        <p className="animate-rise mx-3.5 mb-1 rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-center text-caption font-bold leading-snug text-ink">
           {indice}
         </p>
       )}
@@ -397,8 +398,8 @@ export function PathScreen({
             }}
             className="flex w-full items-center justify-between gap-2 rounded-2xl bg-action px-4 py-3 text-white shadow-[0_4px_0_var(--color-action-dark)] transition-transform active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-action-dark)]"
           >
-            <span className="truncate text-[14px] font-extrabold">Continuer — {leconCourante.node.title}</span>
-            <span className="flex-none text-[16px]" aria-hidden="true">→</span>
+            <span className="truncate text-small font-extrabold">Continuer — {leconCourante.node.title}</span>
+            <span className="flex-none text-body" aria-hidden="true">→</span>
           </button>
         </div>
       )}

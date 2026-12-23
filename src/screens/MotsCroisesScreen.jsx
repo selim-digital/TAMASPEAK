@@ -6,6 +6,7 @@ import { sfx } from '../lib/sfx.js'
 import { lire, ecrire } from '../lib/storage.js'
 import { JEUX } from '../data/economy.js'
 import { GemIcon } from '../components/jewels/StatIcons.jsx'
+import { Icon } from '../components/Icon.jsx'
 
 /**
  * Mots croisés à la roue de lettres (façon « Words of Wonders »).
@@ -48,7 +49,7 @@ export function MotsCroisesScreen({ course, progress = {}, gems = 0, duel = null
       // Cours trop pauvre pour une grille (ne devrait pas arriver) : on le
       // dit au lieu d'un écran vide.
       return (
-        <div className="animate-enter grid min-h-0 flex-1 place-items-center px-6 text-center text-[12px] text-ink-soft">
+        <div className="animate-enter grid min-h-0 flex-1 place-items-center px-6 text-center text-caption text-ink-soft">
           Ce cours n'a pas assez de mots pour un duel de grille.
         </div>
       )
@@ -70,16 +71,16 @@ export function MotsCroisesScreen({ course, progress = {}, gems = 0, duel = null
     return (
       <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
         <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-            ←
+          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+            <Icon name="back" size={24} stroke={2.4} />
           </button>
-          <h2 className="text-lg font-extrabold">Mots croisés</h2>
-          <span className="ml-auto flex items-center gap-1 text-[11px] font-bold tabular-nums text-ink-soft">
+          <h2 className="text-subtitle font-extrabold">Mots croisés</h2>
+          <span className="ml-auto flex items-center gap-1 text-caption font-bold tabular-nums text-ink-soft">
             <GemIcon size={13} /> {gems}
           </span>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
-          <p className="mt-1 text-[11px] leading-snug text-ink-soft">
+          <p className="mt-1 text-caption leading-snug text-ink-soft">
             Un niveau par unité du cours. Les sens français sont tes indices — forme les mots amazighs avec la
             roue de lettres.
           </p>
@@ -100,25 +101,25 @@ export function MotsCroisesScreen({ course, progress = {}, gems = 0, duel = null
                   }`}
                 >
                   <span
-                    className={`grid h-9 w-9 flex-none place-items-center rounded-full text-[13px] font-extrabold ${
+                    className={`grid h-9 w-9 flex-none place-items-center rounded-full text-small font-extrabold ${
                       fait ? 'bg-turquoise text-white' : 'bg-sand-2 text-ink-soft'
                     }`}
                   >
                     {fait ? '✓' : i + 1}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-extrabold">{n.titre}</span>
-                    <span className="block text-[10.5px] text-ink-soft">
+                    <span className="block text-small font-extrabold">{n.titre}</span>
+                    <span className="block text-caption text-ink-soft">
                       {n.grille.mots.length} mots · {n.lettres.length} lettres
                     </span>
                   </span>
-                  {fait && <span className="text-[10px] font-extrabold text-turquoise-deep">rejouable</span>}
+                  {fait && <span className="text-caption font-extrabold text-turquoise-deep">rejouable</span>}
                 </button>
               )
             })}
           </div>
           {niveaux.length === 0 && (
-            <p className="mt-6 text-center text-[11.5px] text-ink-soft">
+            <p className="mt-6 text-center text-caption text-ink-soft">
               Ce cours n'a pas encore assez de vocabulaire pour une grille — reviens après quelques leçons.
             </p>
           )}
@@ -344,17 +345,17 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
     <div className="animate-enter relative flex min-h-0 flex-1 flex-col bg-cream">
       {gagne && <Confetti />}
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onQuitter} aria-label="Retour aux niveaux" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onQuitter} aria-label="Retour aux niveaux" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="min-w-0 flex-1 truncate text-lg font-extrabold">{niveau.titre}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-subtitle font-extrabold">{niveau.titre}</h2>
         {/* La bascule d'écriture : latin ⇄ tifinagh, les deux se valent. */}
         <div className="flex flex-none overflow-hidden rounded-lg border border-line" role="group" aria-label="Écriture d'affichage">
           <button
             type="button"
             onClick={() => changerScript('lat')}
             aria-pressed={script === 'lat'}
-            className={`px-2 py-1 text-[10px] font-extrabold ${script === 'lat' ? 'bg-turquoise text-white' : 'bg-cream text-ink-soft'}`}
+            className={`px-2 py-1 text-caption font-extrabold ${script === 'lat' ? 'bg-turquoise text-white' : 'bg-cream text-ink-soft'}`}
           >
             Abc
           </button>
@@ -362,17 +363,17 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
             type="button"
             onClick={() => changerScript('tif')}
             aria-pressed={script === 'tif'}
-            className={`tifinagh px-2 py-1 text-[10px] font-extrabold ${script === 'tif' ? 'bg-turquoise text-white' : 'bg-cream text-ink-soft'}`}
+            className={`tifinagh px-2 py-1 text-caption font-extrabold ${script === 'tif' ? 'bg-turquoise text-white' : 'bg-cream text-ink-soft'}`}
           >
             ⵣⴰ
           </button>
         </div>
         {duel ? (
-          <span className="rounded-lg bg-coral/10 px-2 py-1 text-[12px] font-extrabold tabular-nums text-coral-dark">
-            ⏱ {chrono(secondes)}
+          <span className="rounded-lg bg-coral/10 px-2 py-1 text-caption font-extrabold tabular-nums text-coral-dark">
+            <Icon name="clock" size={13} className="mr-1 align-[-2px]" />{chrono(secondes)}
           </span>
         ) : (
-          <span className="flex items-center gap-1 text-[11px] font-bold tabular-nums text-ink-soft">
+          <span className="flex items-center gap-1 text-caption font-bold tabular-nums text-ink-soft">
             <GemIcon size={13} /> {gems}
           </span>
         )}
@@ -380,7 +381,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pb-5">
         {duel && !gagne && (
-          <p className="text-center text-[10px] font-bold text-ink-soft">
+          <p className="text-center text-caption font-bold text-ink-soft">
             La même grille que {duel.from || 'ton ami'} — sans indices, la plus rapide gagne.
           </p>
         )}
@@ -424,7 +425,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
             return (
               <span
                 key={mi}
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                className={`rounded-full border px-2 py-0.5 text-caption font-bold ${
                   fait
                     ? 'border-turquoise/50 bg-turquoise/10 text-turquoise-deep'
                     : 'border-line bg-sand text-ink-soft'
@@ -447,8 +448,8 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
         {/* Fin de niveau */}
         {gagne ? (
           <div className="animate-pop-in mx-auto mt-3 w-full max-w-[280px] rounded-2xl border-2 border-turquoise bg-turquoise/10 px-3 py-3.5 text-center">
-            <div className="text-[15px] font-extrabold text-turquoise-deep">Grille remplie — Igerrez !</div>
-            <div className="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-bold text-ink-soft">
+            <div className="text-body font-extrabold text-turquoise-deep">Grille remplie — Igerrez !</div>
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-caption font-bold text-ink-soft">
               {duel ? (
                 <>
                   {grille.mots.length} mots en {chrono(secondes)}
@@ -466,7 +467,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
               onClick={() =>
                 duel ? onFinishDuel?.({ secondes, mots: grille.mots.length }) : onQuitter()
               }
-              className="mt-2.5 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
+              className="mt-2.5 w-full rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
             >
               {duel ? 'Voir le résultat' : 'Autres niveaux'}
             </button>
@@ -476,7 +477,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
             {/* Le mot en cours de formation */}
             <div key={secousse} className={`${secousse ? 'animate-shake' : ''} mt-2.5 flex h-9 items-center justify-center gap-1`}>
               {sel.length === 0 ? (
-                <span className="text-[10.5px] text-ink-soft">
+                <span className="text-caption text-ink-soft">
                   {toast?.info || (toast ? (
                     <b className="text-turquoise-deep">
                       {motComplet(toast.mot)} — {toast.sens}
@@ -487,7 +488,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
                 sel.map((i, j) => (
                   <span
                     key={j}
-                    className="tifinagh grid h-8 w-7 place-items-center rounded-md bg-turquoise text-[15px] font-extrabold text-white"
+                    className="tifinagh grid h-8 w-7 place-items-center rounded-md bg-turquoise text-body font-extrabold text-white"
                   >
                     {afficher(lettres[i])}
                   </span>
@@ -557,14 +558,14 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
                     type="button"
                     onClick={effacerSel}
                     aria-label="Effacer le mot en cours"
-                    className="flex-none rounded-xl border-2 border-line bg-cream px-3.5 py-2 text-[13px] font-extrabold text-ink-soft"
+                    className="flex-none rounded-xl border-2 border-line bg-cream px-3.5 py-2 text-small font-extrabold text-ink-soft"
                   >
-                    ✕
+                    <Icon name="close" size={24} stroke={2.4} />
                   </button>
                   <button
                     type="button"
                     onClick={() => valider()}
-                    className="flex-1 rounded-xl bg-action py-2 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
+                    className="flex-1 rounded-xl bg-action py-2 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
                   >
                     Valider
                   </button>
@@ -572,7 +573,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
               ) : duel ? (
                 // Pas d'indice en duel : les deux joueurs affrontent la même
                 // grille avec les mêmes armes.
-                <p className="flex-1 py-2 text-center text-[10.5px] font-bold text-ink-soft">
+                <p className="flex-1 py-2 text-center text-caption font-bold text-ink-soft">
                   Pas d'indice en duel — que le meilleur gagne !
                 </p>
               ) : (
@@ -580,7 +581,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
                   type="button"
                   onClick={indice}
                   disabled={gems < JEUX.indice || !resteCachee}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-cream py-2 text-[12px] font-extrabold text-ink-soft disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-cream py-2 text-caption font-extrabold text-ink-soft disabled:opacity-50"
                 >
                   Indice · {JEUX.indice} <GemIcon size={12} />
                 </button>

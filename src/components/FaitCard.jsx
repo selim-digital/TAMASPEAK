@@ -31,23 +31,23 @@ export function FaitCard({ fait, onClose, onQuiz }) {
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-turquoise-deep">
+              <span className="text-caption font-extrabold uppercase tracking-[0.12em] text-turquoise-deep">
                 Le savais-tu ? · {CATS[fait.cat] || 'Culture'}
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Fermer"
-                className="ml-auto grid h-6 w-6 flex-none place-items-center rounded-full text-[13px] text-ink-soft"
+                className="ml-auto grid h-6 w-6 flex-none place-items-center rounded-full text-small text-ink-soft"
               >
                 ×
               </button>
             </div>
-            <p className="mt-0.5 text-[11.5px] leading-snug text-ink">{fait.texte}</p>
+            <p className="mt-0.5 text-caption leading-snug text-ink">{fait.texte}</p>
             <button
               type="button"
               onClick={onQuiz}
-              className="cible-44 mt-1.5 text-[10.5px] font-extrabold text-turquoise-deep underline"
+              className="cible-44 mt-1.5 text-caption font-extrabold text-turquoise-deep underline"
             >
               Retrouve-le au quiz ⵣ
             </button>

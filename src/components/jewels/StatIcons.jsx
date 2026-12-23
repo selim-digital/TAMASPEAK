@@ -1,10 +1,11 @@
+import { rem } from '../../lib/rem.js'
 /**
  * Icônes-bijoux des statistiques (v3) : petit serti d'argent + matière émaillée.
  * Remplacent les emojis 🔥 ◆ 🪙 du chrome. Nécessitent <JewelDefs/> monté dans App.
  */
 function Bezel({ size, children }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true">
+    <svg width={size} height={size} style={{ width: rem(size), height: rem(size) }} viewBox="0 0 56 56" aria-hidden="true">
       <circle cx="28" cy="28" r="25" fill="url(#jw-silver)" />
       <circle cx="28" cy="28" r="20.5" fill="var(--color-cream)" />
       {children}

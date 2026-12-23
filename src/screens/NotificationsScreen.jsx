@@ -3,17 +3,18 @@ import { YazMark } from '../components/Logo.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { notificationsPour, toutMarquerLu } from '../lib/notifications.js'
 import { marquerNotifsServeurLues } from '../lib/distance.js'
+import { Icon } from '../components/Icon.jsx'
 
 /** Pastille du genre de notification, à côté du logo. */
 const KINDS = {
-  serie: { icone: '🔥', teinte: 'var(--color-coral)' },
-  objectif: { icone: '⭐', teinte: 'var(--color-gold, #F0B429)' },
+  serie: { icone: 'flame', teinte: 'var(--color-coral)' },
+  objectif: { icone: 'star', teinte: 'var(--color-gold, #F0B429)' },
   nouveaute: { icone: 'ⵣ', teinte: 'var(--color-turquoise)' },
-  'demande-audio': { icone: '🎙', teinte: 'var(--color-turquoise)' },
-  'audio-recu': { icone: '🎁', teinte: 'var(--color-turquoise)' },
-  cercle: { icone: '🤝', teinte: 'var(--color-turquoise)' },
-  defi: { icone: '⚔', teinte: 'var(--color-coral)' },
-  'defi-fini': { icone: '⚔', teinte: 'var(--color-coral)' },
+  'demande-audio': { icone: 'mic', teinte: 'var(--color-turquoise)' },
+  'audio-recu': { icone: 'gift', teinte: 'var(--color-turquoise)' },
+  cercle: { icone: 'users', teinte: 'var(--color-turquoise)' },
+  defi: { icone: 'target', teinte: 'var(--color-coral)' },
+  'defi-fini': { icone: 'target', teinte: 'var(--color-coral)' },
   info: { icone: 'ⵣ', teinte: 'var(--color-turquoise)' },
 }
 
@@ -58,18 +59,18 @@ export function NotificationsScreen({ store, course, progress, serveur = [], onA
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-lg font-extrabold">Notifications</h2>
+        <h2 className="text-subtitle font-extrabold">Notifications</h2>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
         {cartes.length === 0 ? (
           <div className="mt-8 text-center">
             <Akermus height={90} state="idle" className="mx-auto" />
-            <p className="mt-3 text-[12.5px] font-bold">Rien pour l’instant.</p>
-            <p className="mt-1 text-[11px] text-ink-soft">
+            <p className="mt-3 text-small font-bold">Rien pour l’instant.</p>
+            <p className="mt-1 text-caption text-ink-soft">
               Les nouveautés, tes rappels d’objectif et les messages de ton cercle arriveront ici.
             </p>
           </div>
@@ -93,21 +94,21 @@ export function NotificationsScreen({ store, course, progress, serveur = [], onA
                       <YazMark size={22} />
                     </span>
                     <span
-                      className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-cream text-[10px]"
+                      className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-cream text-caption"
                       style={{ background: k.teinte, color: '#fff' }}
                       aria-hidden="true"
                     >
-                      {k.icone}
+                      {k.icone === 'ⵣ' ? k.icone : <Icon name={k.icone} size={11} stroke={2.6} />}
                     </span>
                   </span>
                   <span className="min-w-0 flex-1 pt-0.5">
                     <span className="flex items-center gap-1.5">
-                      <span className="text-[12.5px] font-extrabold leading-tight">{n.title}</span>
+                      <span className="text-small font-extrabold leading-tight">{n.title}</span>
                       {n.nonLue && <span className="h-2 w-2 flex-none rounded-full bg-coral" aria-label="non lue" />}
                     </span>
-                    <span className="mt-0.5 block text-[11px] leading-snug text-ink-soft">{n.body}</span>
+                    <span className="mt-0.5 block text-caption leading-snug text-ink-soft">{n.body}</span>
                     {n.action && (
-                      <span className="mt-1 block text-[11px] font-extrabold text-turquoise-deep">{n.action}</span>
+                      <span className="mt-1 block text-caption font-extrabold text-turquoise-deep">{n.action}</span>
                     )}
                   </span>
                 </Carte>
@@ -116,7 +117,7 @@ export function NotificationsScreen({ store, course, progress, serveur = [], onA
           </div>
         )}
 
-        <p className="mt-6 text-center text-[10px] leading-snug text-ink-soft">
+        <p className="mt-6 text-center text-caption leading-snug text-ink-soft">
           Les rappels sont décidés sur ton téléphone ; le reste vient de ton cercle — de vraies
           personnes, jamais un automate.
         </p>

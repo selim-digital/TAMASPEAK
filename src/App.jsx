@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { PhoneFrame } from './components/PhoneFrame.jsx'
+import { AppShell } from './components/AppShell.jsx'
 import { WelcomeScreen } from './screens/WelcomeScreen.jsx'
 import { OnboardingScreen } from './screens/OnboardingScreen.jsx'
 import { PathScreen } from './screens/PathScreen.jsx'
@@ -59,10 +59,8 @@ import { histoiresDeLUnite, prochaineHistoire } from './data/histoires.js'
 import { oublierEmprunts } from './lib/emprunts.js'
 import { makeSeed, seededPick, readDuelFromUrl, clearDuelFromUrl, contentDigest } from './lib/challenge.js'
 import { FamilyCarousel } from './components/mascots/FamilyCarousel.jsx'
-import { LogoLockup } from './components/Logo.jsx'
 import { JewelDefs } from './components/jewels/JewelDefs.jsx'
 import { DebugBar } from './components/DebugBar.jsx'
-import { GemIcon } from './components/jewels/StatIcons.jsx'
 import { getCourse, isUnitComplete } from './data/courses.js'
 import { ECRANS } from './data/screens.js'
 import { XP_PER_LESSON, CHEST_GEMS, UNIT_BONUS, CHALLENGE, JEUX } from './data/economy.js'
@@ -87,6 +85,7 @@ import {
   recordQuiz,
   depenserGemmes,
 } from './lib/progress.js'
+import { Icon } from './components/Icon.jsx'
 
 /**
  * Paramètres de retour lus UNE FOIS, au chargement du module — pas dans un
@@ -874,17 +873,24 @@ export default function App() {
       : null
 
   return (
-    <div className="min-h-full bg-sand text-ink">
+    <div className="h-dvh bg-sand text-ink">
       <JewelDefs />
-      <div className="mx-auto flex max-w-3xl flex-col items-center px-0 py-0 sm:px-4 sm:py-8">
-        <header className="mb-6 hidden w-full items-center justify-between sm:flex">
-          <LogoLockup iconSize={38} />
-          <span className="flex items-center gap-1 rounded-full border border-line bg-cream px-3 py-1.5 text-xs font-bold text-ink-soft">
-            {course.name} · {progress.xp} XP · <GemIcon size={15} /> {progress.gems}
-          </span>
-        </header>
-
-        <PhoneFrame>
+      <AppShell
+        // The tab bar: five families under the thumb, hidden during immersive flows (lesson, duel,
+        // microphone…). On a wide screen it becomes a rail on the left.
+        barre={!SANS_BARRE.has(screen) && <TabBar ecran={screen} onGo={setScreen} />}
+        // The breathing space: laid over the calm screen of the moment.
+        calque={
+          <FaitCard
+            fait={faitAffiche}
+            onClose={() => setFaitAffiche(null)}
+            onQuiz={() => {
+              setFaitAffiche(null)
+              setScreen(ECRANS.QUIZ)
+            }}
+          />
+        }
+      >
           {screen === ECRANS.ACCUEIL && (
             <WelcomeScreen
               etat={sessionEtat}
@@ -1100,10 +1106,10 @@ export default function App() {
           {screen === ECRANS.FAMILLE && (
             <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-8 pb-5 text-center">
               <div className="mb-2 flex items-center gap-3 text-left">
-                <button type="button" onClick={() => setScreen(ECRANS.PROFIL)} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-                  ←
+                <button type="button" onClick={() => setScreen(ECRANS.PROFIL)} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+                  <Icon name="back" size={24} stroke={2.4} />
                 </button>
-                <h2 className="text-lg font-extrabold">La famille</h2>
+                <h2 className="text-subtitle font-extrabold">La famille</h2>
               </div>
               <FamilyCarousel />
 
@@ -1118,8 +1124,8 @@ export default function App() {
                   <MicIcon size={20} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-extrabold">Faire parler le cours</span>
-                  <span className="block text-[10.5px] leading-snug text-ink-soft">
+                  <span className="block text-small font-extrabold">Faire parler le cours</span>
+                  <span className="block text-caption leading-snug text-ink-soft">
                     Un locuteur enregistre les mots, les leçons deviennent sonores.
                   </span>
                 </span>
@@ -1363,23 +1369,8 @@ export default function App() {
           {screen === ECRANS.TROPHEES && (
             <TrophiesScreen course={course} progress={progress} onBack={() => setScreen(ECRANS.PROFIL)} />
           )}
-          {/* Refonte C : la barre d'onglets — cinq familles sous le pouce,
-              masquée pendant les flux immersifs (leçon, duel, micro…). */}
-          {!SANS_BARRE.has(screen) && <TabBar ecran={screen} onGo={setScreen} />}
-
-          {/* La respiration : posée par-dessus l'écran calme du moment. */}
-          <FaitCard
-            fait={faitAffiche}
-            onClose={() => setFaitAffiche(null)}
-            onQuiz={() => {
-              setFaitAffiche(null)
-              setScreen(ECRANS.QUIZ)
-            }}
-          />
-        </PhoneFrame>
-
-        <DebugBar screen={screen} onGo={setScreen} onReset={handleReset} />
-      </div>
+      </AppShell>
+      <DebugBar screen={screen} onGo={setScreen} onReset={handleReset} />
     </div>
   )
 }

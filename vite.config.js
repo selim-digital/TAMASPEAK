@@ -38,7 +38,7 @@ const pwa = VitePWA({
     // rangeRequests — Safari/iOS sonde les médias en `Range:` et exige un
     // 206, que la route precache ne sait pas produire. Le cache est
     // réchauffé côté page (warmAudioCache) pour garder le hors-ligne.
-    globPatterns: ['**/*.{js,css,html,svg,png}'],
+    globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
     // Le tableau de bord admin ne voyage PAS dans la poche des élèves : ni
     // pré-caché (il pèserait pour rien chez tout le monde), ni servi depuis
     // le cache (on veut les chiffres du jour, jamais ceux d'avant-hier).

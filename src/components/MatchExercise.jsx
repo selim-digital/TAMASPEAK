@@ -22,7 +22,7 @@ function Tile({ label, state, onClick }) {
       type="button"
       onClick={onClick}
       disabled={state === 'done'}
-      className={`rounded-2xl border-2 px-3 py-3 text-[14px] font-bold transition ${STATE_CLS[state]}`}
+      className={`rounded-2xl border-2 px-3 py-3 text-small font-bold transition ${STATE_CLS[state]}`}
     >
       {label}
     </button>

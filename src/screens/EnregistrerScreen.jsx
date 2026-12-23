@@ -4,6 +4,7 @@ import { Akermus } from '../components/mascots/Akermus.jsx'
 import { canRecord, startRecording } from '../lib/speakerVoice.js'
 import { repondreDemande, declinerDemande } from '../lib/distance.js'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
 
 /**
  * Répondre à une demande d'enregistrement — l'écran du LOCUTEUR.
@@ -86,37 +87,37 @@ export function EnregistrerScreen({ demande, onDone, onBack }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-8 text-center bg-[radial-gradient(120%_70%_at_50%_10%,rgba(16,196,168,0.15),var(--color-cream)_62%)]">
       <div className="mb-1 flex w-full items-center gap-3 text-left">
-        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-lg font-extrabold">Ta voix pour {demande.de}</h2>
+        <h2 className="text-subtitle font-extrabold">Ta voix pour {demande.de}</h2>
       </div>
 
       <Akermus height={96} state={etat === 'envoye' ? 'celebrate' : 'curious'} />
 
-      <p className="mt-2 text-[12.5px] leading-snug text-ink-soft">
+      <p className="mt-2 text-small leading-snug text-ink-soft">
         {demande.de} aimerait entendre, avec ta voix :
       </p>
       <div className="mt-2 w-full rounded-2xl border border-line bg-white px-4 py-4">
-        <div className="text-[22px] font-extrabold leading-tight">« {demande.texte} »</div>
-        {demande.sens && <div className="mt-1 text-[12px] text-ink-soft">{demande.sens}</div>}
+        <div className="text-title font-extrabold leading-tight">« {demande.texte} »</div>
+        {demande.sens && <div className="mt-1 text-caption text-ink-soft">{demande.sens}</div>}
       </div>
 
       {!canRecord() && (
-        <p className="mt-3 w-full rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-[11px] leading-snug text-ink">
+        <p className="mt-3 w-full rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-caption leading-snug text-ink">
           Ce navigateur ne donne pas accès au micro — essaie depuis Chrome ou Safari.
         </p>
       )}
 
       {etat === 'erreur' && (
-        <p className="mt-3 w-full rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-[11px] leading-snug text-ink">
+        <p className="mt-3 w-full rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-caption leading-snug text-ink">
           Ça n’a pas marché — vérifie que le micro est autorisé, puis réessaie.
         </p>
       )}
 
       {etat === 'envoye' && (
-        <p className="animate-rise mt-3 w-full rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-[12px] font-bold text-turquoise-deep">
-          C’est parti ! Ta voix est en route vers {demande.de}. Tanemmirt ✨
+        <p className="animate-rise mt-3 w-full rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-caption font-bold text-turquoise-deep">
+          C’est parti ! Ta voix est en route vers {demande.de}. Tanemmirt !
         </p>
       )}
 
@@ -129,14 +130,14 @@ export function EnregistrerScreen({ demande, onDone, onBack }) {
             type="button"
             onClick={enCours ? arreter : demarrer}
             disabled={!canRecord() || etat === 'envoi'}
-            className={`mx-auto grid h-20 w-20 place-items-center rounded-full text-[26px] text-white shadow-lg transition-transform active:scale-90 disabled:opacity-40 ${
+            className={`mx-auto grid h-20 w-20 place-items-center rounded-full text-display text-white shadow-lg transition-transform active:scale-90 disabled:opacity-40 ${
               enCours ? 'animate-pulse bg-coral shadow-coral/40' : 'bg-turquoise shadow-turquoise/40'
             }`}
             aria-label={enCours ? 'Arrêter l’enregistrement' : 'Enregistrer'}
           >
-            {enCours ? '◼' : '🎙'}
+            {enCours ? '◼' : <Icon name="mic" size={30} />}
           </button>
-          <p className="text-[10.5px] font-bold text-ink-soft">
+          <p className="text-caption font-bold text-ink-soft">
             {enCours ? 'Je t’écoute… touche pour arrêter.' : blob ? 'Réécoute, ou recommence autant que tu veux.' : 'Touche, puis dis le mot.'}
           </p>
 
@@ -151,7 +152,7 @@ export function EnregistrerScreen({ demande, onDone, onBack }) {
             </>
           )}
 
-          <button type="button" onClick={passer} className="mt-1 text-[11px] font-bold text-ink-soft underline">
+          <button type="button" onClick={passer} className="mt-1 text-caption font-bold text-ink-soft underline">
             Je ne peux pas cette fois
           </button>
         </div>

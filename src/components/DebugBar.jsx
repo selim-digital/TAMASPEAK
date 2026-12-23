@@ -9,7 +9,8 @@ import { ECRANS } from '../data/screens.js'
  * conditionnée à `import.meta.env.DEV` et **absente du bundle de production**
  * (Vite élimine la branche morte à la compilation).
  *
- * Elle reste masquée sur mobile de toute façon (`hidden sm:flex`).
+ * Elle reste masquée sur mobile et tablette de toute façon (`hidden lg:flex`) ;
+ * sur grand écran elle flotte dans un coin, hors de l'app.
  */
 const RACCOURCIS = [
   [ECRANS.ACCUEIL, 'Accueil'],
@@ -21,12 +22,12 @@ const RACCOURCIS = [
 export function DebugBar({ screen, onGo, onReset }) {
   if (!import.meta.env.DEV) return null
   return (
-    <div className="mt-5 hidden flex-wrap items-center justify-center gap-2 text-sm sm:flex">
+    <div className="fixed right-2 top-2 z-50 hidden flex-col items-end gap-1 text-caption opacity-50 hover:opacity-100 lg:flex">
       {RACCOURCIS.map(([id, label]) => (
         <button
           key={id}
           onClick={() => onGo(id)}
-          className={`rounded-full px-4 py-2 font-bold transition ${
+          className={`rounded-full px-3 py-1.5 font-bold transition ${
             screen === id ? 'bg-turquoise text-white' : 'border border-line bg-cream text-ink-soft'
           }`}
         >
@@ -35,7 +36,7 @@ export function DebugBar({ screen, onGo, onReset }) {
       ))}
       <button
         onClick={onReset}
-        className="rounded-full border border-line bg-cream px-4 py-2 font-bold text-ink-soft transition hover:text-coral-dark"
+        className="rounded-full border border-line bg-cream px-3 py-1.5 font-bold text-ink-soft transition hover:text-coral-dark"
         title="Efface la progression sauvegardée"
       >
         ↺ Réinitialiser

@@ -41,6 +41,8 @@ import {
   suppressionDemandee as lireSuppr,
   noterSuppression as noterSuppr,
 } from '../lib/tableRase.js'
+import { Icon } from '../components/Icon.jsx'
+import { rem } from '../lib/rem.js'
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -265,8 +267,8 @@ export function AccountScreen({
         <div className="animate-bijou" aria-hidden="true">
           <Tabzimt size={110} />
         </div>
-        <p className="mt-5 text-[15px] font-extrabold">Google ouvre sa porte…</p>
-        <p className="mt-1 text-[11.5px] leading-snug text-ink-soft">
+        <p className="mt-5 text-body font-extrabold">Google ouvre sa porte…</p>
+        <p className="mt-1 text-caption leading-snug text-ink-soft">
           L’aller-retour prend quelques secondes. Choisis ton compte quand Google te le demande —
           tu reviendras ici tout seul.
         </p>
@@ -277,27 +279,27 @@ export function AccountScreen({
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-lg font-extrabold">
+        <h2 className="text-subtitle font-extrabold">
           {!obligatoire ? 'Mon compte' : intention === 'connexion' ? 'Content de te revoir !' : 'Crée ton compte'}
         </h2>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
         {etat === 'chargement' && (
-          <p className="mt-6 text-center text-[12px] text-ink-soft">Un instant…</p>
+          <p className="mt-6 text-center text-caption text-ink-soft">Un instant…</p>
         )}
 
         {/* ---------- Serveur absent : on le dit, sans dramatiser -------- */}
         {etat === 'indisponible' && (
           <div className="mt-4 rounded-2xl border border-line bg-sand px-4 py-4 text-center">
             <Akermus height={72} state="console" className="mx-auto" />
-            <p className="mt-2 text-[12.5px] leading-snug text-ink">
+            <p className="mt-2 text-small leading-snug text-ink">
               Les comptes ne sont pas joignables pour le moment.
             </p>
-            <p className="mt-1 text-[11px] leading-snug text-ink-soft">
+            <p className="mt-1 text-caption leading-snug text-ink-soft">
               Rien d’inquiétant : toute ta progression vit sur cet appareil et ne bouge pas.
             </p>
           </div>
@@ -308,7 +310,7 @@ export function AccountScreen({
           <>
             <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
               <Akermus height={64} state="curious" className="flex-none" />
-              <p className="text-[11.5px] leading-snug text-ink">
+              <p className="text-caption leading-snug text-ink">
                 {obligatoire && intention === 'connexion' ? (
                   <>
                     Entre ton adresse : on t’envoie un <strong>code</strong>, et tu retrouves ta
@@ -334,9 +336,9 @@ export function AccountScreen({
             {envoi === 'envoye' || envoi === 'verif' ? (
               /* --- Saisie du code : on ne quitte jamais cet écran --- */
               <div className="animate-rise mt-5 rounded-2xl border-2 border-turquoise bg-turquoise/5 px-4 py-4 text-center">
-                <p className="text-[26px]" aria-hidden="true">📬</p>
-                <p className="mt-1 text-[13px] font-extrabold">Un code à 6 chiffres est parti !</p>
-                <p className="mt-1 text-[11.5px] leading-snug text-ink-soft">
+                <Icon name="mail" size={30} className="mx-auto block text-turquoise-deep" />
+                <p className="mt-1 text-small font-extrabold">Un code à 6 chiffres est parti !</p>
+                <p className="mt-1 text-caption leading-snug text-ink-soft">
                   Regarde l’email envoyé à <b className="text-ink">{email}</b> (et les spams la
                   première fois), puis tape le code ici :
                 </p>
@@ -347,13 +349,13 @@ export function AccountScreen({
                   autoComplete="one-time-code"
                   placeholder="••••••"
                   aria-label="Code à 6 chiffres"
-                  className="mx-auto mt-3 block w-[190px] rounded-xl border-2 border-line bg-white px-3 py-2.5 text-center text-[24px] font-extrabold tracking-[0.4em] outline-none focus:border-turquoise"
+                  className="mx-auto mt-3 block w-[190px] rounded-xl border-2 border-line bg-white px-3 py-2.5 text-center text-display font-extrabold tracking-[0.4em] outline-none focus:border-turquoise"
                 />
                 <button
                   type="button"
                   onClick={valider}
                   disabled={code.length < 6 || envoi === 'verif'}
-                  className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:shadow-none"
+                  className="mt-3 w-full rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:shadow-none"
                 >
                   {envoi === 'verif' ? 'Vérification…' : 'Me connecter'}
                 </button>
@@ -363,14 +365,14 @@ export function AccountScreen({
                     setEnvoi(null)
                     setCode('')
                   }}
-                  className="mt-2 text-[11px] font-bold text-ink-soft underline"
+                  className="mt-2 text-caption font-bold text-ink-soft underline"
                 >
                   Changer d’adresse ou renvoyer un code
                 </button>
               </div>
             ) : (
               <>
-                <label htmlFor="email" className="mt-5 block text-[10px] font-extrabold uppercase tracking-wide text-ink-soft">
+                <label htmlFor="email" className="mt-5 block text-caption font-extrabold uppercase tracking-wide text-ink-soft">
                   Ton adresse email
                 </label>
                 <input
@@ -381,35 +383,35 @@ export function AccountScreen({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ton@adresse.fr"
-                  className="mt-1 w-full rounded-xl border-2 border-line bg-white px-3 py-2.5 text-[14px] font-bold outline-none focus:border-turquoise"
+                  className="mt-1 w-full rounded-xl border-2 border-line bg-white px-3 py-2.5 text-small font-bold outline-none focus:border-turquoise"
                 />
                 <button
                   type="button"
                   onClick={envoyerCode}
                   disabled={envoi === 'encours' || !email.trim()}
-                  className="mt-2 w-full rounded-xl bg-action py-2.5 text-[13.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:shadow-none"
+                  className="mt-2 w-full rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:shadow-none"
                 >
                   {envoi === 'encours' ? 'Envoi…' : 'Recevoir mon code'}
                 </button>
                 {envoi === 'erreur' && (
-                  <p className="mt-2 text-center text-[11px] font-bold text-coral-dark">
+                  <p className="mt-2 text-center text-caption font-bold text-coral-dark">
                     L’envoi a échoué — vérifie l’adresse et réessaie.
                   </p>
                 )}
 
                 <div className="my-4 flex items-center gap-3">
                   <span className="h-px flex-1 bg-line" />
-                  <span className="text-[10px] font-extrabold uppercase text-ink-soft">ou</span>
+                  <span className="text-caption font-extrabold uppercase text-ink-soft">ou</span>
                   <span className="h-px flex-1 bg-line" />
                 </div>
 
                 <button
                   type="button"
                   onClick={lancerGoogle}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-xl border-2 border-b-4 border-line bg-white py-2.5 text-[13.5px] font-extrabold text-ink transition-transform duration-75 active:translate-y-[2px] active:border-b-2"
+                  className="flex w-full items-center justify-center gap-2.5 rounded-xl border-2 border-b-4 border-line bg-white py-2.5 text-small font-extrabold text-ink transition-transform duration-75 active:translate-y-[2px] active:border-b-2"
                 >
                   {/* Le « G » officiel, en SVG inline : pas de requête externe. */}
-                  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                  <svg width="18" height="18" style={{ width: rem(18), height: rem(18) }} viewBox="0 0 48 48" aria-hidden="true">
                     <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.7 9.5 24 9.5z" />
                     <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.8c4.4-4.1 7.2-10.1 7.2-17.5z" />
                     <path fill="#FBBC05" d="M10.4 28.7a14.5 14.5 0 0 1 0-9.4l-7.8-6.1a24 24 0 0 0 0 21.6z" />
@@ -417,11 +419,11 @@ export function AccountScreen({
                   </svg>
                   Continuer avec Google
                 </button>
-                <p className="mt-1.5 text-center text-[10px] text-ink-soft">
+                <p className="mt-1.5 text-center text-caption text-ink-soft">
                   Google fait un aller-retour de quelques secondes — c’est normal.
                 </p>
 
-                <p className="mt-4 text-center text-[10px] leading-snug text-ink-soft">
+                <p className="mt-4 text-center text-caption leading-snug text-ink-soft">
                   À la connexion, ta progression locale est <b>fusionnée</b> avec celle du compte :
                   on garde toujours le meilleur des deux, rien ne s’écrase.
                 </p>
@@ -434,11 +436,11 @@ export function AccountScreen({
         {etat === 'connecte' && user && (
           <>
             <div className="mt-2 rounded-2xl border-2 border-turquoise/40 bg-turquoise/5 px-4 py-3.5">
-              <div className="text-[10px] font-extrabold uppercase tracking-wide text-turquoise-deep">
+              <div className="text-caption font-extrabold uppercase tracking-wide text-turquoise-deep">
                 Connecté
               </div>
-              <div className="mt-0.5 truncate text-[14px] font-extrabold">{user.email}</div>
-              <p className="mt-1 text-[11px] leading-snug text-ink-soft">
+              <div className="mt-0.5 truncate text-small font-extrabold">{user.email}</div>
+              <p className="mt-1 text-caption leading-snug text-ink-soft">
                 Ta progression est sauvegardée en ligne et te suivra sur n’importe quel appareil.
               </p>
             </div>
@@ -446,7 +448,7 @@ export function AccountScreen({
             {obligatoire ? (
               // L'avance est automatique (effet ci-dessus) : on montre
               // juste que c'est gagné, une seconde.
-              <p className="animate-rise mt-4 text-center text-[15px] font-extrabold text-turquoise-deep">
+              <p className="animate-rise mt-4 text-center text-body font-extrabold text-turquoise-deep">
                 ✓ C'est bon{user.name ? `, ${user.name}` : ''} ! On y va…
               </p>
             ) : (
@@ -466,10 +468,10 @@ export function AccountScreen({
                 alors que tout revient. */}
             {supprDemandee && (
               <div className="mt-6 rounded-2xl border-2 border-coral/50 bg-coral/10 px-4 py-3">
-                <div className="text-[11.5px] font-extrabold text-coral-dark">
+                <div className="text-caption font-extrabold text-coral-dark">
                   Suppression en attente de confirmation
                 </div>
-                <p className="mt-1 text-[10.5px] leading-snug text-ink-soft">
+                <p className="mt-1 text-caption leading-snug text-ink-soft">
                   Tu as demandé la suppression le{' '}
                   <b className="text-ink">
                     {new Date(supprDemandee).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
@@ -493,13 +495,13 @@ export function AccountScreen({
                     onChange={(e) => setCodeSuppr(e.target.value.replace(/\D/g, ''))}
                     placeholder="000000"
                     aria-label="Code de confirmation reçu par email"
-                    className="w-[112px] rounded-xl border-2 border-coral/40 bg-white px-3 py-2 text-center text-[15px] font-extrabold tracking-[0.2em] text-ink placeholder:text-ink-soft/40 focus:border-coral focus:outline-none"
+                    className="w-[112px] rounded-xl border-2 border-coral/40 bg-white px-3 py-2 text-center text-body font-extrabold tracking-[0.2em] text-ink placeholder:text-ink-soft/40 focus:border-coral focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={codeSuppr.length !== 6 || supprEnCours}
                     onClick={confirmerSuppressionParCode}
-                    className="rounded-xl bg-coral-action px-3 py-2 text-[11.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-coral-action-dark)] disabled:opacity-40 disabled:shadow-none"
+                    className="rounded-xl bg-coral-action px-3 py-2 text-caption font-extrabold text-white shadow-[0_3px_0_var(--color-coral-action-dark)] disabled:opacity-40 disabled:shadow-none"
                   >
                     {supprEnCours ? 'Suppression…' : 'Confirmer la suppression'}
                   </button>
@@ -508,7 +510,7 @@ export function AccountScreen({
                   <button
                     type="button"
                     onClick={supprimer}
-                    className="rounded-xl border-2 border-coral/40 px-3 py-2 text-[11.5px] font-extrabold text-coral-dark"
+                    className="rounded-xl border-2 border-coral/40 px-3 py-2 text-caption font-extrabold text-coral-dark"
                   >
                     Renvoyer le code
                   </button>
@@ -531,7 +533,7 @@ export function AccountScreen({
                         4000,
                       )
                     }}
-                    className="rounded-xl border-2 border-line bg-cream px-3 py-2 text-[11.5px] font-extrabold text-ink-soft disabled:opacity-60"
+                    className="rounded-xl border-2 border-line bg-cream px-3 py-2 text-caption font-extrabold text-ink-soft disabled:opacity-60"
                   >
                     {zeroEnCours ? 'Effacement…' : 'Effacer ma progression en ligne'}
                   </button>
@@ -543,7 +545,7 @@ export function AccountScreen({
                       setSupprDemandee(null)
                       note('Demande de suppression annulée.')
                     }}
-                    className="rounded-xl px-2 py-2 text-[11px] font-bold text-ink-soft underline"
+                    className="rounded-xl px-2 py-2 text-caption font-bold text-ink-soft underline"
                   >
                     J’ai changé d’avis
                   </button>
@@ -553,8 +555,8 @@ export function AccountScreen({
 
             {!obligatoire && (
               <div className="mt-8 rounded-2xl border border-line bg-sand px-4 py-3">
-                <div className="text-[11px] font-extrabold">Supprimer mon compte</div>
-                <p className="mt-1 text-[10.5px] leading-snug text-ink-soft">
+                <div className="text-caption font-extrabold">Supprimer mon compte</div>
+                <p className="mt-1 text-caption leading-snug text-ink-soft">
                   Efface définitivement ton compte, ta progression et tout ce que le serveur sait
                   de toi. Tu repars de zéro.
                 </p>
@@ -563,14 +565,14 @@ export function AccountScreen({
                     <button
                       type="button"
                       onClick={() => setConfirmerSuppr(false)}
-                      className="flex-1 rounded-xl border-2 border-line bg-cream py-2 text-[12px] font-extrabold text-ink-soft"
+                      className="flex-1 rounded-xl border-2 border-line bg-cream py-2 text-caption font-extrabold text-ink-soft"
                     >
                       Garder mon compte
                     </button>
                     <button
                       type="button"
                       onClick={supprimer}
-                      className="flex-1 rounded-xl bg-coral-action py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-coral-action-dark)]"
+                      className="flex-1 rounded-xl bg-coral-action py-2 text-caption font-extrabold text-white shadow-[0_3px_0_var(--color-coral-action-dark)]"
                     >
                       Oui, tout effacer
                     </button>
@@ -579,7 +581,7 @@ export function AccountScreen({
                   <button
                     type="button"
                     onClick={() => setConfirmerSuppr(true)}
-                    className="cible-44 mt-2 text-[11.5px] font-extrabold text-danger-text underline"
+                    className="cible-44 mt-2 text-caption font-extrabold text-danger-text underline"
                   >
                     Supprimer…
                   </button>
@@ -590,7 +592,7 @@ export function AccountScreen({
         )}
 
         {flash && (
-          <p className="animate-rise mt-4 text-center text-[11.5px] font-bold text-turquoise-deep">{flash}</p>
+          <p className="animate-rise mt-4 text-center text-caption font-bold text-turquoise-deep">{flash}</p>
         )}
       </div>
     </div>

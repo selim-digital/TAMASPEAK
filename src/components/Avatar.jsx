@@ -1,5 +1,6 @@
 import { FAMILY } from './mascots/Family.jsx'
 import { Akermus } from './mascots/Akermus.jsx'
+import { rem } from '../lib/rem.js'
 
 /**
  * Avatars disponibles : la mascotte Akermus et les six membres de la famille.
@@ -22,16 +23,16 @@ export function Avatar({ id, size = 56, className = '' }) {
   return (
     <span
       className={`relative grid flex-none place-items-center overflow-hidden rounded-full border border-line bg-cream ${className}`}
-      style={{ width: size, height: size }}
+      style={{ width: rem(size), height: rem(size) }}
       aria-hidden="true"
     >
       {cadre ? (
-        <span className="absolute left-1/2 block -translate-x-1/2" style={{ top: Math.round(size * cadre.top) }}>
+        <span className="absolute left-1/2 block -translate-x-1/2" style={{ top: rem(Math.round(size * cadre.top)) }}>
           <Comp height={Math.round(size * cadre.zoom)} />
         </span>
       ) : (
         /* Le personnage est cadré sur sa moitié haute pour tenir dans le rond. */
-        <span style={{ marginTop: size * 0.28 }}>
+        <span style={{ marginTop: rem(size * 0.28) }}>
           <Comp height={Math.round(size * 1.15)} />
         </span>
       )}

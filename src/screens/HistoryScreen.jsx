@@ -9,6 +9,7 @@ import { LAND_BY_ID } from '../data/journey.js'
 import { recordRecit, recitLu, recitsLus, recordHistoire, histoireLue } from '../lib/progress.js'
 import { Histoire, HistoiresOnglet } from './HistoiresScreen.jsx'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -44,30 +45,30 @@ function Recit({ recit, deja, onFini, onFermer }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onFermer} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onFermer} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="truncate text-lg font-extrabold">{recit.titre}</h2>
+        <h2 className="truncate text-subtitle font-extrabold">{recit.titre}</h2>
       </div>
 
       <div ref={hautRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
         <div className="relative mt-2 overflow-hidden rounded-2xl border border-line">
           <img src={LAND_BY_ID[recit.land]} alt="" className="h-28 w-full object-cover" />
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-cream/90 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-cream/90 px-2 py-0.5 text-caption font-extrabold uppercase tracking-wide text-ink">
             {recit.epoque}
           </span>
         </div>
 
         <div className="mt-3 flex flex-col gap-2.5">
           {recit.texte.map((p, i) => (
-            <p key={i} className="text-[13.5px] leading-relaxed text-ink">
+            <p key={i} className="text-small leading-relaxed text-ink">
               {p}
             </p>
           ))}
         </div>
 
         <div className="mt-6 rounded-2xl border-2 border-line bg-sand px-3.5 py-3">
-          <h3 className="text-[13.5px] font-extrabold">{recit.question.prompt}</h3>
+          <h3 className="text-small font-extrabold">{recit.question.prompt}</h3>
           <div className="mt-2.5 flex flex-col gap-2">
             {recit.question.choices.map((c, i) => (
               <ExerciseChoice
@@ -96,12 +97,12 @@ function Recit({ recit, deja, onFini, onFermer }) {
           </div>
 
           {repondu && !juste && (
-            <p className="animate-rise mt-2.5 text-center text-[11.5px] font-bold text-coral-dark">
+            <p className="animate-rise mt-2.5 text-center text-caption font-bold text-coral-dark">
               Pas tout à fait — la réponse est dans le texte, relis-le.
             </p>
           )}
           {juste && (
-            <p className="animate-rise mt-2.5 text-center text-[12px] font-extrabold text-turquoise-deep">
+            <p className="animate-rise mt-2.5 text-center text-caption font-extrabold text-turquoise-deep">
               {deja ? 'C’est ça.' : `C’est ça ! +${XP_RECIT} XP`}
             </p>
           )}
@@ -110,7 +111,7 @@ function Recit({ recit, deja, onFini, onFermer }) {
             type="button"
             onClick={juste ? onFermer : valider}
             disabled={choisi === null}
-            className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
+            className="mt-3 w-full rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
           >
             {juste ? 'Revenir à la frise' : 'Vérifier'}
           </button>
@@ -184,10 +185,10 @@ export function HistoryScreen({
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-lg font-extrabold">L’histoire des Amazighs</h2>
+        <h2 className="text-subtitle font-extrabold">L’histoire des Amazighs</h2>
       </div>
 
       {/* Les onglets : Récits | Personnages. */}
@@ -204,7 +205,7 @@ export function HistoryScreen({
               sfx.click()
               setOnglet(o.id)
             }}
-            className={`min-h-11 flex-1 rounded-xl border-2 px-1 py-2 text-[11px] font-extrabold transition ${
+            className={`min-h-11 flex-1 rounded-xl border-2 px-1 py-2 text-caption font-extrabold transition ${
               onglet === o.id
                 ? 'border-turquoise bg-turquoise/10 text-turquoise-deep'
                 : 'border-line bg-cream text-ink-soft'
@@ -227,7 +228,7 @@ export function HistoryScreen({
           <>
             <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
               <Akermus height={60} state="curious" className="flex-none" />
-              <p className="text-[11.5px] leading-snug text-ink">
+              <p className="text-caption leading-snug text-ink">
                 De Chachnaq le pharaon à Mouloud Mammeri — les grandes figures, du plus ancien au
                 plus récent.
                 <span className="mt-1 block text-ink-soft">
@@ -257,25 +258,25 @@ export function HistoryScreen({
                     >
                       {/* L'emblème, jamais un portrait (règle maison). */}
                       <span className="relative flex-none">
-                        <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-line bg-sand text-[16px]">
+                        <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-line bg-sand text-body">
                           {p.embleme}
                         </span>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline gap-1.5">
-                          <span className="truncate text-[13px] font-extrabold">{p.nom}</span>
-                          <span className="flex-none text-[9.5px] font-bold tabular-nums text-ink-soft">
+                          <span className="truncate text-small font-extrabold">{p.nom}</span>
+                          <span className="flex-none text-caption font-bold tabular-nums text-ink-soft">
                             {p.dates}
                           </span>
                         </span>
-                        <span className="block truncate text-[10.5px] text-ink-soft">{p.role}</span>
+                        <span className="block truncate text-caption text-ink-soft">{p.role}</span>
                       </span>
                       <span className="flex-none text-ink-soft">{ouvert2 ? '▾' : '▸'}</span>
                     </button>
 
                     {ouvert2 && (
                       <div className="animate-rise px-3 pb-3">
-                        <p className="text-[12px] leading-snug text-ink">{p.bio}</p>
+                        <p className="text-caption leading-snug text-ink">{p.bio}</p>
                         {recit && (
                           <button
                             type="button"
@@ -283,7 +284,7 @@ export function HistoryScreen({
                               sfx.click()
                               setOuvert({ recit, deja: recitLu(progress, recit.id) })
                             }}
-                            className="mt-2 w-full rounded-xl bg-action py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
+                            className="mt-2 w-full rounded-xl bg-action py-2 text-caption font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
                           >
                             Lire son récit → {recit.titre}
                           </button>
@@ -295,7 +296,7 @@ export function HistoryScreen({
               })}
             </div>
 
-            <p className="mt-6 text-center text-[10px] leading-snug text-ink-soft">
+            <p className="mt-6 text-center text-caption leading-snug text-ink-soft">
               Pas de portraits — les figures se racontent, elles ne se dessinent pas.
             </p>
           </>
@@ -303,7 +304,7 @@ export function HistoryScreen({
           <>
         <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
           <Akermus height={60} state="curious" className="flex-none" />
-          <p className="text-[11.5px] leading-snug text-ink">
+          <p className="text-caption leading-snug text-ink">
             De l’art rupestre du Sahara aux Berbères d’aujourd’hui. {RECITS.length} récits courts,
             à lire dans l’ordre ou pas.
             <span className="mt-1 block text-ink-soft">
@@ -319,7 +320,7 @@ export function HistoryScreen({
               style={{ width: `${Math.round((lus / RECITS.length) * 100)}%` }}
             />
           </div>
-          <span className="flex-none text-[11px] font-extrabold tabular-nums text-ink-soft">
+          <span className="flex-none text-caption font-extrabold tabular-nums text-ink-soft">
             {lus} / {RECITS.length}
           </span>
         </div>
@@ -342,7 +343,7 @@ export function HistoryScreen({
                   className="relative flex items-center gap-3 text-left"
                 >
                   <span
-                    className={`z-10 grid h-8 w-8 flex-none place-items-center rounded-full border-2 text-[12px] font-extrabold ${
+                    className={`z-10 grid h-8 w-8 flex-none place-items-center rounded-full border-2 text-caption font-extrabold ${
                       fait
                         ? 'border-turquoise bg-turquoise text-white'
                         : 'border-line bg-cream text-ink-soft'
@@ -362,10 +363,10 @@ export function HistoryScreen({
                         className={`h-10 w-14 flex-none rounded-lg object-cover ${fait ? '' : 'opacity-80'}`}
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[9.5px] font-extrabold uppercase tracking-wide text-ink-soft">
+                        <span className="block text-caption font-extrabold uppercase tracking-wide text-ink-soft">
                           {r.epoque}
                         </span>
-                        <span className="block truncate text-[13px] font-extrabold">{r.titre}</span>
+                        <span className="block truncate text-small font-extrabold">{r.titre}</span>
                       </span>
                     </span>
                   </span>
@@ -375,7 +376,7 @@ export function HistoryScreen({
           </div>
         </div>
 
-        <p className="mt-6 text-center text-[10px] leading-snug text-ink-soft">
+        <p className="mt-6 text-center text-caption leading-snug text-ink-soft">
           Chaque date a été vérifiée avant d’être écrite. Une seule a été volontairement omise :
           le bilan humain de 1980, sur lequel les sources se contredisent.
         </p>

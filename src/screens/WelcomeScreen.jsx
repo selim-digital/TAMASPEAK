@@ -46,13 +46,13 @@ export function WelcomeScreen({
         <YazMark size={44} />
       </div>
 
-      <Wordmark className="mt-5 text-3xl" />
+      <Wordmark className="mt-5 text-display" />
       {connecte ? (
-        <p className="mt-2 text-sm leading-snug text-ink">
+        <p className="mt-2 text-small leading-snug text-ink">
           Azul{name ? `, ${name}` : ''} ! <span className="text-ink-soft">Content de te revoir.</span>
         </p>
       ) : (
-        <p className="mt-2 text-sm text-ink-soft leading-snug">
+        <p className="mt-2 text-small text-ink-soft leading-snug">
           Apprends les langues amazighes,
           <br />
           un mot après l'autre.
@@ -66,19 +66,19 @@ export function WelcomeScreen({
       <div className="flex-1" />
 
       {info && (
-        <p className="mb-2 w-full rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-[11px] leading-snug text-ink">
+        <p className="mb-2 w-full rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-caption leading-snug text-ink">
           {info}
         </p>
       )}
 
       {erreur && (
-        <p className="mb-2 w-full rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-[11px] leading-snug text-ink">
+        <p className="mb-2 w-full rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-caption leading-snug text-ink">
           {ERREURS[erreur] || 'La connexion Google n’a pas abouti — réessaie, ou passe par le code email.'}
         </p>
       )}
 
       {horsLigne && (
-        <p className="mb-2 w-full rounded-xl border border-line bg-sand px-3 py-2 text-[11px] leading-snug text-ink-soft">
+        <p className="mb-2 w-full rounded-xl border border-line bg-sand px-3 py-2 text-caption leading-snug text-ink-soft">
           Pas de connexion internet — tu peux quand même t'entraîner, tout reste sur ton téléphone.
         </p>
       )}
@@ -102,7 +102,7 @@ export function WelcomeScreen({
           <button
             type="button"
             onClick={onChangeAccount}
-            className="cible-44 mt-1 text-[11.5px] font-bold text-ink-soft underline"
+            className="cible-44 mt-1 text-caption font-bold text-ink-soft underline"
           >
             Ce n'est pas toi{name ? `, ${name}` : ''} ? Changer de compte
           </button>
@@ -112,7 +112,7 @@ export function WelcomeScreen({
           <button
             type="button"
             onClick={onLogin}
-            className="w-full rounded-2xl border-2 border-b-4 border-turquoise/50 bg-white py-[13px] text-[15px] font-extrabold tracking-tight text-turquoise-deep transition-transform duration-75 active:translate-y-[2px] active:border-b-2"
+            className="w-full rounded-2xl border-2 border-b-4 border-turquoise/50 bg-white py-[13px] text-body font-extrabold tracking-tight text-turquoise-deep transition-transform duration-75 active:translate-y-[2px] active:border-b-2"
           >
             Connexion
           </button>

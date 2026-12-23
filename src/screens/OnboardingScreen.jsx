@@ -12,6 +12,8 @@ import { Tabzimt } from '../components/jewels/Tabzimt.jsx'
 import { YazMark } from '../components/Logo.jsx'
 import { ONGLETS } from '../components/TabBar.jsx'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
+import { rem } from '../lib/rem.js'
 
 /**
  * Onboarding — Akermus, le partenaire d'apprentissage, fait connaissance.
@@ -25,10 +27,10 @@ const REASON_STEP = {
   id: 'reason',
   bubble: 'Azul ! Moi c’est Akermus, ton compagnon de route. Dis-moi : pourquoi veux-tu apprendre cette langue ?',
   options: [
-    { value: 'racines', label: '🌱 Mes racines & ma famille' },
-    { value: 'proches', label: '💬 Parler avec mes proches' },
-    { value: 'culture', label: 'ⵣ La culture amazighe' },
-    { value: 'defi', label: '🎯 Le plaisir d’apprendre' },
+    { value: 'racines', icone: 'sprout', label: 'Mes racines & ma famille' },
+    { value: 'proches', icone: 'chat', label: 'Parler avec mes proches' },
+    { value: 'culture', icone: 'book', label: 'La culture amazighe' },
+    { value: 'defi', icone: 'target', label: 'Le plaisir d’apprendre' },
   ],
 }
 
@@ -52,9 +54,9 @@ const CONTACT_STEP = {
   bubble:
     'Veux-tu que je t’écrive parfois par email ? Jamais de reproche — juste un rappel doux, ou le bilan de ta semaine.',
   options: [
-    { value: 'rappels', label: '🔔 Oui, un rappel de temps en temps' },
-    { value: 'tout', label: '📬 Oui, rappels + résumé de ma semaine' },
-    { value: 'non', label: '🌿 Non merci, je viendrai de moi-même' },
+    { value: 'rappels', icone: 'bell', label: 'Oui, un rappel de temps en temps' },
+    { value: 'tout', icone: 'mail', label: 'Oui, rappels + résumé de ma semaine' },
+    { value: 'non', icone: 'sprout', label: 'Non merci, je viendrai de moi-même' },
   ],
 }
 
@@ -71,7 +73,7 @@ const DAILY_STEP = {
 /** Étape de choix de la langue — cartes illustrées par leur paysage. */
 function LangStep({ selected, onSelect }) {
   return (
-    <div className="mt-5 flex flex-col gap-2.5">
+    <div className="mt-5 flex flex-col gap-2.5 court:mt-3 court:gap-1.5">
       {LANGUES_STABLES.map((lang) => {
         const active = selected === lang.id
         const ready = hasCourse(lang.id)
@@ -81,7 +83,7 @@ function LangStep({ selected, onSelect }) {
             type="button"
             disabled={!ready}
             onClick={() => ready && onSelect(lang.id)}
-            className={`relative h-[62px] overflow-hidden rounded-2xl border-2 text-left transition ${
+            className={`relative h-[62px] overflow-hidden rounded-2xl border-2 text-left transition court:h-[3.25rem] ${
               active ? 'border-turquoise' : 'border-line'
             } ${ready ? '' : 'opacity-60'}`}
           >
@@ -92,13 +94,13 @@ function LangStep({ selected, onSelect }) {
             />
             <div className="relative flex h-full items-center justify-between px-3.5 text-white">
               <div>
-                <div className="text-[14.5px] font-extrabold leading-tight drop-shadow-sm">{lang.name}</div>
-                <div className="text-[10px] font-bold opacity-90">
+                <div className="text-body font-extrabold leading-tight drop-shadow-sm">{lang.name}</div>
+                <div className="text-caption font-bold opacity-90">
                   {lang.autonym} · {lang.region}
                 </div>
               </div>
-              {active && <span className="text-lg font-extrabold">✓</span>}
-              {!ready && <span className="rounded-full bg-white/85 px-2 py-0.5 text-[9.5px] font-extrabold text-ink-soft">bientôt</span>}
+              {active && <span className="text-subtitle font-extrabold">✓</span>}
+              {!ready && <span className="rounded-full bg-white/85 px-2 py-0.5 text-caption font-extrabold text-ink-soft">bientôt</span>}
             </div>
           </button>
         )
@@ -178,19 +180,19 @@ function VisuelDiapo({ id }) {
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-turquoise to-turquoise-dark text-white">
           <YazMark size={18} />
         </span>
-        <span className="text-[13px]" aria-hidden="true">{pastille}</span>
+        <Icon name={pastille} size={16} className="text-ink-soft" />
       </div>
     )
     return (
       <div className="mx-auto flex w-fit items-center gap-2">
-        <Tel pastille="⚔️" />
-        <svg width="46" height="24" viewBox="0 0 46 24" aria-hidden="true" className="text-turquoise">
+        <Tel pastille="target" />
+        <svg width="46" height="24" style={{ width: rem(46), height: rem(24) }} viewBox="0 0 46 24" aria-hidden="true" className="text-turquoise">
           <path d="M2 8 C 16 0, 30 0, 44 8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="1 6" />
           <path d="M44 16 C 30 24, 16 24, 2 16" fill="none" stroke="var(--color-coral)" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="1 6" />
           <path d="M40 4l5 4-6 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M6 20l-5-4 6-2" fill="none" stroke="var(--color-coral)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <Tel pastille="🎙️" />
+        <Tel pastille="mic" />
       </div>
     )
   }
@@ -199,12 +201,12 @@ function VisuelDiapo({ id }) {
     // Écrire (ⵣ), découvrir (un récit sur son paysage), collectionner (tabzimt).
     return (
       <div className="mx-auto flex w-fit items-end gap-2">
-        <span className="tifinagh grid h-16 w-16 place-items-center rounded-2xl border-2 border-line bg-white text-[34px] font-extrabold text-turquoise-deep shadow-md">
+        <span className="tifinagh grid h-16 w-16 place-items-center rounded-2xl border-2 border-line bg-white text-[2.125rem] font-extrabold text-turquoise-deep shadow-md">
           ⵣ
         </span>
         <span className="relative -mt-2 block h-[72px] w-[72px] overflow-hidden rounded-2xl border-2 border-white shadow-md">
           <img src={LAND_BY_ID.tassili} alt="" className="h-full w-full object-cover" />
-          <span className="absolute inset-x-0 bottom-0 bg-ink/60 py-0.5 text-center text-[8px] font-extrabold uppercase tracking-wide text-white">
+          <span className="absolute inset-x-0 bottom-0 bg-ink/60 py-0.5 text-center text-caption font-extrabold uppercase tracking-wide text-white">
             Histoire
           </span>
         </span>
@@ -225,7 +227,7 @@ function VisuelDiapo({ id }) {
             className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 ${i === 0 ? 'bg-turquoise/10 text-turquoise-deep' : 'text-ink-soft'}`}
           >
             <span className="grid h-5 scale-90 place-items-center">{o.icone}</span>
-            <span className={`text-[7.5px] ${i === 0 ? 'font-extrabold' : 'font-bold'}`}>{o.label}</span>
+            <span className={`text-caption ${i === 0 ? 'font-extrabold' : 'font-bold'}`}>{o.label}</span>
           </span>
         ))}
       </div>
@@ -244,8 +246,8 @@ function Presentation({ onDone }) {
       <div key={d.id} className="animate-pop-in mx-auto flex min-h-[120px] items-center">
         <VisuelDiapo id={d.id} />
       </div>
-      <h2 key={`t-${d.id}`} className="animate-rise mt-4 text-[21px] font-extrabold leading-tight">{d.titre}</h2>
-      <p key={`p-${d.id}`} className="animate-rise mx-auto mt-2 max-w-[300px] text-[13px] leading-snug text-ink-soft">
+      <h2 key={`t-${d.id}`} className="animate-rise mt-4 text-title font-extrabold leading-tight">{d.titre}</h2>
+      <p key={`p-${d.id}`} className="animate-rise mx-auto mt-2 max-w-[300px] text-small leading-snug text-ink-soft">
         {d.texte}
       </p>
 
@@ -274,7 +276,7 @@ function Presentation({ onDone }) {
         {derniere ? 'C’est parti !' : 'Suivant'}
       </Button>
       {!derniere && (
-        <button type="button" onClick={onDone} className="cible-44 mt-2 text-[11px] font-bold text-ink-soft underline">
+        <button type="button" onClick={onDone} className="cible-44 mt-2 text-caption font-bold text-ink-soft underline">
           Passer la présentation
         </button>
       )}
@@ -285,8 +287,8 @@ function Presentation({ onDone }) {
 function FamilyIntro({ onDone }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-8 pb-5 text-center">
-      <h2 className="text-xl font-extrabold tracking-tight">Ta famille d'accueil</h2>
-      <p className="mx-auto mt-1 max-w-[300px] text-[12.5px] leading-snug text-ink-soft">
+      <h2 className="text-title font-extrabold tracking-tight">Ta famille d'accueil</h2>
+      <p className="mx-auto mt-1 max-w-[300px] text-small leading-snug text-ink-soft">
         Fais leur connaissance — <b className="text-ink">balaie</b> ou <b className="text-ink">touche un visage</b>.
         Ils t'encourageront tout au long du chemin.
       </p>
@@ -356,7 +358,7 @@ export function OnboardingScreen({ hasProfile = false, presetLang = null, onFini
   }
 
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-9 pb-5">
+    <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-9 pb-5 court:pt-4 court:pb-3">
       <div className="flex gap-1.5">
         {steps.map((s, i) => (
           <div key={s.id} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? 'bg-turquoise' : 'bg-sand-2'}`} />
@@ -367,7 +369,7 @@ export function OnboardingScreen({ hasProfile = false, presetLang = null, onFini
         <div className="flex-none">
           <Akermus height={96} state={step === 0 ? 'curious' : 'idle'} float={step > 0} />
         </div>
-        <div className="relative mt-2 flex-1 rounded-2xl rounded-bl-md border border-line bg-cream p-3 text-[13px] font-semibold leading-snug">
+        <div className="relative mt-2 flex-1 rounded-2xl rounded-bl-md border border-line bg-cream p-3 text-small font-semibold leading-snug">
           {current.bubble}
         </div>
       </div>
@@ -375,16 +377,17 @@ export function OnboardingScreen({ hasProfile = false, presetLang = null, onFini
       {current.id === 'lang' ? (
         <LangStep selected={selected} onSelect={setSelected} />
       ) : (
-        <div className="mt-5 flex flex-col gap-2.5">
+        <div className="mt-5 flex flex-col gap-2.5 court:mt-3 court:gap-1.5">
           {current.options.map((o) => (
             <button
               key={String(o.value)}
               type="button"
               onClick={() => setSelected(o.value)}
-              className={`rounded-2xl border-2 px-4 py-3 text-left text-[13.5px] font-bold transition ${
+              className={`rounded-2xl border-2 px-4 py-3 text-left text-small font-bold transition ${
                 selected === o.value ? 'border-turquoise bg-turquoise/10 text-turquoise-deep' : 'border-line bg-cream text-ink'
               }`}
             >
+              {o.icone && <Icon name={o.icone} size={18} className="mr-2 align-[-3px]" />}
               {o.label}
             </button>
           ))}

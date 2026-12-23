@@ -7,6 +7,7 @@ import { partieMemory, jouerMemory } from '../lib/distance.js'
 import { playWord } from '../lib/audio.js'
 import { track } from '../lib/api.js'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
 
 /**
  * Mémory EN DIRECT — au tour par tour, chacun sur son téléphone.
@@ -147,10 +148,10 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
 
       {/* En-tête : les deux joueurs et le tour */}
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="min-w-0 flex-1 truncate text-lg font-extrabold">Mémory en direct</h2>
+        <h2 className="min-w-0 flex-1 truncate text-subtitle font-extrabold">Mémory en direct</h2>
       </div>
 
       <div className="mx-4 mb-1 flex items-center gap-2">
@@ -159,20 +160,20 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
             partie.monTour && !fini ? 'border-gold bg-yellow-vif/15' : 'border-line bg-cream'
           }`}
         >
-          <span className="text-[11px] font-extrabold">Toi</span>
-          <span className="text-[13px] font-extrabold tabular-nums text-turquoise-deep">{partie.scores.moi}</span>
+          <span className="text-caption font-extrabold">Toi</span>
+          <span className="text-small font-extrabold tabular-nums text-turquoise-deep">{partie.scores.moi}</span>
         </span>
         <span
           className={`flex flex-1 items-center justify-between rounded-xl border-2 px-2.5 py-1.5 ${
             !partie.monTour && !fini ? 'border-gold bg-yellow-vif/15' : 'border-line bg-cream'
           }`}
         >
-          <span className="min-w-0 truncate text-[11px] font-extrabold">{partie.avec || 'En face'}</span>
-          <span className="ml-1 text-[13px] font-extrabold tabular-nums text-coral-dark">{partie.scores.lui}</span>
+          <span className="min-w-0 truncate text-caption font-extrabold">{partie.avec || 'En face'}</span>
+          <span className="ml-1 text-small font-extrabold tabular-nums text-coral-dark">{partie.scores.lui}</span>
         </span>
       </div>
       {!fini && (
-        <p className="mb-1 text-center text-[10.5px] font-bold text-ink-soft" aria-live="polite">
+        <p className="mb-1 text-center text-caption font-bold text-ink-soft" aria-live="polite">
           {muet
             ? 'Le serveur ne répond plus — on réessaie tout seul…'
             : partie.monTour
@@ -231,25 +232,25 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
                       <span className="flex flex-col items-center gap-0.5">
                         <span
                           className={`tifinagh font-extrabold leading-tight text-turquoise-deep ${
-                            enTifinagh(carte.mot).length > 6 ? 'break-all text-[10.5px]' : 'text-[14px]'
+                            enTifinagh(carte.mot).length > 6 ? 'break-all text-caption' : 'text-small'
                           }`}
                         >
                           {enTifinagh(carte.mot)}
                         </span>
                         {!estTifinagh(carte.mot) && (
-                          <span className="break-words text-[8.5px] font-bold leading-tight text-ink-soft">{carte.mot}</span>
+                          <span className="break-words text-caption font-bold leading-tight text-ink-soft">{carte.mot}</span>
                         )}
                       </span>
                     ) : carte.face === 'scene' ? (
                       <Scene id={carte.scene} className="h-full w-full [&>svg]:h-full [&>svg]:w-full" />
                     ) : (
-                      <span className="tifinagh break-words text-[11px] font-extrabold leading-tight text-ink">
+                      <span className="tifinagh break-words text-caption font-extrabold leading-tight text-ink">
                         {carte.texte}
                       </span>
                     )}
                     {acquise && (
                       <span
-                        className={`animate-pop absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full text-[9px] font-extrabold text-white ${
+                        className={`animate-pop absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full text-caption font-extrabold text-white ${
                           mienne ? 'bg-gold' : 'bg-coral'
                         }`}
                         aria-hidden="true"
@@ -267,22 +268,22 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
         {/* Fin de partie */}
         {fini ? (
           <div className="animate-pop-in relative mt-4 rounded-2xl border-2 border-gold bg-cream px-3 py-4 text-center shadow-[0_6px_16px_-10px_rgba(224,168,62,.5)]">
-            <div className="text-[16px] font-extrabold text-turquoise-deep">
-              {gagne ? 'Tu as gagné ! 🎉' : egalite ? 'Égalité ! 🤝' : `${partie.avec || 'En face'} l’emporte — la revanche t’attend 💪`}
+            <div className="text-body font-extrabold text-turquoise-deep">
+              {gagne ? 'Tu as gagné !' : egalite ? 'Égalité !' : `${partie.avec || 'En face'} l’emporte — la revanche t’attend`}
             </div>
-            <div className="mt-0.5 text-[11px] font-bold text-ink-soft">
+            <div className="mt-0.5 text-caption font-bold text-ink-soft">
               {partie.scores.moi} paires contre {partie.scores.lui} · la partie compte au classement du cercle
             </div>
             <button
               type="button"
               onClick={onBack}
-              className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
+              className="mt-3 w-full rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
             >
               Retour au cercle
             </button>
           </div>
         ) : (
-          <p className="relative mt-3 text-center text-[10px] leading-snug text-ink-soft">
+          <p className="relative mt-3 text-center text-caption leading-snug text-ink-soft">
             Tes paires se scellent d’or, les siennes de corail — et tout ce qu’il retourne, tu le vois.
           </p>
         )}

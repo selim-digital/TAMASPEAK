@@ -1,3 +1,4 @@
+import { rem } from '../lib/rem.js'
 /**
  * A single answer choice in an exercise.
  * state: 'idle' | 'selected' | 'correct' | 'wrong' | 'dim'
@@ -24,7 +25,7 @@ const KEY_STATES = {
 
 function Mark({ ok }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none">
+    <svg width="22" height="22" style={{ width: rem(22), height: rem(22) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none">
       {ok ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6 6l12 12M18 6L6 18" />}
     </svg>
   )
@@ -37,9 +38,9 @@ export function ExerciseChoice({ letter, text, state = 'idle', disabled, onClick
       disabled={disabled}
       onClick={onClick}
       aria-pressed={state === 'selected'}
-      className={`flex min-h-[56px] w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3 text-left text-[16px] font-bold transition-transform active:translate-y-px disabled:cursor-default ${STATES[state]}`}
+      className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3 text-left text-body court:min-h-11 court:py-1.5 font-bold transition-transform active:translate-y-px disabled:cursor-default ${STATES[state]}`}
     >
-      <span className={`grid h-6 w-6 flex-none place-items-center rounded-md text-[12px] font-extrabold ${KEY_STATES[state]}`}>
+      <span className={`grid h-6 w-6 flex-none place-items-center rounded-md text-caption font-extrabold ${KEY_STATES[state]}`}>
         {letter}
       </span>
       <span className="min-w-0 flex-1">{text}</span>

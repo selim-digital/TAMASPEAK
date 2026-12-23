@@ -58,7 +58,7 @@ export function FamilyCarousel({ start = 0 }) {
           type="button"
           {...arrowTouchProps(() => index - 1)}
           aria-label="Personnage précédent"
-          className="absolute left-1 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-cream text-xl font-extrabold text-ink-soft shadow-sm active:scale-95"
+          className="absolute left-1 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-cream text-title font-extrabold text-ink-soft shadow-sm active:scale-95"
         >
           ‹
         </button>
@@ -66,7 +66,7 @@ export function FamilyCarousel({ start = 0 }) {
           type="button"
           {...arrowTouchProps(() => index + 1)}
           aria-label="Personnage suivant"
-          className="absolute right-1 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-cream text-xl font-extrabold text-ink-soft shadow-sm active:scale-95"
+          className="absolute right-1 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-cream text-title font-extrabold text-ink-soft shadow-sm active:scale-95"
         >
           ›
         </button>
@@ -75,11 +75,11 @@ export function FamilyCarousel({ start = 0 }) {
           <div className="fam-hello mx-auto w-fit">
             <Comp height={132} />
           </div>
-          <div className="mt-2 text-[17px] font-extrabold">
-            {member.name} <span className="text-[12px] font-bold text-ink-soft">· {member.role}</span>
+          <div className="mt-2 text-subtitle font-extrabold">
+            {member.name} <span className="text-caption font-bold text-ink-soft">· {member.role}</span>
           </div>
-          <p className="mx-auto mt-1 max-w-[250px] text-[12px] leading-snug text-ink-soft">{member.bio}</p>
-          <p className="mx-auto mt-2 max-w-[250px] rounded-xl bg-turquoise/10 px-3 py-1.5 text-[11.5px] font-bold text-turquoise-deep">
+          <p className="mx-auto mt-1 max-w-[250px] text-caption leading-snug text-ink-soft">{member.bio}</p>
+          <p className="mx-auto mt-2 max-w-[250px] rounded-xl bg-turquoise/10 px-3 py-1.5 text-caption font-bold text-turquoise-deep">
             « {member.cheers[0]} »
           </p>
         </div>
