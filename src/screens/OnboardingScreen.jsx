@@ -274,7 +274,7 @@ function Presentation({ onDone }) {
         {derniere ? 'C’est parti !' : 'Suivant'}
       </Button>
       {!derniere && (
-        <button type="button" onClick={onDone} className="mt-2 text-[11px] font-bold text-ink-soft underline">
+        <button type="button" onClick={onDone} className="cible-44 mt-2 text-[11px] font-bold text-ink-soft underline">
           Passer la présentation
         </button>
       )}

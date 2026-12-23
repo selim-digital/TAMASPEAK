@@ -58,7 +58,7 @@ export function NotificationsScreen({ store, course, progress, serveur = [], onA
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">Notifications</h2>

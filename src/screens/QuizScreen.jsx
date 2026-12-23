@@ -105,7 +105,7 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
     return (
       <div className="animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-8 text-center">
         <div className="mb-1 flex w-full items-center gap-3 text-left">
-          <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
             ←
           </button>
           <h2 className="text-lg font-extrabold">Quiz Tamazgha ⵣ</h2>
@@ -176,7 +176,7 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-6 pt-8">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <div className="flex flex-1 gap-1">

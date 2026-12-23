@@ -131,7 +131,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
     return (
       <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
         <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-          <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
             ←
           </button>
           <h2 className="text-lg font-extrabold">À deux</h2>
@@ -185,7 +185,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           <button
             type="button"
             onClick={lancer}
-            className="mt-5 w-full rounded-2xl bg-turquoise py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-turquoise-dark)]"
+            className="mt-5 w-full rounded-2xl bg-action py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)]"
           >
             Commencer
           </button>
@@ -237,7 +237,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           <button
             type="button"
             onClick={lancer}
-            className="w-full rounded-2xl bg-turquoise py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-turquoise-dark)]"
+            className="w-full rounded-2xl bg-action py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)]"
           >
             Rejouer
           </button>
@@ -262,7 +262,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           question, c'est le signal le plus lisible quand on se passe le
           téléphone. */}
       <div className="flex items-center gap-2.5 px-4 pt-7 pb-2 transition-colors" style={{ background: `${couleur.bg}18` }}>
-        <button type="button" onClick={onBack} aria-label="Quitter" className="text-lg font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Quitter" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-lg font-extrabold text-ink-soft">
           ✕
         </button>
         <Avatar id={joueurs[tour].avatar} size={38} />

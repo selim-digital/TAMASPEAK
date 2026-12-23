@@ -15,6 +15,18 @@
   --color-coral-dark: #EF5646;
   --color-gold: #E0A83E;
 
+  /* "Lumineux" action colours (owner's decision, 23 Dec 2026).
+     A touch deeper than the brand turquoise and coral, so a WHITE button label reaches the 3:1
+     large-text threshold once it is set at 19px bold (3.2:1 and 3.3:1; the brand colours give 2.2:1
+     and 2.7:1). The brand colours above are unchanged and still paint the mascot, the jewels and
+     every accent — only pressable buttons use these. Small white text on them stays below 4.5:1. */
+  --color-action: #0DA38B;
+  --color-action-dark: #0A8573;
+  --color-coral-action: #F45A49;
+  --color-coral-action-dark: #D8442E;
+  /* Error text on light backgrounds: 5.7:1 on cream, where coral-dark only gives 3.3:1. */
+  --color-danger-text: #B83521;
+
   /* Palette bijoux d'Ath Yenni (v3, vérifiée) : argent + corail + émaux bleu/vert/jaune.
      Tons profonds pour le chrome, tons vifs réservés aux récompenses. */
   --color-silver: #BFC7CF;
@@ -417,6 +429,22 @@
 .fam-hello {
   animation: famHello 2.8s ease-in-out infinite;
   transform-origin: 50% 96%;
+}
+
+/* Touch area extension. The element keeps its look and its place in the layout; the area that
+   answers a finger grows to at least 44px each way. For small text links, dots and icon buttons
+   whose visible size is right but whose target was 17 to 20px. */
+.cible-44 {
+  position: relative;
+}
+.cible-44::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 /* Accessibilité : couper les animations si l'utilisateur le demande. */

@@ -133,7 +133,7 @@ export function TifinaghScreen({ onBack }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">Écrire le tifinagh</h2>
@@ -147,7 +147,7 @@ export function TifinaghScreen({ onBack }) {
               key={n.id}
               type="button"
               onClick={() => changerNiveau(n)}
-              className={`flex-1 rounded-xl border-2 px-2 py-1.5 text-[11.5px] font-extrabold transition ${
+              className={`min-h-11 flex-1 rounded-xl border-2 px-2 py-1.5 text-[11.5px] font-extrabold transition ${
                 niveau.id === n.id ? 'border-turquoise bg-turquoise/10 text-turquoise-deep' : 'border-line bg-cream text-ink-soft'
               }`}
             >
@@ -219,7 +219,7 @@ export function TifinaghScreen({ onBack }) {
           <button
             type="button"
             onClick={effacer}
-            className="flex-1 rounded-xl border-2 border-line bg-cream py-2.5 text-[12.5px] font-extrabold text-ink-soft"
+            className="min-h-11 flex-1 rounded-xl border-2 border-line bg-cream py-2.5 text-[12.5px] font-extrabold text-ink-soft"
           >
             Effacer
           </button>
@@ -227,7 +227,7 @@ export function TifinaghScreen({ onBack }) {
             <button
               type="button"
               onClick={suivant}
-              className="flex-[2] rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+              className="min-h-11 flex-[2] rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
             >
               Suivant
             </button>
@@ -236,7 +236,7 @@ export function TifinaghScreen({ onBack }) {
               type="button"
               onClick={verifier}
               disabled={traces.length === 0}
-              className="flex-[2] rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
+              className="min-h-11 flex-[2] rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
             >
               Vérifier
             </button>
@@ -246,7 +246,7 @@ export function TifinaghScreen({ onBack }) {
         <button
           type="button"
           onClick={suivant}
-          className="mx-auto mt-2 block text-[11px] font-bold text-ink-soft underline"
+          className="cible-44 mx-auto mt-2 block text-[11px] font-bold text-ink-soft underline"
         >
           Passer celle-ci
         </button>

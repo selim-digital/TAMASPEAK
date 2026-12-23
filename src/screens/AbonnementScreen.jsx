@@ -48,8 +48,15 @@ function Ligne({ children }) {
   )
 }
 
+/** "3,75 € par personne": the family price divided by its seats, rounded to the cent. */
+function parPersonne(prix) {
+  if (!prix?.centimes) return null
+  const euros = (Math.round(prix.centimes / FAMILLE_TAILLE) / 100).toFixed(2).replace('.', ',')
+  return `${euros} € par personne`
+}
+
 /** Une formule : son nom, son prix en entier, ce qu'elle ouvre. */
-function Formule({ plan, prix, avantages, vedette, occupe, onPrendre }) {
+function Formule({ plan, prix, avantages, vedette, mention, occupe, onPrendre }) {
   return (
     <div
       className={`rounded-2xl border-2 p-3.5 ${
@@ -58,9 +65,11 @@ function Formule({ plan, prix, avantages, vedette, occupe, onPrendre }) {
     >
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-[14px] font-extrabold">{plan.nom}</h3>
-        {vedette && (
-          <span className="flex-none rounded-full bg-turquoise px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">
-            Le plus pris
+        {/* A fact the buyer can check, in place of "Le plus pris": that claim was hard-coded,
+            not measured, and a sales screen must not say what it cannot show. */}
+        {mention && (
+          <span className="flex-none rounded-full bg-enamel-yellow/25 px-2 py-0.5 text-[12px] font-extrabold text-ink">
+            {mention}
           </span>
         )}
       </div>
@@ -83,9 +92,9 @@ function Formule({ plan, prix, avantages, vedette, occupe, onPrendre }) {
           sfx.click()
           onPrendre()
         }}
-        className={`mt-3 w-full rounded-xl py-2.5 text-[13px] font-extrabold transition-transform active:translate-y-[2px] disabled:opacity-60 ${
+        className={`mt-3 min-h-11 w-full rounded-xl py-2.5 text-[13px] font-extrabold transition-transform active:translate-y-[2px] disabled:opacity-60 ${
           vedette
-            ? 'bg-turquoise text-white shadow-[0_3px_0_var(--color-turquoise-dark)]'
+            ? 'bg-action text-white shadow-[0_3px_0_var(--color-action-dark)]'
             : 'bg-sand-2 text-ink shadow-[0_3px_0_var(--color-line)]'
         }`}
       >
@@ -299,7 +308,7 @@ export function AbonnementScreen({ onBack, retour }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">Tama Speak en entier</h2>
@@ -395,6 +404,7 @@ export function AbonnementScreen({ onBack, retour }) {
                     plan={PLANS.famille}
                     prix={t.famille}
                     vedette
+                    mention={parPersonne(t.famille)}
                     occupe={occupe === 'famille'}
                     onPrendre={() => prendre('famille')}
                     avantages={[

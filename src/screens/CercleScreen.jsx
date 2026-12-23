@@ -274,9 +274,7 @@ export function CercleScreen({
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
-          ←
-        </button>
+        {/* No back arrow here: this screen is a tab root, the tab bar is its navigation. */}
         <h2 className="text-lg font-extrabold">Mon cercle</h2>
       </div>
 
@@ -395,7 +393,7 @@ export function CercleScreen({
                     type="button"
                     onClick={envoyerDemande}
                     disabled={!mot.trim()}
-                    className="rounded-xl bg-turquoise py-2 text-[12.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)] disabled:opacity-40 disabled:shadow-none"
+                    className="rounded-xl bg-action py-2 text-[12.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] disabled:opacity-40 disabled:shadow-none"
                   >
                     Envoyer la demande
                   </button>

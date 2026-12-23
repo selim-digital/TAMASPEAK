@@ -44,7 +44,7 @@ function Recit({ recit, deja, onFini, onFermer }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onFermer} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onFermer} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="truncate text-lg font-extrabold">{recit.titre}</h2>
@@ -110,7 +110,7 @@ function Recit({ recit, deja, onFini, onFermer }) {
             type="button"
             onClick={juste ? onFermer : valider}
             disabled={choisi === null}
-            className="mt-3 w-full rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
+            className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
           >
             {juste ? 'Revenir à la frise' : 'Vérifier'}
           </button>
@@ -184,7 +184,7 @@ export function HistoryScreen({
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">L’histoire des Amazighs</h2>
@@ -204,7 +204,7 @@ export function HistoryScreen({
               sfx.click()
               setOnglet(o.id)
             }}
-            className={`flex-1 rounded-xl border-2 px-1 py-2 text-[11px] font-extrabold transition ${
+            className={`min-h-11 flex-1 rounded-xl border-2 px-1 py-2 text-[11px] font-extrabold transition ${
               onglet === o.id
                 ? 'border-turquoise bg-turquoise/10 text-turquoise-deep'
                 : 'border-line bg-cream text-ink-soft'
@@ -283,7 +283,7 @@ export function HistoryScreen({
                               sfx.click()
                               setOuvert({ recit, deja: recitLu(progress, recit.id) })
                             }}
-                            className="mt-2 w-full rounded-xl bg-turquoise py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+                            className="mt-2 w-full rounded-xl bg-action py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
                           >
                             Lire son récit → {recit.titre}
                           </button>

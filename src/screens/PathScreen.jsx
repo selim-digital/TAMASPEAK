@@ -194,7 +194,7 @@ function TopRow({ course, onOpen, onProfile, onNotifs, notifCount = 0, avatar })
       <button
         type="button"
         onClick={onOpen}
-        className="flex flex-1 items-center gap-2 text-left"
+        className="-my-3 flex min-h-11 flex-1 items-center gap-2 text-left"
         aria-label={`Langue : ${course.name}. Changer de langue`}
       >
         <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: course.accent }} />
@@ -207,19 +207,19 @@ function TopRow({ course, onOpen, onProfile, onNotifs, notifCount = 0, avatar })
         type="button"
         onClick={onNotifs}
         aria-label={notifCount > 0 ? `Notifications — ${notifCount} non lues` : 'Notifications'}
-        className="relative flex-none text-ink-soft transition-transform active:scale-90"
+        className="relative -my-3 -mx-1.5 grid h-11 w-11 flex-none place-items-center text-ink-soft transition-transform active:scale-90"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 9a6 6 0 1 1 12 0c0 4 1.6 5.4 2.4 6.2.3.3.1.8-.4.8H4c-.5 0-.7-.5-.4-.8C4.4 14.4 6 13 6 9z" />
           <path d="M10 19a2 2 0 0 0 4 0" />
         </svg>
         {notifCount > 0 && (
-          <span className="absolute -right-1.5 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-0.5 text-[9px] font-extrabold text-white">
+          <span className="absolute right-1 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-0.5 text-[9px] font-extrabold text-white">
             {notifCount > 9 ? '9+' : notifCount}
           </span>
         )}
       </button>
-      <button type="button" onClick={onProfile} aria-label="Mon profil" className="flex-none">
+      <button type="button" onClick={onProfile} aria-label="Mon profil" className="-my-2 -mr-1.5 grid h-11 w-11 flex-none place-items-center">
         <Avatar id={avatar} size={30} />
       </button>
     </div>
@@ -387,10 +387,15 @@ export function PathScreen({
             type="button"
             onClick={() => {
               sfx.click()
-              // handleNode aiguille : leçon courante → jouer, coffre → ouvrir.
-              handleNode(leconCourante.node)
+              // `leconCourante` IS the lesson to play (or the chest to open): it is chosen from the
+              // learner's progress. Its node, though, is the raw course node, whose `status` is the
+              // static value from the data file — 'locked' for every lesson but the first. Routing
+              // it through handleNode (which reads that status) made this button answer "this
+              // lesson will open later" from the second lesson on. So we act on it directly.
+              if (leconCourante.node.type === 'chest') onOpenChest?.(leconCourante.node)
+              else onSelectLesson?.(leconCourante.node)
             }}
-            className="flex w-full items-center justify-between gap-2 rounded-2xl bg-turquoise px-4 py-3 text-white shadow-[0_4px_0_var(--color-turquoise-dark)] transition-transform active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-turquoise-dark)]"
+            className="flex w-full items-center justify-between gap-2 rounded-2xl bg-action px-4 py-3 text-white shadow-[0_4px_0_var(--color-action-dark)] transition-transform active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-action-dark)]"
           >
             <span className="truncate text-[14px] font-extrabold">Continuer — {leconCourante.node.title}</span>
             <span className="flex-none text-[16px]" aria-hidden="true">→</span>

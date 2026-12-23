@@ -10,7 +10,7 @@ export function FeedbackBar({ correct, word, answer, reformule }) {
       className={`animate-rise rounded-2xl px-4 py-3 ${correct ? 'bg-turquoise/15' : 'bg-coral/15'}`}
       role="status"
     >
-      <div className={`flex items-center gap-2 text-[15px] font-extrabold ${correct ? 'text-turquoise-deep' : 'text-coral-dark'}`}>
+      <div className={`flex items-center gap-2 text-[15px] font-extrabold ${correct ? 'text-turquoise-deep' : 'text-danger-text'}`}>
         <span aria-hidden="true">{correct ? '✓' : '✕'}</span>
         {correct ? 'Igerrez ! (Excellent !)' : 'Presque !'}
       </div>

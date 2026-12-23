@@ -231,7 +231,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
 
       {/* En-tête : titre, compteur de coups, barre de paires */}
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">{duel ? 'Mémory — duel' : 'Mémory'}</h2>
@@ -404,7 +404,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
                 <button
                   type="button"
                   onClick={() => onFinishDuel?.({ coups, paires: nbPaires })}
-                  className="flex-1 rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+                  className="flex-1 rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
                 >
                   Voir le résultat
                 </button>
@@ -413,7 +413,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
                   <button
                     type="button"
                     onClick={() => rejouer()}
-                    className="flex-1 rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+                    className="flex-1 rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
                   >
                     Rejouer
                   </button>

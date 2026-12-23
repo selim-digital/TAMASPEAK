@@ -236,7 +236,7 @@ function Fiche({ e, onMot }) {
                 key={s.id}
                 type="button"
                 onClick={() => onMot(s)}
-                className={`rounded-lg border border-line bg-sand px-2.5 py-1 text-[12.5px] font-extrabold ${s.tifinagh ? 'tifinagh' : ''}`}
+                className={`inline-flex min-h-11 items-center rounded-lg border border-line bg-sand px-3 py-1 text-[12.5px] font-extrabold ${s.tifinagh ? 'tifinagh' : ''}`}
               >
                 {s.mot}
               </button>
@@ -259,7 +259,7 @@ function Fiche({ e, onMot }) {
                       key={m.id}
                       type="button"
                       onClick={() => onMot(m)}
-                      className={`rounded-lg border border-line bg-cream px-2.5 py-1 text-[12.5px] font-extrabold ${m.tifinagh ? 'tifinagh' : ''}`}
+                      className={`inline-flex min-h-11 items-center rounded-lg border border-line bg-cream px-3 py-1 text-[12.5px] font-extrabold ${m.tifinagh ? 'tifinagh' : ''}`}
                     >
                       {m.mot}
                     </button>
@@ -383,7 +383,7 @@ export function DictionnaireScreen({ abonnement, onAbonnement, onBack }) {
             type="button"
             onClick={() => setSelectionId(null)}
             aria-label="Revenir à la recherche"
-            className="text-[17px] font-extrabold text-ink-soft"
+            className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-[17px] font-extrabold text-ink-soft"
           >
             ←
           </button>
@@ -403,7 +403,7 @@ export function DictionnaireScreen({ abonnement, onAbonnement, onBack }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-2 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-[17px] font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-[17px] font-extrabold text-ink-soft">
           ←
         </button>
         <h1 className="text-[17px] font-extrabold tracking-tight">Dictionnaire</h1>
@@ -439,7 +439,7 @@ export function DictionnaireScreen({ abonnement, onAbonnement, onBack }) {
             key={s.lang || 'all'}
             type="button"
             onClick={() => setFiltre(s.lang)}
-            className={`flex-none rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition ${
+            className={`flex min-h-11 flex-none items-center rounded-full px-4 text-[12px] font-extrabold transition ${
               filtre === s.lang ? 'bg-turquoise text-white' : 'border border-line bg-cream text-ink-soft'
             }`}
           >
@@ -466,7 +466,7 @@ export function DictionnaireScreen({ abonnement, onAbonnement, onBack }) {
                   key={v.id}
                   type="button"
                   onClick={() => ouvrir(v)}
-                  className="rounded-lg border border-line bg-cream px-2.5 py-1 text-[12.5px] font-extrabold"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-line bg-cream px-3 py-1 text-[12.5px] font-extrabold"
                 >
                   {v.mot}
                 </button>

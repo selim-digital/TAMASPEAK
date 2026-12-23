@@ -139,6 +139,17 @@ function pickRandom(arr, n) {
   return a.slice(0, n)
 }
 
+/**
+ * Screens the system "back" button must never land on: they only make sense while their flow is
+ * running (a lesson, its reward screens, a duel, the first-launch questions…). When "back" reaches
+ * one of them, we keep going back to the screen before it.
+ */
+const SANS_RETOUR = new Set([
+  ECRANS.ONBOARDING, ECRANS.LECON, ECRANS.LECON_FINIE, ECRANS.COFFRE, ECRANS.UNITE_FINIE, ECRANS.DEFI,
+  ECRANS.DEFI_FINI, ECRANS.DUEL_INTRO, ECRANS.DUEL, ECRANS.DUEL_RESULTAT, ECRANS.DUO, ECRANS.ENREGISTRER,
+  ECRANS.MEMORY_LIVE, ECRANS.COMPTE,
+])
+
 export default function App() {
   const [screen, setScreen] = useState(ECRANS.ACCUEIL)
   const [store, setStore] = useState(loadStore)
@@ -158,6 +169,8 @@ export default function App() {
   const [lastResult, setLastResult] = useState({ correct: 0, total: 0 })
   const [challengeExercises, setChallengeExercises] = useState([])
   const [duel, setDuel] = useState(null)
+  // Bumped when "back" is pressed during a lesson: the lesson then asks before leaving.
+  const [sortieDemandee, setSortieDemandee] = useState(0)
   const [, setVoicesReady] = useState(false)
   // undefined = on ne sait pas encore ; null = pas de session ; objet = connecté.
   const [user, setUser] = useState(undefined)
@@ -419,6 +432,70 @@ export default function App() {
   // remettrait le compte à rebours à zéro sans cesse.
   const screenRef = useRef(screen)
   screenRef.current = screen
+  const duelRef = useRef(duel)
+  duelRef.current = duel
+
+  /**
+   * THE SYSTEM "BACK" BUTTON (Android, browser, edge swipe).
+   *
+   * Screens are plain state, not URLs, so the browser had no history of them: "back" left the app
+   * from anywhere. Each screen change now adds a history entry that names the screen (and the one
+   * it came from); "back" pops it and we show the screen it names.
+   *
+   *   • a transient screen (SANS_RETOUR) is skipped: we go one entry further back;
+   *   • during a lesson, "back" does not leave: the entry is put back and the lesson asks first;
+   *   • an entry we did not write (no `ecran`) is left alone.
+   *
+   * The entry is written from an effect, not from the setter: React may run a state updater twice,
+   * and two pushes for one navigation would make "back" seem to do nothing.
+   */
+  const viaRetour = useRef(false)
+  const ecranPrecedent = useRef(null)
+  useEffect(() => {
+    const de = ecranPrecedent.current
+    ecranPrecedent.current = screen
+    if (viaRetour.current) {
+      viaRetour.current = false
+      return
+    }
+    if (window.history.state?.ecran === screen) return
+    const etat = { ecran: screen, de }
+    if (de === null) window.history.replaceState(etat, '')
+    else window.history.pushState(etat, '')
+  }, [screen])
+  useEffect(() => {
+    const surRetour = (e) => {
+      const cible = e.state?.ecran
+      if (!cible) return
+      const ici = screenRef.current
+      const enLecon = ici === ECRANS.LECON || ici === ECRANS.DEFI || (ici === ECRANS.DUEL && !duelRef.current?.jeu)
+      if (enLecon) {
+        window.history.pushState({ ecran: ici, de: cible }, '')
+        setSortieDemandee((n) => n + 1)
+        return
+      }
+      if (SANS_RETOUR.has(cible)) {
+        window.history.back()
+        return
+      }
+      viaRetour.current = cible !== ici
+      setScreen(cible)
+    }
+    window.addEventListener('popstate', surRetour)
+    return () => window.removeEventListener('popstate', surRetour)
+  }, [])
+
+  /**
+   * "Back" on a screen that can be opened from several places (subscription, dictionary) returns
+   * to where the learner came from. It used to go to one fixed screen: the subscription always led
+   * to the profile, the dictionary to the path. `sinon` is used when there is nowhere sensible to
+   * return to (a deep link, or the welcome screen after paying).
+   */
+  function reculer(sinon) {
+    const de = window.history.state?.de
+    if (de && de !== ECRANS.ACCUEIL && !SANS_RETOUR.has(de)) window.history.back()
+    else setScreen(sinon)
+  }
   const faitIndexRef = useRef(store.faitIndex || 0)
   faitIndexRef.current = store.faitIndex || 0
   const faitVisibleRef = useRef(false)
@@ -642,7 +719,13 @@ export default function App() {
   }
 
   function startChallenge() {
-    setChallengeExercises(pickRandom(course.challengePool(), CHALLENGE.size))
+    // Only what has been taught: the pool is the lessons already done. (Observed before this
+    // change: "How do you say Swim!" after a single lesson.) With nothing done yet, the first
+    // lesson's own questions stand in.
+    const faites = course.orderedNodes.filter((n) => n.type !== 'chest' && progress.statuses[n.id] === 'done').map((n) => n.id)
+    const premiere = course.orderedNodes.find((n) => n.type !== 'chest')
+    const banque = course.challengePool(faites.length ? faites : premiere ? [premiere.id] : undefined)
+    setChallengeExercises(pickRandom(banque, CHALLENGE.size))
     setScreen(ECRANS.DEFI)
   }
 
@@ -926,7 +1009,7 @@ export default function App() {
                 // Revenir de l'écran d'abonnement relit l'état : on a pu
                 // rejoindre un pack famille ou résilier entre-temps.
                 relireAbonnement()
-                setScreen(ECRANS.PROFIL)
+                reculer(ECRANS.PROFIL)
               }}
             />
           )}
@@ -992,6 +1075,7 @@ export default function App() {
               lang={duelCourse.id}
               onExit={() => setScreen(ECRANS.CHEMIN)}
               onFinish={finishDuel}
+              demandeSortie={sortieDemandee}
             />
           )}
 
@@ -1016,7 +1100,7 @@ export default function App() {
           {screen === ECRANS.FAMILLE && (
             <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-8 pb-5 text-center">
               <div className="mb-2 flex items-center gap-3 text-left">
-                <button type="button" onClick={() => setScreen(ECRANS.PROFIL)} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+                <button type="button" onClick={() => setScreen(ECRANS.PROFIL)} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
                   ←
                 </button>
                 <h2 className="text-lg font-extrabold">La famille</h2>
@@ -1057,7 +1141,7 @@ export default function App() {
             <DictionnaireScreen
               abonnement={abonnement}
               onAbonnement={() => setScreen(ECRANS.ABONNEMENT)}
-              onBack={() => setScreen(ECRANS.CHEMIN)}
+              onBack={() => reculer(ECRANS.AUJOURDHUI)}
             />
           )}
 
@@ -1207,6 +1291,7 @@ export default function App() {
               lang={course.id}
               onExit={() => setScreen(ECRANS.CHEMIN)}
               onFinish={finishLesson}
+              demandeSortie={sortieDemandee}
             />
           )}
 
@@ -1261,6 +1346,7 @@ export default function App() {
               lang={course.id}
               onExit={() => setScreen(ECRANS.CHEMIN)}
               onFinish={finishChallenge}
+              demandeSortie={sortieDemandee}
             />
           )}
 

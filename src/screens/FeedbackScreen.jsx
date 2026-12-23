@@ -63,7 +63,7 @@ export function FeedbackScreen({ lang, onBack }) {
         <button
           type="button"
           onClick={onBack}
-          className="mt-6 w-full rounded-2xl bg-turquoise py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-turquoise-dark)] transition-transform duration-75 active:translate-y-[2px]"
+          className="mt-6 w-full rounded-2xl bg-action py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)] transition-transform duration-75 active:translate-y-[2px]"
         >
           Retour
         </button>
@@ -74,7 +74,7 @@ export function FeedbackScreen({ lang, onBack }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">Ton avis</h2>
@@ -151,7 +151,7 @@ export function FeedbackScreen({ lang, onBack }) {
           type="button"
           onClick={envoyer}
           disabled={!mood || statut === 'envoi'}
-          className="mt-4 w-full rounded-2xl bg-turquoise py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-turquoise-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
+          className="mt-4 w-full rounded-2xl bg-action py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
         >
           {statut === 'envoi' ? 'Envoi…' : 'Envoyer'}
         </button>

@@ -147,7 +147,7 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
 
       {/* En-tête : les deux joueurs et le tour */}
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="min-w-0 flex-1 truncate text-lg font-extrabold">Mémory en direct</h2>
@@ -276,7 +276,7 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
             <button
               type="button"
               onClick={onBack}
-              className="mt-3 w-full rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+              className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
             >
               Retour au cercle
             </button>

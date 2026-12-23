@@ -102,7 +102,7 @@ export function WelcomeScreen({
           <button
             type="button"
             onClick={onChangeAccount}
-            className="mt-1 text-[11.5px] font-bold text-ink-soft underline"
+            className="cible-44 mt-1 text-[11.5px] font-bold text-ink-soft underline"
           >
             Ce n'est pas toi{name ? `, ${name}` : ''} ? Changer de compte
           </button>

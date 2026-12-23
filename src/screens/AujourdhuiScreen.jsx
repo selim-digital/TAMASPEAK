@@ -31,7 +31,7 @@ function salutation() {
 function TeteJour({ course, name, onLanguages, onNotifs, onProfile, notifCount, avatar }) {
   return (
     <div className="flex items-center gap-2 px-[18px] pt-7 pb-1">
-      <button type="button" onClick={onLanguages} className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-label={`Langue : ${course.name}. Changer de langue`}>
+      <button type="button" onClick={onLanguages} className="-my-3 flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left" aria-label={`Langue : ${course.name}. Changer de langue`}>
         <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: course.accent }} />
         <span className="truncate text-[12px] font-extrabold">{course.name}</span>
         <span className="text-[11px] font-extrabold text-ink-soft">⌄</span>
@@ -40,19 +40,19 @@ function TeteJour({ course, name, onLanguages, onNotifs, onProfile, notifCount, 
         type="button"
         onClick={onNotifs}
         aria-label={notifCount > 0 ? `Notifications — ${notifCount} non lues` : 'Notifications'}
-        className="relative flex-none text-ink-soft transition-transform active:scale-90"
+        className="relative -my-3 -mx-1.5 grid h-11 w-11 flex-none place-items-center text-ink-soft transition-transform active:scale-90"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 9a6 6 0 1 1 12 0c0 4 1.6 5.4 2.4 6.2.3.3.1.8-.4.8H4c-.5 0-.7-.5-.4-.8C4.4 14.4 6 13 6 9z" />
           <path d="M10 19a2 2 0 0 0 4 0" />
         </svg>
         {notifCount > 0 && (
-          <span className="absolute -right-1.5 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-0.5 text-[9px] font-extrabold text-white">
+          <span className="absolute right-1 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-0.5 text-[9px] font-extrabold text-white">
             {notifCount > 9 ? '9+' : notifCount}
           </span>
         )}
       </button>
-      <button type="button" onClick={onProfile} aria-label="Mon profil" className="flex-none">
+      <button type="button" onClick={onProfile} aria-label="Mon profil" className="-my-2 -mr-1.5 grid h-11 w-11 flex-none place-items-center">
         <Avatar id={avatar} size={30} />
       </button>
     </div>
@@ -182,7 +182,7 @@ export function AujourdhuiScreen({
             sfx.click()
             leconCourante ? onContinuer(leconCourante.node) : onChemin()
           }}
-          className="mt-2.5 w-full rounded-2xl bg-turquoise px-4 py-4 text-left text-white shadow-[0_5px_0_var(--color-turquoise-dark)] transition-transform active:translate-y-[2px] active:shadow-[0_3px_0_var(--color-turquoise-dark)]"
+          className="mt-2.5 w-full rounded-2xl bg-action px-4 py-4 text-left text-white shadow-[0_5px_0_var(--color-action-dark)] transition-transform active:translate-y-[2px] active:shadow-[0_3px_0_var(--color-action-dark)]"
         >
           <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] opacity-90">
             {leconCourante ? `${leconCourante.unit?.unitLabel || ''} · ${leconCourante.unit?.title || ''}` : 'Ton parcours'}
@@ -206,7 +206,7 @@ export function AujourdhuiScreen({
             disabled={!canChallenge}
             className={`flex flex-none flex-col items-center justify-center gap-0.5 rounded-2xl px-3.5 text-[11px] font-extrabold transition ${
               canChallenge
-                ? 'bg-coral text-white shadow-[0_3px_0_var(--color-coral-dark)] active:translate-y-[1px]'
+                ? 'bg-coral-action text-white shadow-[0_3px_0_var(--color-coral-action-dark)] active:translate-y-[1px]'
                 : 'border border-line bg-cream text-ink-soft'
             }`}
           >
@@ -252,7 +252,7 @@ export function AujourdhuiScreen({
               </span>
             </div>
             <p className="mt-1 text-[11.5px] leading-snug text-ink">{fait.texte}</p>
-            <button type="button" onClick={onQuiz} className="mt-1.5 text-[10.5px] font-extrabold text-turquoise-deep underline">
+            <button type="button" onClick={onQuiz} className="cible-44 mt-1.5 text-[10.5px] font-extrabold text-turquoise-deep underline">
               Retrouve-le au quiz ⵣ
             </button>
           </div>

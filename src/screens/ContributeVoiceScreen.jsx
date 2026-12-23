@@ -37,8 +37,8 @@ function MicButton({ recording, onClick, disabled }) {
       aria-label={recording ? 'Arrêter l’enregistrement' : 'Enregistrer'}
       className={`grid h-16 w-16 flex-none place-items-center rounded-full transition ${
         recording
-          ? 'animate-pulse bg-coral shadow-[0_4px_0_var(--color-coral-dark)]'
-          : 'bg-turquoise shadow-[0_4px_0_var(--color-turquoise-dark)]'
+          ? 'animate-pulse bg-coral-action shadow-[0_4px_0_var(--color-coral-action-dark)]'
+          : 'bg-action shadow-[0_4px_0_var(--color-action-dark)]'
       } disabled:opacity-40`}
     >
       {recording ? <span className="block h-5 w-5 rounded-[4px] bg-white" /> : <MicIcon size={26} color="#fff" />}
@@ -206,7 +206,7 @@ export function ContributeVoiceScreen({ course, onBack }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">Faire parler le cours</h2>
@@ -286,7 +286,7 @@ export function ContributeVoiceScreen({ course, onBack }) {
               <button
                 type="button"
                 onClick={garder}
-                className="flex-1 rounded-xl bg-turquoise py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+                className="flex-1 rounded-xl bg-action py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
               >
                 Garder
               </button>
@@ -394,7 +394,7 @@ export function ContributeVoiceScreen({ course, onBack }) {
             <button
               type="button"
               onClick={inviter}
-              className="rounded-xl bg-turquoise px-3 py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+              className="rounded-xl bg-action px-3 py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
             >
               Inviter un locuteur
             </button>

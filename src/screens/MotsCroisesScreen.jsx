@@ -70,7 +70,7 @@ export function MotsCroisesScreen({ course, progress = {}, gems = 0, duel = null
     return (
       <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
         <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-          <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
             ←
           </button>
           <h2 className="text-lg font-extrabold">Mots croisés</h2>
@@ -344,7 +344,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
     <div className="animate-enter relative flex min-h-0 flex-1 flex-col bg-cream">
       {gagne && <Confetti />}
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onQuitter} aria-label="Retour aux niveaux" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onQuitter} aria-label="Retour aux niveaux" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="min-w-0 flex-1 truncate text-lg font-extrabold">{niveau.titre}</h2>
@@ -466,7 +466,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
               onClick={() =>
                 duel ? onFinishDuel?.({ secondes, mots: grille.mots.length }) : onQuitter()
               }
-              className="mt-2.5 w-full rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+              className="mt-2.5 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
             >
               {duel ? 'Voir le résultat' : 'Autres niveaux'}
             </button>
@@ -564,7 +564,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
                   <button
                     type="button"
                     onClick={() => valider()}
-                    className="flex-1 rounded-xl bg-turquoise py-2 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+                    className="flex-1 rounded-xl bg-action py-2 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
                   >
                     Valider
                   </button>

@@ -51,7 +51,7 @@ export function MissionScreen({ course, progress, profile, onSave, onBack }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">Missions</h2>
@@ -145,7 +145,7 @@ export function MissionScreen({ course, progress, profile, onSave, onBack }) {
                           type="button"
                           onClick={noter}
                           disabled={!mot.trim()}
-                          className="rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)] disabled:opacity-40 disabled:shadow-none"
+                          className="rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] disabled:opacity-40 disabled:shadow-none"
                         >
                           Ajouter à mon lexique
                         </button>

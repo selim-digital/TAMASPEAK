@@ -86,7 +86,7 @@ export function EnregistrerScreen({ demande, onDone, onBack }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-8 text-center bg-[radial-gradient(120%_70%_at_50%_10%,rgba(16,196,168,0.15),var(--color-cream)_62%)]">
       <div className="mb-1 flex w-full items-center gap-3 text-left">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">Ta voix pour {demande.de}</h2>

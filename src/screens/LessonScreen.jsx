@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button.jsx'
 import { ExerciseChoice } from '../components/ExerciseChoice.jsx'
 import { FeedbackBar } from '../components/FeedbackBar.jsx'
@@ -78,20 +78,19 @@ function AudioBadge({ mode }) {
 
 /**
  * Moteur de leçon — gère QCM, « écoute » (audio d'abord) et « associe ».
- * Animations d'encouragement : éloge flottant, combo, cœur qui tremble.
+ * Animations d'encouragement : éloge flottant, combo.
+ *
+ * `demandeSortie` is a counter the app bumps when the system "back" button is pressed during a
+ * lesson: the lesson then asks before leaving, exactly as the close button does.
  */
-export function LessonScreen({ exercises, lang, onExit, onFinish }) {
+export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie = 0 }) {
   const total = exercises.length
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState(null)
   const [answered, setAnswered] = useState(false)
-  // Les cœurs restent (choix de Selim). Ils sont DÉCORATIFS et doivent le
-  // rester : rien ne se passe à zéro, la leçon continue. C'est ce qui les rend
-  // compatibles avec la règle de data/economy.js — « aucune de ces valeurs ne
-  // doit servir à INTERROMPRE une session en cours ». Ne jamais les brancher
-  // sur une interruption, un mur ou un achat : ce serait enfreindre la règle,
-  // pas l'étendre.
-  const [hearts, setHearts] = useState(5)
+  // Hearts are gone (owner's decision, 23 Dec 2026): they went down on every mistake and nothing
+  // ever happened at zero, so the counter promised a penalty that did not exist. What is shown
+  // instead is the one number that is true: how many words will come back for review.
   // Ce qu'on compte VRAIMENT pour l'apprentissage, à côté : les mots ratés,
   // qui reviennent au quiz de fin de leçon.
   const [aRevoir, setARevoir] = useState(0)
@@ -102,6 +101,8 @@ export function LessonScreen({ exercises, lang, onExit, onFinish }) {
   const [shakeKey, setShakeKey] = useState(0)
   const [audioMode, setAudioMode] = useState(null)
   const [emprunt, setEmprunt] = useState(null)
+  // The "leave the lesson?" sheet. Leaving used to be instant and silently dropped the lesson.
+  const [quitter, setQuitter] = useState(false)
 
   const ex = exercises[index]
   const isMatch = ex.type === 'match'
@@ -155,7 +156,6 @@ export function LessonScreen({ exercises, lang, onExit, onFinish }) {
   }
   function markWrong() {
     setCombo(0)
-    setHearts((h) => Math.max(0, h - 1))
     setARevoir((n) => n + 1)
     setShakeKey((k) => k + 1)
     sfx.wrong()
@@ -198,7 +198,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish }) {
 
   function goNext() {
     if (isLast) {
-      onFinish?.({ correct: correctCount, total, hearts, aRevoir, perfect: correctCount === total })
+      onFinish?.({ correct: correctCount, total, aRevoir, perfect: correctCount === total })
       return
     }
     setIndex((i) => i + 1)
@@ -224,32 +224,51 @@ export function LessonScreen({ exercises, lang, onExit, onFinish }) {
     goNext()
   }
 
+  /**
+   * Leaving: nothing to lose before the first answer, so we just leave. After that we ask, and say
+   * what is lost. A second "back" while the sheet is open closes the sheet (the Android habit).
+   */
+  function demanderSortie() {
+    if (quitter) return setQuitter(false)
+    if (index === 0 && !answered) return onExit?.()
+    setQuitter(true)
+  }
+  const sortieVue = useRef(demandeSortie)
+  useEffect(() => {
+    if (demandeSortie === sortieVue.current) return
+    sortieVue.current = demandeSortie
+    demanderSortie()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demandeSortie])
+  useEffect(() => {
+    if (!quitter) return undefined
+    const auClavier = (e) => e.key === 'Escape' && setQuitter(false)
+    window.addEventListener('keydown', auClavier)
+    return () => window.removeEventListener('keydown', auClavier)
+  }, [quitter])
+  const repondues = index + (answered ? 1 : 0)
+
   const actionLabel = !answered ? (isMatch ? 'Associe les paires' : 'Vérifier') : isLast ? 'Terminer' : 'Continuer'
   const actionDisabled = !answered && (isMatch || !selected)
 
   return (
     <div className="animate-enter relative flex min-h-0 flex-1 flex-col bg-cream">
-      <div className="flex items-center gap-3 px-4 pt-8 pb-2">
-        <button type="button" onClick={onExit} aria-label="Quitter la leçon" className="text-xl font-extrabold text-ink-soft">
+      <div className="flex items-center gap-2 px-2 pt-6 pb-1">
+        <button type="button" onClick={demanderSortie} aria-label="Quitter la leçon" className="grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ✕
         </button>
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-sand-2">
-          <div className="h-full rounded-full bg-turquoise transition-[width] duration-300" style={{ width: `${progress}%` }} />
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-sand-2" role="progressbar" aria-label="Avancement de la leçon" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+          <div className="h-full rounded-full bg-action transition-[width] duration-300" style={{ width: `${progress}%` }} />
         </div>
-        {/* Les cœurs, et à côté le nombre de mots à revoir — celui-ci ne
-            s'affiche que s'il y a quelque chose à revoir, et en encre douce :
-            il informe, il ne menace pas. Ces mots-là reviendront au quiz de
-            fin de leçon. */}
-        <div key={shakeKey} className={`flex items-center gap-2 ${shakeKey ? 'animate-shake' : ''}`}>
-          {aRevoir > 0 && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-ink-soft">
-              <span aria-hidden="true">↺</span> {aRevoir}
-            </span>
-          )}
-          <span className="flex items-center gap-1 text-sm font-extrabold text-coral">
-            <span aria-hidden="true">♥</span> {hearts}
+        {/* The words to review — shown only when there is something to review, in soft ink: it
+            informs, it does not threaten. Those words come back in the end-of-lesson quiz. */}
+        {aRevoir > 0 ? (
+          <span key={shakeKey} className={`flex flex-none items-center gap-1 pr-2 text-[12px] font-bold text-ink-soft ${shakeKey ? 'animate-shake' : ''}`}>
+            <span aria-hidden="true">↺</span> {aRevoir} à revoir
           </span>
-        </div>
+        ) : (
+          <span className="w-2 flex-none" />
+        )}
       </div>
 
       <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4">
@@ -259,7 +278,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish }) {
         {answered && isCorrect && praise && (
           <div
             key={praise.key}
-            className={`animate-float-up pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-2xl bg-turquoise px-3 py-1 text-center text-sm font-extrabold text-white shadow-lg ${
+            className={`animate-float-up pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-2xl bg-action px-3 py-1 text-center text-sm font-extrabold text-white shadow-lg ${
               quiParle ? 'max-w-[80%] text-[12.5px] leading-snug' : 'whitespace-nowrap'
             }`}
           >
@@ -267,28 +286,32 @@ export function LessonScreen({ exercises, lang, onExit, onFinish }) {
           </div>
         )}
 
-        {/* Akermus vit la leçon : curieux à l'écoute, il exulte ou console.
-            Placé derrière les cartes (elles sont `relative`, déclarées après lui). */}
-        <div className="pointer-events-none absolute right-1 top-0" aria-hidden="true">
-          <Akermus
-            key={`${index}-${answered ? (isCorrect ? 'c' : 'w') : 'q'}`}
-            height={78}
-            state={answered ? (isCorrect ? 'celebrate' : 'console') : audioFirst ? 'curious' : 'idle'}
-          />
+        {/* Akermus lives the lesson: curious while listening, then cheering or consoling. He now
+            stands beside the question instead of behind the word card, which used to cut him. */}
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1 pt-1">
+            {/* End-of-lesson quiz: 3 review questions, labelled as such. */}
+            {ex.quizFin && (
+              <span className="animate-rise mb-1.5 inline-block rounded-full bg-coral/10 px-2.5 py-1 text-[12px] font-extrabold uppercase tracking-wide text-danger-text">
+                Quiz de fin de leçon — on révise !
+              </span>
+            )}
+            <QuiParle member={quiParle} />
+            <h2 className="text-[18px] font-extrabold tracking-tight">{ex.prompt}</h2>
+          </div>
+          <div className="pointer-events-none -mt-3 flex-none" aria-hidden="true">
+            <Akermus
+              key={`${index}-${answered ? (isCorrect ? 'c' : 'w') : 'q'}`}
+              height={78}
+              state={answered ? (isCorrect ? 'celebrate' : 'console') : audioFirst ? 'curious' : 'idle'}
+            />
+          </div>
         </div>
 
-        {/* Le quiz de fin de leçon : 3 questions de révision, signalées pour
-            ce qu'elles sont — on revoit, on ne découvre pas. */}
-        {ex.quizFin && (
-          <span className="animate-rise mb-1.5 self-start rounded-full bg-coral/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-coral-dark">
-            Quiz de fin de leçon — on révise !
-          </span>
-        )}
-        <QuiParle member={quiParle} />
-        <h2 className="pr-16 text-[18px] font-extrabold tracking-tight">{ex.prompt}</h2>
-
         {isMatch ? (
-          <MatchExercise key={index} pairs={ex.pairs} onComplete={onMatchComplete} />
+          <div className="mt-auto pb-2">
+            <MatchExercise key={index} pairs={ex.pairs} onComplete={onMatchComplete} />
+          </div>
         ) : (
           <>
             {isImage ? (
@@ -326,7 +349,9 @@ export function LessonScreen({ exercises, lang, onExit, onFinish }) {
               </>
             )}
 
-            <div className="mt-3 flex flex-col gap-2.5 pb-2">
+            {/* `mt-auto`: on a tall phone the answers sit at the bottom of the free space, within
+                thumb reach of the action button, instead of stacking under the header. */}
+            <div className="mt-auto flex flex-col gap-2.5 pb-2 pt-4">
               {ex.choices.map((choice, i) => (
                 <div key={`${index}-${i}`} className={choiceState(choice) === 'correct' ? 'animate-spring-pick' : ''}>
                   <ExerciseChoice
@@ -358,6 +383,40 @@ export function LessonScreen({ exercises, lang, onExit, onFinish }) {
       </div>
 
       <EmpruntModal emprunt={emprunt} onClose={() => setEmprunt(null)} />
+
+      {quitter && (
+        <div className="absolute inset-0 z-50 flex items-end bg-ink/55" onClick={() => setQuitter(false)} role="presentation">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quitter-titre"
+            onClick={(e) => e.stopPropagation()}
+            className="animate-rise w-full rounded-t-[28px] bg-cream px-5 pb-6 pt-3"
+          >
+            <div className="mx-auto h-1.5 w-10 rounded-full bg-line" />
+            <div className="mt-4 flex items-start gap-3">
+              <Akermus height={84} state="console" className="flex-none" />
+              <div className="min-w-0 flex-1">
+                <h2 id="quitter-titre" className="text-[20px] font-extrabold leading-tight tracking-tight">
+                  Quitter la leçon ?
+                </h2>
+                <p className="mt-1 text-[14px] leading-snug text-ink-soft">
+                  Tu as répondu à {repondues} question{repondues > 1 ? 's' : ''} sur {total}. Si tu quittes maintenant, la leçon
+                  reprendra du début.
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 flex flex-col gap-1">
+              <Button autoFocus onClick={() => setQuitter(false)}>
+                Continuer la leçon
+              </Button>
+              <button type="button" onClick={onExit} className="min-h-11 w-full text-[15px] font-bold text-danger-text underline underline-offset-4">
+                Quitter quand même
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

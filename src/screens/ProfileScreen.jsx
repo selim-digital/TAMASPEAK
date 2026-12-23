@@ -218,9 +218,7 @@ export function ProfileScreen({
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
-          ←
-        </button>
+        {/* No back arrow here: this screen is a tab root, the tab bar is its navigation. */}
         <h2 className="text-lg font-extrabold">Mon profil</h2>
       </div>
 
@@ -273,7 +271,7 @@ export function ProfileScreen({
           <button
             type="button"
             onClick={save}
-            className="mt-3 w-full rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+            className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
           >
             Enregistrer
           </button>
@@ -346,7 +344,7 @@ export function ProfileScreen({
                     type="button"
                     onClick={() => setResetEnCours(l.course.id)}
                     aria-label={`Recommencer ${l.course.name} depuis le début`}
-                    className="flex-none text-[13px] text-ink-soft"
+                    className="cible-44 flex-none text-[13px] text-ink-soft"
                   >
                     ↺
                   </button>
@@ -366,7 +364,7 @@ export function ProfileScreen({
           <button
             type="button"
             onClick={onTrophees}
-            className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-line bg-cream py-2.5 text-[12px] font-extrabold transition-transform active:scale-[0.98]"
+            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-line bg-cream py-2.5 text-[12px] font-extrabold transition-transform active:scale-[0.98]"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M6 4h12v4a6 6 0 0 1-12 0zM9 20h6M12 14v6" />
@@ -376,7 +374,7 @@ export function ProfileScreen({
           <button
             type="button"
             onClick={onFamille}
-            className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-line bg-cream py-2.5 text-[12px] font-extrabold transition-transform active:scale-[0.98]"
+            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-line bg-cream py-2.5 text-[12px] font-extrabold transition-transform active:scale-[0.98]"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 3.5 L20.5 12 L12 20.5 L3.5 12 Z" />
@@ -389,7 +387,7 @@ export function ProfileScreen({
             onClick={toggleSound}
             aria-label={soundOn ? 'Couper les sons' : 'Activer les sons'}
             aria-pressed={soundOn}
-            className={`grid flex-none place-items-center rounded-2xl border border-line px-3 transition ${soundOn ? 'bg-cream text-turquoise-deep' : 'bg-sand-2 text-ink-soft'}`}
+            className={`grid min-h-11 min-w-11 flex-none place-items-center rounded-2xl border border-line px-3 transition ${soundOn ? 'bg-cream text-turquoise-deep' : 'bg-sand-2 text-ink-soft'}`}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M4 9v6h4l5 5V4L8 9H4z" />

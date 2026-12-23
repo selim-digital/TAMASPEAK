@@ -74,7 +74,7 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onFermer} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onFermer} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="truncate text-lg font-extrabold">{histoire.titre}</h2>
@@ -128,7 +128,7 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
                   sfx.click()
                   onAbonnement?.()
                 }}
-                className="mt-3 w-full rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+                className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
               >
                 Découvrir l’abonnement
               </button>
@@ -186,7 +186,7 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
                 type="button"
                 onClick={juste ? onFermer : valider}
                 disabled={choisi === null}
-                className="mt-3 w-full rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
+                className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
               >
                 {juste ? 'Revenir aux histoires' : 'Vérifier'}
               </button>

@@ -47,7 +47,7 @@ export function FaitCard({ fait, onClose, onQuiz }) {
             <button
               type="button"
               onClick={onQuiz}
-              className="mt-1.5 text-[10.5px] font-extrabold text-turquoise-deep underline"
+              className="cible-44 mt-1.5 text-[10.5px] font-extrabold text-turquoise-deep underline"
             >
               Retrouve-le au quiz ⵣ
             </button>

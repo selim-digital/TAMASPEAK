@@ -277,7 +277,7 @@ export function AccountScreen({
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-xl font-extrabold text-ink-soft">
           ←
         </button>
         <h2 className="text-lg font-extrabold">
@@ -353,7 +353,7 @@ export function AccountScreen({
                   type="button"
                   onClick={valider}
                   disabled={code.length < 6 || envoi === 'verif'}
-                  className="mt-3 w-full rounded-xl bg-turquoise py-2.5 text-[13.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:shadow-none"
+                  className="mt-3 w-full rounded-xl bg-action py-2.5 text-[13.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:shadow-none"
                 >
                   {envoi === 'verif' ? 'Vérification…' : 'Me connecter'}
                 </button>
@@ -387,7 +387,7 @@ export function AccountScreen({
                   type="button"
                   onClick={envoyerCode}
                   disabled={envoi === 'encours' || !email.trim()}
-                  className="mt-2 w-full rounded-xl bg-turquoise py-2.5 text-[13.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:shadow-none"
+                  className="mt-2 w-full rounded-xl bg-action py-2.5 text-[13.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:shadow-none"
                 >
                   {envoi === 'encours' ? 'Envoi…' : 'Recevoir mon code'}
                 </button>
@@ -499,7 +499,7 @@ export function AccountScreen({
                     type="button"
                     disabled={codeSuppr.length !== 6 || supprEnCours}
                     onClick={confirmerSuppressionParCode}
-                    className="rounded-xl bg-coral px-3 py-2 text-[11.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-coral-dark)] disabled:opacity-40 disabled:shadow-none"
+                    className="rounded-xl bg-coral-action px-3 py-2 text-[11.5px] font-extrabold text-white shadow-[0_3px_0_var(--color-coral-action-dark)] disabled:opacity-40 disabled:shadow-none"
                   >
                     {supprEnCours ? 'Suppression…' : 'Confirmer la suppression'}
                   </button>
@@ -570,7 +570,7 @@ export function AccountScreen({
                     <button
                       type="button"
                       onClick={supprimer}
-                      className="flex-1 rounded-xl bg-coral py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-coral-dark)]"
+                      className="flex-1 rounded-xl bg-coral-action py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-coral-action-dark)]"
                     >
                       Oui, tout effacer
                     </button>
@@ -579,7 +579,7 @@ export function AccountScreen({
                   <button
                     type="button"
                     onClick={() => setConfirmerSuppr(true)}
-                    className="mt-2 text-[11.5px] font-extrabold text-coral-dark underline"
+                    className="cible-44 mt-2 text-[11.5px] font-extrabold text-danger-text underline"
                   >
                     Supprimer…
                   </button>
