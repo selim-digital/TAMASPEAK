@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { AppShell } from './components/AppShell.jsx'
 import { WelcomeScreen } from './screens/WelcomeScreen.jsx'
-import { OnboardingScreen } from './screens/OnboardingScreen.jsx'
+import { OnboardingScreen, Presentation } from './screens/OnboardingScreen.jsx'
 import { PathScreen } from './screens/PathScreen.jsx'
 import { LessonScreen } from './screens/LessonScreen.jsx'
 import { LessonCompleteScreen } from './screens/LessonCompleteScreen.jsx'
@@ -41,6 +41,7 @@ import {
   signOut,
 } from './lib/api.js'
 import { tableRase, suppressionDemandee } from './lib/tableRase.js'
+import { attendreChoixSfx, sfxChoisi, setSfxOn } from './lib/sfx.js'
 import { notifsServeur, rejoindreCercle, lireDefi, creerDefi, scorerDefi, mesDemandes, partieMemory } from './lib/distance.js'
 import { MemoryLiveScreen } from './screens/MemoryLiveScreen.jsx'
 import { CercleScreen } from './screens/CercleScreen.jsx'
@@ -71,6 +72,8 @@ import {
   progressOf,
   withProgress,
   hasProfile,
+  langueChoisie,
+  aFiniUneLecon,
   applyStatuses,
   completeLesson,
   openChest,
@@ -146,7 +149,7 @@ function pickRandom(arr, n) {
 const SANS_RETOUR = new Set([
   ECRANS.ONBOARDING, ECRANS.LECON, ECRANS.LECON_FINIE, ECRANS.COFFRE, ECRANS.UNITE_FINIE, ECRANS.DEFI,
   ECRANS.DEFI_FINI, ECRANS.DUEL_INTRO, ECRANS.DUEL, ECRANS.DUEL_RESULTAT, ECRANS.DUO, ECRANS.ENREGISTRER,
-  ECRANS.MEMORY_LIVE, ECRANS.COMPTE,
+  ECRANS.MEMORY_LIVE, ECRANS.COMPTE, ECRANS.PRESENTATION,
 ])
 
 export default function App() {
@@ -529,6 +532,22 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handle)
   }, [])
 
+  // Which moment of the first-launch questions the onboarding screen shows (see `entrer`):
+  // before the first lesson, after it, or a language added by someone who is already in.
+  const phaseQuestions = hasProfile(store) ? 'langue' : aFiniUneLecon(store) && !pendingLang ? 'apres' : 'avant'
+
+  // Game sounds are a choice, asked after the first lesson with nothing pre-selected. Until then
+  // a learner who has not been asked hears none (see lib/sfx.js). The answer is kept in the
+  // profile, so it follows the account: a device that has no choice of its own takes it from
+  // there instead of starting to play sounds nobody asked for.
+  useEffect(() => {
+    if (!hasProfile(loadStore())) attendreChoixSfx()
+  }, [])
+  const sonsDuCompte = store.profile?.sons
+  useEffect(() => {
+    if (typeof sonsDuCompte === 'boolean' && !sfxChoisi()) setSfxOn(sonsDuCompte)
+  }, [sonsDuCompte])
+
   // Langue active → son cours et sa progression.
   const course = getCourse(store.lang)
   const progress = progressOf(store, course)
@@ -569,22 +588,76 @@ export default function App() {
     ECRANS.ACCUEIL, ECRANS.ONBOARDING, ECRANS.COMPTE, ECRANS.LECON,
     ECRANS.LECON_FINIE, ECRANS.COFFRE, ECRANS.UNITE_FINIE, ECRANS.DEFI,
     ECRANS.DEFI_FINI, ECRANS.DUEL_INTRO, ECRANS.DUEL, ECRANS.DUEL_RESULTAT,
-    ECRANS.DUO, ECRANS.ENREGISTRER,
+    ECRANS.DUO, ECRANS.ENREGISTRER, ECRANS.PRESENTATION,
   ])
 
-  /** Entrer dans l'app depuis l'accueil, selon l'état de session. */
+  // Read from callbacks that may have been created a render earlier (the account screen moves on
+  // by itself one second after sign-in): they must see the store and the session as they are NOW.
+  const storeRef = useRef(store)
+  storeRef.current = store
+  const userRef = useRef(user)
+  userRef.current = user
+
+  /**
+   * THE FIRST LAUNCH, since 24 Dec 2026: the first lesson comes BEFORE the account.
+   *
+   *   welcome → language → level → first lesson → ACCOUNT (required) → sounds, motivation,
+   *   daily goal, reminders, host family → the app.
+   *
+   * Before: account, four slides, five questions, the family — eleven screens before the first
+   * Amazigh word. The account is no less required than it was; it is asked once the learner has
+   * something to keep.
+   *
+   * The wall: someone the SERVER says is signed out, and who has finished a lesson (or already
+   * has a profile), does not go further without an account. Offline is not "signed out": the
+   * server did not answer, we do not require the impossible, and the account is asked at the
+   * first opening with a network.
+   */
+  const murDuCompte = (st) => hasProfile(st) || aFiniUneLecon(st)
+
+  /** Opens the lesson the learner is at in this course. False when there is none to open. */
+  function ouvrirLeconDeDepart(cours, progression) {
+    // Statuses come from the PROGRESSION, never from the static course data: otherwise someone
+    // taking up a language already started would be sent back to lesson 1.
+    const depart = cours.orderedNodes.find((n) => n.type !== 'chest' && progression.statuses[n.id] === 'current')
+    // Subscription lock: a language taken up far along may point to a closed unit. The doubt
+    // benefits the learner (uniteOuverte answers `true` until the server has said no), but once
+    // it has, we do not open a lesson only to close it again.
+    const rang = depart ? cours.units.findIndex((u) => u.lessons.some((l) => l.id === depart.id)) : -1
+    if (!depart || (rang >= 0 && !uniteOuverteIci(rang))) return false
+    setActiveLesson(depart)
+    setLessonExercises(avecQuizFin(cours, progression, depart.id))
+    setScreen(ECRANS.LECON)
+    return true
+  }
+
+  /** Past the welcome screen and the account: where does this learner stand? */
+  function entrer() {
+    const st = storeRef.current
+    if (hasProfile(st)) return setScreen(ECRANS.AUJOURDHUI)
+    // The first lesson is done: the questions that come after it.
+    if (aFiniUneLecon(st)) return setScreen(ECRANS.ONBOARDING)
+    // Language and level already answered, lesson left unfinished: straight back into it.
+    if (langueChoisie(st)) {
+      const cours = getCourse(st.lang)
+      if (ouvrirLeconDeDepart(cours, progressOf(st, cours))) return undefined
+    }
+    return setScreen(ECRANS.ONBOARDING)
+  }
+
+  /** Entering the app from the welcome screen, according to the state of the session. */
   function demarrer() {
-    // Règles du comité : connecté, optimiste ou hors-ligne → on entre.
-    // Anonyme CONFIRMÉ → connexion. Inconnu → on attend la réponse
-    // (bouton « · · · »), on ne route JAMAIS vers la connexion à l'aveugle.
-    if (sessionEtat === 'anonyme') {
+    // Rules of the committee: signed in, optimistic or offline → we enter. Signed out, CONFIRMED
+    // by the server → the account, but only once there is something to keep (see above).
+    // Unknown → we wait for the answer (button "· · ·"); we NEVER route to sign-in blindly.
+    if (sessionEtat === 'inconnu') {
+      setDepartEnAttente(true)
+    } else if (sessionEtat === 'anonyme' && murDuCompte(store)) {
       setCompteIntention('creer')
       setCompteObligatoire(true)
       setScreen(ECRANS.COMPTE)
-    } else if (sessionEtat === 'inconnu') {
-      setDepartEnAttente(true)
     } else {
-      setScreen(hasProfile(store) ? ECRANS.AUJOURDHUI : ECRANS.ONBOARDING)
+      entrer()
     }
   }
 
@@ -607,45 +680,36 @@ export default function App() {
     }
   }
 
-  function finishOnboarding({ lang, level, reason, dailyGoalXp, contact }) {
+  /**
+   * The questions asked BEFORE a lesson — language and level — for a first launch as for a
+   * language added later. They end INSIDE the lesson, not on the dashboard: landing on "Today"
+   * meant answering questions and then facing a goal at 0/20 and a streak at 0 — a screen that
+   * proves nothing and asks for one more tap before the first Amazigh word.
+   *
+   * No profile is created here: the profile marks the questions asked AFTER the first lesson.
+   */
+  function finishQuestionsAvant({ lang, level }) {
     const langId = lang || store.lang
     const nouveauCours = getCourse(langId)
-
-    // Le store d'après, calculé ICI plutôt que dans le seul updater : on en a
-    // besoin tout de suite pour savoir sur quelle leçon ouvrir.
-    const base = { ...store, lang: langId, profile: store.profile || { reason, dailyGoalXp } }
+    // The next store is computed HERE rather than in the updater alone: we need it at once to
+    // know which lesson to open.
+    const base = { ...store, lang: langId }
     const progressLangue = { ...progressOf(base, nouveauCours), level }
     setStore(withProgress(base, langId, progressLangue))
+    setPendingLang(null)
+    if (ouvrirLeconDeDepart(nouveauCours, progressLangue)) return
+    // No lesson to open. Someone still behind the account wall does not enter the app for that.
+    setScreen(sessionEtat === 'anonyme' && !hasProfile(store) ? ECRANS.ACCUEIL : ECRANS.AUJOURDHUI)
+  }
 
-    // L'opt-in email choisi à l'étape « reste en contact » part au serveur —
-    // c'est l'interrupteur que le cron des relances consulte. Envoi en
-    // arrière-plan : un échec réseau ne bloque pas l'entrée dans l'app.
+  /** The questions asked AFTER the first lesson and the account. They create the profile. */
+  function finishQuestionsApres({ reason, dailyGoalXp, contact, sons }) {
+    setStore((s) => ({ ...s, profile: { ...(s.profile || {}), reason, dailyGoalXp, sons } }))
+    if (typeof sons === 'boolean') setSfxOn(sons)
+    // The email opt-in chosen at "stay in touch" goes to the server — it is the switch the
+    // reminder job reads. Sent in the background: a network failure does not block the entry.
     if (contact && contact !== 'non') {
       setEmailPrefs({ relances: true, resumeHebdo: contact === 'tout' })
-    }
-    setPendingLang(null)
-
-    // On finit l'onboarding DANS une leçon, pas sur le tableau de bord.
-    // Atterrir sur « Aujourd'hui » signifiait finir de répondre à des
-    // questions devant un objectif à 0/20 et une série à 0 — un écran qui ne
-    // prouve rien et qui demande encore un tap avant le premier mot amazigh.
-    //
-    // On lit les statuts de la PROGRESSION, jamais le statut statique des
-    // données de cours : sinon quelqu'un qui reprend une langue déjà
-    // entamée serait renvoyé à la leçon 1.
-    const depart = nouveauCours.orderedNodes.find(
-      (n) => n.type !== 'chest' && progressLangue.statuses[n.id] === 'current',
-    )
-    // Verrou d'abonnement : une langue reprise loin dans le parcours peut
-    // pointer sur une unité fermée. Le doute profite à l'élève (uniteOuverte
-    // rend `true` tant que le serveur n'a pas dit non), mais s'il a dit non,
-    // on n'ouvre pas une leçon pour la refermer aussitôt.
-    const rang = depart ? nouveauCours.units.findIndex((u) => u.lessons.some((l) => l.id === depart.id)) : -1
-    if (depart && (rang < 0 || uniteOuverteIci(rang))) {
-      setActiveLesson(depart)
-      setLessonExercises(avecQuizFin(nouveauCours, progressLangue, depart.id))
-      setScreen(ECRANS.LECON)
-      return
     }
     setScreen(ECRANS.AUJOURDHUI)
   }
@@ -714,6 +778,19 @@ export default function App() {
   }
 
   function afterLessonComplete() {
+    // First launch: the account comes right after the first lesson, then the remaining questions.
+    // Offline (the server did not answer) the questions come directly; the account will be asked
+    // at the first opening with a network.
+    if (!hasProfile(store)) {
+      if (sessionEtat === 'anonyme') {
+        setCompteIntention('creer')
+        setCompteObligatoire(true)
+        setScreen(ECRANS.COMPTE)
+      } else {
+        setScreen(ECRANS.ONBOARDING)
+      }
+      return
+    }
     setScreen(completedUnit ? 'unitcomplete' : 'path')
   }
 
@@ -895,6 +972,7 @@ export default function App() {
             <WelcomeScreen
               etat={sessionEtat}
               dejaCommence={hasProfile(store)}
+              mur={murDuCompte(store)}
               name={user?.name || store.profile?.name}
               attente={departEnAttente}
               erreur={authErreur}
@@ -916,8 +994,16 @@ export default function App() {
             />
           )}
 
+          {screen === ECRANS.PRESENTATION && <Presentation onDone={() => setScreen(ECRANS.PROFIL)} />}
+
           {screen === ECRANS.ONBOARDING && (
-            <OnboardingScreen hasProfile={hasProfile(store)} presetLang={pendingLang} onFinish={finishOnboarding} />
+            <OnboardingScreen
+              key={phaseQuestions}
+              phase={phaseQuestions}
+              presetLang={pendingLang}
+              avecContact={!!user}
+              onFinish={phaseQuestions === 'apres' ? finishQuestionsApres : finishQuestionsAvant}
+            />
           )}
 
           {screen === ECRANS.AUJOURDHUI && (
@@ -989,6 +1075,7 @@ export default function App() {
               onFeedback={() => setScreen(ECRANS.FEEDBACK)}
               onTrophees={() => setScreen(ECRANS.TROPHEES)}
               onFamille={() => setScreen(ECRANS.FAMILLE)}
+              onPresentation={() => setScreen(ECRANS.PRESENTATION)}
               onResetLang={(langId) => {
                 // Le zéro voulu : local + serveur, sans fusion (voir pushStore).
                 // Les modales d'emprunt partent avec : qui recommence le cours
@@ -1025,6 +1112,7 @@ export default function App() {
               store={store}
               obligatoire={compteObligatoire}
               intention={compteIntention}
+              apresPremiereLecon={!hasProfile(store) && aFiniUneLecon(store)}
               onStoreMerged={setStore}
               onSession={(u) => {
                 setUser(u)
@@ -1033,11 +1121,12 @@ export default function App() {
               onBack={() => {
                 if (!compteObligatoire) {
                   setScreen(ECRANS.PROFIL)
-                } else if (user) {
-                  // Connexion faite (l'écran avance tout seul) : on entre.
-                  setScreen(hasProfile(store) ? ECRANS.AUJOURDHUI : ECRANS.ONBOARDING)
+                } else if (userRef.current) {
+                  // Signed in (the screen moves on by itself): we enter, wherever this learner
+                  // stands — the app, or the questions that follow the first lesson.
+                  entrer()
                 } else {
-                  // Retour sans connexion : l'accueil, toujours verrouillé.
+                  // Back without signing in: the welcome screen, still locked.
                   setScreen(ECRANS.ACCUEIL)
                 }
               }}
@@ -1295,7 +1384,9 @@ export default function App() {
             <LessonScreen
               exercises={lessonExercises.length ? lessonExercises : course.getExercises(activeLesson?.id)}
               lang={course.id}
-              onExit={() => setScreen(ECRANS.CHEMIN)}
+              // Leaving the FIRST lesson without an account leads back to the welcome screen,
+              // not into the app: the account wall stands behind that lesson.
+              onExit={() => setScreen(sessionEtat === 'anonyme' && !hasProfile(store) ? ECRANS.ACCUEIL : ECRANS.CHEMIN)}
               onFinish={finishLesson}
               demandeSortie={sortieDemandee}
             />

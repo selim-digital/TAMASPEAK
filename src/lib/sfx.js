@@ -19,10 +19,33 @@ const ac = () => {
   return ctx
 }
 
-/** Le son est actif par défaut : l'absence de clé vaut « allumé ». */
-export const isSfxOn = () => lire(KEY) !== 'off'
+/**
+ * The setting has four possible values:
+ *   'on' | 'off'  the learner chose;
+ *   'attente'     a new learner who has not been asked yet: NO game sound plays until they choose
+ *                 (the choice is offered with nothing pre-selected, see OnboardingScreen);
+ *   (no key)      a learner from before the choice existed: sounds stay on, as they always were.
+ *
+ * Game sounds are the small synthesised tones below (click, right answer, reward). The recorded
+ * pronunciation of the words is not concerned: it is the lesson itself, and is never muted here.
+ */
+export const isSfxOn = () => {
+  const v = lire(KEY)
+  return v !== 'off' && v !== 'attente'
+}
 
 export const setSfxOn = (on) => ecrire(KEY, on ? 'on' : 'off')
+
+/** Has the learner made an explicit choice on THIS device? */
+export const sfxChoisi = () => {
+  const v = lire(KEY)
+  return v === 'on' || v === 'off'
+}
+
+/** A new learner starts: silence until they are asked. Never overrides an existing choice. */
+export const attendreChoixSfx = () => {
+  if (lire(KEY) == null) ecrire(KEY, 'attente')
+}
 
 /** Une note : oscillateur + enveloppe douce. */
 function tone(freq, { at = 0, dur = 0.14, type = 'sine', vol = 0.11, to } = {}) {

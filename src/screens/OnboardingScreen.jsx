@@ -11,21 +11,46 @@ import { LAND_BY_ID } from '../data/journey.js'
 import { Tabzimt } from '../components/jewels/Tabzimt.jsx'
 import { YazMark } from '../components/Logo.jsx'
 import { ONGLETS } from '../components/TabBar.jsx'
-import { sfx } from '../lib/sfx.js'
+import { sfx, setSfxOn } from '../lib/sfx.js'
 import { Icon } from '../components/Icon.jsx'
 import { rem } from '../lib/rem.js'
 
 /**
- * Onboarding — Akermus, le partenaire d'apprentissage, fait connaissance.
+ * Onboarding — Akermus, the learning partner, gets to know the learner.
  *
- * Le parcours s'adapte :
- *   • première fois  → langue, pourquoi, niveau, objectif, famille
- *   • langue ajoutée → langue, niveau (le reste est déjà connu)
+ * The questions come at two moments (decision of 24 Dec 2026: the first lesson comes BEFORE the
+ * account, and the account is required right after it):
+ *
+ *   • phase "avant"  — before the first lesson: language, level. Nothing else stands between
+ *                      the welcome screen and the first Amazigh word.
+ *   • phase "apres"  — after the first lesson and the account: game sounds, motivation, daily
+ *                      goal, reminders, then the host family.
+ *   • phase "langue" — a language added later: language, level (the rest is already known).
+ *
+ * Before that decision a new learner went through eleven screens first: the account, four
+ * presentation slides, five questions and the family. The presentation is no longer on the way;
+ * it can be opened from the profile ("Revoir la présentation").
  */
+
+/**
+ * Game sounds — asked, never assumed. Nothing is pre-selected, and until the learner answers no
+ * game sound plays at all (see lib/sfx.js): some learners do not want them, and "without" is as
+ * legitimate an answer as "with". The pronunciation of the words is a different thing and is
+ * said to be so: it is the lesson itself.
+ */
+const SONS_STEP = {
+  id: 'sons',
+  bubble:
+    'Bravo pour ta première leçon ! Quelques réglages, et on continue. Veux-tu les sons de jeu : un clic, une note quand tu réussis ? La prononciation des mots, elle, reste toujours là.',
+  options: [
+    { value: true, icone: 'sound', label: 'Avec les sons de jeu' },
+    { value: false, icone: 'soundOff', label: 'Sans les sons de jeu' },
+  ],
+}
 
 const REASON_STEP = {
   id: 'reason',
-  bubble: 'Azul ! Moi c’est Akermus, ton compagnon de route. Dis-moi : pourquoi veux-tu apprendre cette langue ?',
+  bubble: 'Dis-moi : pourquoi veux-tu apprendre cette langue ?',
   options: [
     { value: 'racines', icone: 'sprout', label: 'Mes racines & ma famille' },
     { value: 'proches', icone: 'chat', label: 'Parler avec mes proches' },
@@ -235,7 +260,11 @@ function VisuelDiapo({ id }) {
   )
 }
 
-function Presentation({ onDone }) {
+/**
+ * The presentation of the app, four slides. It used to open the first launch; it is now opened on
+ * request, from the profile.
+ */
+export function Presentation({ onDone }) {
   const [i, setI] = useState(0)
   const d = DIAPOS[i]
   const derniere = i === DIAPOS.length - 1
@@ -286,72 +315,70 @@ function Presentation({ onDone }) {
 
 function FamilyIntro({ onDone }) {
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-8 pb-5 text-center">
-      <h2 className="text-title font-extrabold tracking-tight">Ta famille d'accueil</h2>
-      <p className="mx-auto mt-1 max-w-[300px] text-small leading-snug text-ink-soft">
-        Fais leur connaissance — <b className="text-ink">balaie</b> ou <b className="text-ink">touche un visage</b>.
-        Ils t'encourageront tout au long du chemin.
-      </p>
+    // The button stays outside the scrolling area: on a short phone the family is tall, and the
+    // way forward was pushed below the fold.
+    <div className="animate-enter flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-8 text-center court:pt-4">
+        <h2 className="text-title font-extrabold tracking-tight">Ta famille d'accueil</h2>
+        <p className="mx-auto mt-1 max-w-[300px] text-small leading-snug text-ink-soft">
+          Fais leur connaissance — <b className="text-ink">balaie</b> ou <b className="text-ink">touche un visage</b>.
+          Ils t'encourageront tout au long du chemin.
+        </p>
 
-      <div className="mt-3">
-        <FamilyCarousel />
+        <div className="mt-3">
+          <FamilyCarousel />
+        </div>
       </div>
-
-      <div className="min-h-3 flex-1" />
-      <Button variant="primary" onClick={onDone}>
-        Commencer le voyage
-      </Button>
+      <div className="flex-none px-5 pb-5 pt-3 court:pb-3">
+        <Button variant="primary" onClick={onDone}>
+          Continuer le voyage
+        </Button>
+      </div>
     </div>
   )
 }
 
-export function OnboardingScreen({ hasProfile = false, presetLang = null, onFinish }) {
+export function OnboardingScreen({ phase = 'avant', presetLang = null, avecContact = true, onFinish }) {
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState({ lang: presetLang })
   const [selected, setSelected] = useState(null)
-  // Première fois : l'app se présente AVANT de poser des questions.
-  const [presentationVue, setPresentationVue] = useState(hasProfile)
 
-  if (!presentationVue) return <Presentation onDone={() => setPresentationVue(true)} />
-
-  // Le parcours est composé à la volée selon ce qu'on sait déjà de l'élève.
   const chosenLang = answers.lang || presetLang
-  const steps = [
-    ...(presetLang ? [] : [{ id: 'lang', bubble: 'Azul ! Moi c’est Akermus. Quelle langue amazighe veux-tu apprendre ?' }]),
-    ...(hasProfile ? [] : [REASON_STEP]),
-    levelStep(chosenLang ? findLanguage(chosenLang).name : 'cette langue'),
-    ...(hasProfile ? [] : [DAILY_STEP, CONTACT_STEP]),
-  ]
+  const steps =
+    phase === 'apres'
+      ? // The email opt-in needs an address to write to: without an account it is not asked.
+        [SONS_STEP, REASON_STEP, DAILY_STEP, ...(avecContact ? [CONTACT_STEP] : [])]
+      : [
+          ...(presetLang ? [] : [{ id: 'lang', bubble: 'Azul ! Moi c’est Akermus. Quelle langue amazighe veux-tu apprendre ?' }]),
+          levelStep(chosenLang ? findLanguage(chosenLang).name : 'cette langue'),
+        ]
 
-  const done = (extra = {}) => {
-    const a = { ...answers, ...extra }
+  const done = (a = answers) =>
     onFinish?.({
       lang: a.lang || presetLang,
       level: a.level,
       reason: a.reason,
       dailyGoalXp: a.daily,
-      contact: a.contact, // 'rappels' | 'tout' | 'non' — l'opt-in email
+      contact: a.contact, // 'rappels' | 'tout' | 'non' — the email opt-in
+      sons: a.sons, // true | false — game sounds
     })
-  }
 
-  if (step >= steps.length) {
-    // Première fois : on présente la famille avant de partir.
-    if (!hasProfile) return <FamilyIntro onDone={() => done()} />
-    done()
-    return null
-  }
+  // Only the "apres" phase runs past its last question: it ends on the host family.
+  if (step >= steps.length) return <FamilyIntro onDone={() => done()} />
 
   const current = steps[step]
 
   function next() {
     if (selected == null) return
+    // The sound choice applies at once: this very tap already follows it.
+    if (current.id === 'sons') setSfxOn(selected)
     sfx.click()
     const filled = { ...answers, [current.id]: selected }
     setAnswers(filled)
     setSelected(null)
-    // Dernière étape d'une langue ajoutée : on termine directement.
-    if (step === steps.length - 1 && hasProfile) {
-      onFinish?.({ lang: filled.lang || presetLang, level: filled.level })
+    // Before a lesson (first one, or an added language) the last answer opens the lesson.
+    if (step === steps.length - 1 && phase !== 'apres') {
+      done(filled)
       return
     }
     setStep((s) => s + 1)

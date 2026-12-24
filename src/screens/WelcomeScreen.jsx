@@ -9,10 +9,11 @@ import { Akermus } from '../components/mascots/Akermus.jsx'
  *     réponse (« · · · ») et route dès qu'elle arrive — ON NE ROUTE JAMAIS
  *     VERS LA CONNEXION DEPUIS L'INCONNU, c'était le bug de la boucle ;
  *   • connecté          → « Azul, {prénom} ! » + « Reprendre ma leçon » ;
- *   • non connecté      → deux entrées visibles, « Commencer » et « J'ai
- *     déjà un compte ». Le flux derrière est le MÊME (le code crée le
- *     compte s'il n'existe pas) : la distinction rassure l'utilisateur,
- *     pas la machine.
+ *   • non connecté      → deux entrées visibles. « Commencer » mène à la
+ *     première leçon (deux questions, puis le premier mot) ; « Connexion »
+ *     est pour qui a déjà un compte. Une fois la première leçon faite, le
+ *     compte devient obligatoire (`mur`) : le bouton dit alors
+ *     « M'inscrire » et mène au compte.
  *
  * Hors-ligne : on entre quand même (mode local), avec un bandeau sobre.
  */
@@ -32,6 +33,7 @@ export function WelcomeScreen({
   erreur,
   info,
   dejaCommence = false, // un parcours existe-t-il ? « Reprendre » ne se dit qu'à qui a commencé
+  mur = false, // the first lesson is done (or a profile exists): signed out, the account is required
   onStart,
   onLogin,
   onChangeAccount,
@@ -85,7 +87,9 @@ export function WelcomeScreen({
 
       <div className="w-full flex flex-col gap-2">
         {/* Demande de Selim : deux mots sans ambiguïté — « M'inscrire » et
-            « Connexion » — et plus aucun badge de niveau prédéfini. */}
+            « Connexion » — et plus aucun badge de niveau prédéfini. Since the first lesson comes
+            before the account, a newcomer reads « Commencer »; « M'inscrire » appears once that
+            lesson is done and the account is what comes next. */}
         <Button variant="primary" onClick={onStart} disabled={attente}>
           {attente
             ? '· · ·'
@@ -93,7 +97,7 @@ export function WelcomeScreen({
               ? dejaCommence
                 ? 'Reprendre ma leçon'
                 : 'Commencer'
-              : anonyme
+              : anonyme && mur
                 ? 'M’inscrire'
                 : 'Commencer'}
         </Button>

@@ -63,6 +63,7 @@ export function AccountScreen({
   store,
   obligatoire = false,
   intention = 'creer', // 'creer' | 'connexion' — même flux, wording adapté
+  apresPremiereLecon = false, // the learner has just finished the first lesson: say what the account keeps
   onStoreMerged,
   onSession,
   onBack,
@@ -283,7 +284,7 @@ export function AccountScreen({
           <Icon name="back" size={24} stroke={2.4} />
         </button>
         <h2 className="text-subtitle font-extrabold">
-          {!obligatoire ? 'Mon compte' : intention === 'connexion' ? 'Content de te revoir !' : 'Crée ton compte'}
+          {!obligatoire ? 'Mon compte' : intention === 'connexion' ? 'Content de te revoir !' : apresPremiereLecon ? 'Garde ta première leçon' : 'Crée ton compte'}
         </h2>
       </div>
 
@@ -315,6 +316,11 @@ export function AccountScreen({
                   <>
                     Entre ton adresse : on t’envoie un <strong>code</strong>, et tu retrouves ta
                     progression exactement où tu l’avais laissée.
+                  </>
+                ) : obligatoire && apresPremiereLecon ? (
+                  <>
+                    Ta première leçon est faite, <strong>bravo</strong> ! Crée ton compte en
+                    30 secondes : il la garde, et il ouvre la suite du chemin.
                   </>
                 ) : obligatoire ? (
                   <>

@@ -408,6 +408,20 @@ export function globalStats(store, courses) {
 /** L'élève a-t-il déjà fait l'onboarding général (pourquoi / objectif) ? */
 export const hasProfile = (store) => !!store.profile
 
+/**
+ * First launch, in three markers. The account is asked AFTER the first lesson (decision of
+ * 24 Dec 2026), so "has a profile" no longer tells the whole story:
+ *
+ *   langueChoisie   the two questions before the lesson (language, level) are answered;
+ *   aFiniUneLecon   the first lesson is done — from here on, an account is required;
+ *   hasProfile      the questions asked after the account (motivation, daily goal…) are answered.
+ */
+export const langueChoisie = (store) => store.byLang?.[store.lang]?.level != null
+
+/** At least one lesson finished, in any language. */
+export const aFiniUneLecon = (store) =>
+  Object.values(store.byLang || {}).some((p) => Object.values(p?.statuses || {}).includes('done'))
+
 /* ------------------------------------------------------------------ */
 /* Fusion de deux stores — le cœur de la synchronisation.              */
 /* ------------------------------------------------------------------ */
@@ -466,7 +480,10 @@ export function mergeStores(local, remote) {
   return {
     ...remote,
     ...local, // les préférences de CET appareil (langue active, profil) priment
-    profile: { ...(remote.profile || {}), ...(local.profile || {}) },
+    // Two absent profiles stay absent. Merging them into an empty object made `hasProfile` true
+    // for someone who had never answered the first-launch questions: closing the app in the
+    // middle of them skipped them for good at the next opening.
+    profile: remote.profile || local.profile ? { ...(remote.profile || {}), ...(local.profile || {}) } : null,
     byLang,
   }
 }

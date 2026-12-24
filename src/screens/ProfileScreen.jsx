@@ -177,6 +177,7 @@ export function ProfileScreen({
   onAbonnement,
   abonnement,
   onFeedback,
+  onPresentation,
   onTrophees,
   onFamille,
   onResetLang,
@@ -195,6 +196,8 @@ export function ProfileScreen({
     const next = !soundOn
     setSfxOn(next)
     setSoundOn(next)
+    // Kept in the profile too, so the choice follows the account to another device.
+    onSave({ ...store, profile: { ...(store.profile || {}), sons: next } })
     if (next) sfx.click()
   }
 
@@ -384,23 +387,29 @@ export function ProfileScreen({
             </svg>
             La famille
           </button>
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={soundOn ? 'Couper les sons' : 'Activer les sons'}
-            aria-pressed={soundOn}
-            className={`grid min-h-11 min-w-11 flex-none place-items-center rounded-2xl border border-line px-3 transition ${soundOn ? 'bg-cream text-turquoise-deep' : 'bg-sand-2 text-ink-soft'}`}
-          >
-            <svg width="16" height="16" style={{ width: rem(16), height: rem(16) }} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M4 9v6h4l5 5V4L8 9H4z" />
-              {soundOn ? (
-                <path d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 6c2.5 2 2.5 10 0 12" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-              ) : (
-                <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-              )}
-            </svg>
-          </button>
         </div>
+
+        {/* Game sounds: a labelled switch. It used to be a bare speaker icon, which said neither
+            what it muted nor that the pronunciation of the words was not concerned. */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={soundOn}
+          onClick={toggleSound}
+          className="mt-2 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line bg-cream px-3.5 py-2 text-left"
+        >
+          <Icon name={soundOn ? 'sound' : 'soundOff'} size={22} className={soundOn ? 'text-turquoise-deep' : 'text-ink-soft'} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-small font-extrabold">Sons de jeu</span>
+            <span className="block text-caption leading-snug text-ink-soft">Clics et notes de réussite. La prononciation des mots reste active.</span>
+          </span>
+          <span
+            aria-hidden="true"
+            className={`relative h-7 w-12 flex-none rounded-full transition-colors ${soundOn ? 'bg-action' : 'bg-sand-2 shadow-[inset_0_0_0_1.5px_var(--color-line)]'}`}
+          >
+            <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-[left] ${soundOn ? 'left-6' : 'left-1'}`} />
+          </span>
+        </button>
 
         <div className="mt-3 flex flex-col gap-2">
           <Button variant="primary" onClick={onDuel}>
@@ -420,6 +429,10 @@ export function ProfileScreen({
         {flash && (
           <p className="animate-rise mt-3 text-center text-caption font-bold text-turquoise-deep">{flash}</p>
         )}
+
+        <button type="button" onClick={onPresentation} className="cible-44 mx-auto mt-4 block text-caption font-bold text-ink-soft underline">
+          Revoir la présentation de l’app
+        </button>
 
         <p className="mt-4 text-center text-caption leading-snug text-ink-soft">
           Ton profil vit sur cet appareil. Il n’est envoyé en ligne que si tu crées un compte —

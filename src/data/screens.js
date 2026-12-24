@@ -13,6 +13,7 @@ export const ECRANS = Object.freeze({
   ACCUEIL: 'welcome',
   AUJOURDHUI: 'aujourdhui',
   ONBOARDING: 'onboarding',
+  PRESENTATION: 'presentation',
   CHEMIN: 'path',
   LECON: 'lesson',
   LECON_FINIE: 'complete',
