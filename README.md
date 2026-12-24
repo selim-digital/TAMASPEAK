@@ -490,12 +490,18 @@ src/
     badges.js        badges dérivés de la progression
   lib/
     progress.js      store multi-langues + migration, localStorage
-    audio.js         natif → synthèse → voix du navigateur
+    audio.js         locuteur → natif → synthèse provisoire ; un mot à la fois
     translit.js      tifinagh → latin, et la clé de recherche du dictionnaire
     challenge.js     défi entre amis par graine (sans serveur)
     share.js         cartes de partage, Web Share + presse-papiers
     sfx.js           sons de jeu synthétisés (WebAudio, aucun fichier)
+    vibrations.js    vibrations aux bonnes réponses et aux gains (Android seulement)
+    production.js    exercices fabriqués depuis la leçon : ordre, compléter, écrire
+    rem.js           tailles des dessins en rem, pour suivre la taille du texte
   components/        design system, mascottes, bijoux
+    AppShell.jsx     le cadre : téléphone, tablette (colonne), grand écran (rail)
+    Icon.jsx         la famille d'icônes au trait
+    Ligne.jsx        une ligne de liste (Aujourd'hui, Moi)
   screens/           un fichier par écran
 scripts/
   gen-icons.mjs      icônes PWA générées (rasterizer maison, sans dépendance)
