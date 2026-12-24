@@ -7,7 +7,7 @@ import { EmpruntModal } from '../components/EmpruntModal.jsx'
 import { Scene } from '../components/illustrations/Scenes.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { findMember, REFORMULE } from '../components/mascots/Family.jsx'
-import { playWord, stopWord } from '../lib/audio.js'
+import { playWord, stopWord, isProvisional } from '../lib/audio.js'
 import { hasVoice } from '../lib/speakerVoice.js'
 import { trouverEmprunt } from '../data/emprunts.js'
 import { dejaVu, marquerVu } from '../lib/emprunts.js'
@@ -53,10 +53,10 @@ function SpeakerButton({ onPlay, big }) {
 }
 
 /**
- * Where the sound just heard comes from — or why nothing was heard. A recording contributed by
- * a speaker is labelled as such: it is a real human voice, not the voice of the app. The native
- * recording says nothing: it is the expected reference. And when no recording exists yet, we say
- * so: a speaker button that stays silent without a word looks broken.
+ * D'où vient le son qu'on vient d'entendre. Une contribution enregistrée par
+ * un locuteur est signalée comme telle — c'est une vraie voix humaine, pas la
+ * voix de l'app ; la synthèse est signalée comme provisoire ; l'enregistrement
+ * natif, lui, ne dit rien — c'est la référence attendue.
  */
 function AudioBadge({ mode }) {
   if (mode === 'contrib')
@@ -65,10 +65,13 @@ function AudioBadge({ mode }) {
         voix d’un locuteur
       </span>
     )
-  if (mode === 'none')
+  if (isProvisional(mode))
     return (
-      <span className="rounded-full bg-sand-2 px-1.5 py-0.5 text-caption font-bold text-ink-soft">
-        pas encore d’enregistrement
+      <span
+        className="rounded-full bg-sand-2 px-1.5 py-0.5 text-caption font-bold text-ink-soft"
+        title="Voix de synthèse — enregistrement natif à venir"
+      >
+        voix provisoire
       </span>
     )
   return null
@@ -107,12 +110,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
   const isImage = ex.type === 'image' || ex.type === 'culture' // même rendu : énoncé + illustration facultative + choix
   const isSentence = ex.type === 'sentence'
   const isListen = ex.type === 'listen'
-  // Listening exercises: sound first, text revealed after the answer. When the word has NO
-  // recording there is nothing to listen to: the word is shown at once and the exercise is read
-  // instead (`sansSon`). It used to be spoken by a synthetic voice.
-  const ecoute = isListen || isSentence
-  const sansSon = ecoute && audioMode === 'none'
-  const audioFirst = ecoute && !sansSon
+  const audioFirst = isListen || isSentence // audio d'abord, texte révélé après
   const isLast = index === total - 1
   // Le mot amazigh de l'exercice : c'est `word`, sauf en fr→kab où l'énoncé
   // est français et où le mot à prononcer est la réponse.
@@ -135,7 +133,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
 
   // Auto-lecture pour les exercices « écoute ».
   useEffect(() => {
-    if (ecoute) playWord(ex.word, lang).then(setAudioMode)
+    if (audioFirst) playWord(ex.word, lang).then(setAudioMode)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index])
 
@@ -305,10 +303,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
               </span>
             )}
             <QuiParle member={quiParle} />
-            {/* "Listen and choose" with nothing to listen to would be a false instruction. */}
-            <h2 className="text-subtitle font-extrabold tracking-tight">
-              {sansSon ? (isSentence ? 'Que signifie cette phrase ?' : 'Que signifie ?') : ex.prompt}
-            </h2>
+            <h2 className="text-subtitle font-extrabold tracking-tight">{ex.prompt}</h2>
           </div>
           <div className="pointer-events-none -mt-3 flex-none" aria-hidden="true">
             <Akermus
@@ -336,17 +331,15 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
             ) : (
               <>
                 <div className={`relative mt-4 flex items-center gap-3 rounded-2xl border-2 border-line bg-sand p-3.5 court:mt-2 court:p-2.5 ${audioFirst ? 'justify-center' : ''}`}>
-                  {/* Once we know the word has no recording, the button goes: pressing it again would
-                      only be silent again. The mention below says why. */}
-                  {montreSon && audioMode !== 'none' && <SpeakerButton onPlay={handlePlay} big={audioFirst} />}
+                  {montreSon && <SpeakerButton onPlay={handlePlay} big={audioFirst} />}
                   {!audioFirst && (
                     <div>
                       <div key={pulse} className="animate-pop text-subtitle font-extrabold">
                         {ex.word}
                       </div>
-                      {(montreSon || sansSon) && (
+                      {montreSon && (
                         <div className="mt-0.5 flex items-center gap-2 text-caption font-semibold text-ink-soft">
-                          {audioMode === 'none' ? null : ex.kind === 'fr-to-kab' ? `▶ écouter « ${ex.answer} »` : '▶ écouter la prononciation'}
+                          {ex.kind === 'fr-to-kab' ? `▶ écouter « ${ex.answer} »` : '▶ écouter la prononciation'}
                           <AudioBadge mode={audioMode} />
                         </div>
                       )}

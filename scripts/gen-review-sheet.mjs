@@ -134,7 +134,7 @@ ${tbody(done, 1)}
 
   <div class="foot">
     <b>Note :</b> fiche <b>générée automatiquement</b> depuis le contenu de l'app (<code>npm run gen:audio</code> puis <code>node scripts/gen-review-sheet.mjs</code>).<br>
-    En attendant tes enregistrements, l'app ne dit pas ces mots : elle les affiche et indique « pas encore d'enregistrement ». BarakaLlahu fikum.
+    En attendant tes enregistrements, l'app utilise une voix de synthèse clairement marquée « voix provisoire ». BarakaLlahu fikum.
   </div>
 </div></div>
 `

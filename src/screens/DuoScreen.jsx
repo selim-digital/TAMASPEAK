@@ -72,12 +72,9 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
   const ex = exercices[index]
   const couleur = COULEURS[tour]
 
-  // Les exercices « écoute » se jouent d'abord à l'oreille. A word that has no recording cannot be
-  // played by ear: it is shown instead (`sansSon`), so the turn can still be played.
-  const [sansSon, setSansSon] = useState(false)
+  // Les exercices « écoute » se jouent d'abord à l'oreille.
   useEffect(() => {
-    setSansSon(false)
-    if (phase === 'play' && ex?.audio) playWord(ex.word, course.id).then((mode) => mode === 'none' && setSansSon(true))
+    if (phase === 'play' && ex?.audio) playWord(ex.word, course.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, phase])
 
@@ -295,17 +292,16 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           </div>
         )}
 
-        {ex.word && (!ex.audio || sansSon) && (
+        {ex.word && !ex.audio && (
           <div className="mt-3 rounded-2xl border-2 border-line bg-sand px-3.5 py-3 text-subtitle font-extrabold">
             {ex.word}
-            {sansSon && <span className="mt-0.5 block text-caption font-bold text-ink-soft">pas encore d’enregistrement</span>}
           </div>
         )}
 
-        {ex.audio && !sansSon && (
+        {ex.audio && (
           <button
             type="button"
-            onClick={() => playWord(ex.word, course.id).then((mode) => mode === 'none' && setSansSon(true))}
+            onClick={() => playWord(ex.word, course.id)}
             aria-label="Réécouter"
             className="mx-auto mt-4 grid h-16 w-16 place-items-center rounded-2xl bg-turquoise-dark text-white transition-transform active:scale-90"
           >

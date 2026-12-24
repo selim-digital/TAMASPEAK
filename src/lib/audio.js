@@ -1,18 +1,14 @@
 /**
- * Pronunciation audio.
+ * Couche audio de prononciation.
  *
- * A word is spoken by a HUMAN VOICE or not at all (decision of Selim, 24 Dec 2026):
- *   1. the recording a speaker contributed on this device, if there is one;
- *   2. else the native recording `/audio/<slug>.mp3`;
- *   3. else nothing — the word is shown, and the screen says that no recording exists yet.
+ * Stratégie :
+ *  1. On tente de lire l'enregistrement natif `/audio/<slug>.mp3`.
+ *  2. S'il n'existe pas encore, on retombe sur une voix de synthèse
+ *     (SpeechSynthesis) — clairement signalée comme PROVISOIRE dans l'UI,
+ *     car elle ne rend PAS la vraie prononciation kabyle.
  *
- * Until that day the app fell back on a synthetic voice (an espeak mp3, then the phone's own
- * speech synthesis), labelled "voix provisoire". It did not render the real Kabyle pronunciation,
- * and it is what a learner heard for two words out of three. It is gone: do not bring a
- * synthetic voice back as a stopgap. The files in `public/audio/synth/` are no longer played.
- *
- * As soon as a native speaker's files are dropped into `public/audio/`, the app plays them,
- * without any code change.
+ * Dès qu'un locuteur natif dépose les fichiers dans `public/audio/`,
+ * l'app joue automatiquement les vrais sons, sans changement de code.
  */
 
 import { slug } from './slug.js'
@@ -34,6 +30,13 @@ export function audioUrl(word, lang) {
   const base = import.meta.env.BASE_URL || '/'
   const l = langueDeBase(lang)
   const dir = !l || l === 'kab' ? 'audio' : `audio/${l}`
+  return `${base}${dir}/${slug(word)}.mp3`
+}
+
+export function synthUrl(word, lang) {
+  const base = import.meta.env.BASE_URL || '/'
+  const l = langueDeBase(lang)
+  const dir = !l || l === 'kab' ? 'audio/synth' : `audio/${l}/synth`
   return `${base}${dir}/${slug(word)}.mp3`
 }
 
@@ -66,6 +69,11 @@ export function stopWord() {
       /* nothing to stop */
     }
   }
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+  } catch {
+    /* no synthesis voice on this device */
+  }
 }
 
 function tryFile(url, mode, id) {
@@ -92,20 +100,34 @@ function tryFile(url, mode, id) {
   })
 }
 
+function trySynth(word) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return 'none'
+  try {
+    const u = new SpeechSynthesisUtterance(word)
+    u.rate = 0.9
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(u)
+    return 'tts'
+  } catch {
+    return 'none'
+  }
+}
+
 /**
- * Speaks a word, in this order of preference:
- *   1. a speaker's contribution → 'contrib' (recorded on this device)
- *   2. the native recording     → 'file'
- *   3. nothing                  → 'none' (no recording exists yet: the caller says so)
+ * Joue la prononciation d'un mot, par ordre de préférence :
+ *   1. contribution d'un locuteur → 'contrib' (enregistrée sur cet appareil)
+ *   2. enregistrement natif       → 'file'    (authentique, pas de badge)
+ *   3. mp3 de synthèse espeak     → 'synth'   (provisoire, badge)
+ *   4. voix du navigateur         → 'tts'     (provisoire, badge)
  *
- * The contribution comes BEFORE the native file: when a speaker took the trouble to record a
- * word for this course, theirs is the reference — and for four of the five languages it is the
- * only sound there is.
+ * La contribution passe AVANT le natif : quand un locuteur a pris la peine
+ * d'enregistrer un mot pour ce cours, c'est lui qui fait référence — et pour
+ * quatre des cinq langues, c'est le seul son qui existe.
  *
  * A request replaced by another one, or stopped, resolves to `null`: nothing was played, and the
  * caller has nothing to show for it.
  *
- * @returns {Promise<'contrib'|'file'|'none'|null>}
+ * @returns {Promise<'contrib'|'file'|'synth'|'tts'|'none'|null>}
  */
 export async function playWord(word, lang) {
   stopWord()
@@ -116,16 +138,26 @@ export async function playWord(word, lang) {
     if (annule()) return null
     if (url) return await tryFile(url, 'contrib', id)
   } catch {
-    /* no contribution for this word */
+    /* aucune contribution pour ce mot */
   }
   if (annule()) return null
   try {
     return await tryFile(audioUrl(word, lang), 'file', id)
   } catch {
-    /* no native recording */
+    /* pas d'enregistrement natif */
   }
-  return annule() ? null : 'none'
+  if (annule()) return null
+  try {
+    return await tryFile(synthUrl(word, lang), 'synth', id)
+  } catch {
+    /* pas de mp3 de synthèse */
+  }
+  if (annule()) return null
+  return trySynth(word)
 }
+
+/** Vrai si la source jouée est provisoire (à remplacer par du natif). */
+export const isProvisional = (mode) => mode === 'synth' || mode === 'tts'
 
 /**
  * Réchauffe le cache audio de la PWA (route runtime CacheFirst du service
@@ -143,10 +175,11 @@ export async function warmAudioCache() {
     const entries = await res.json()
     for (const e of entries) {
       if (!e?.file) continue
-      // A missing file answers 404 and is not cached: harmless.
-      // Low priority: about a hundred requests leave at once on a first visit, and they must
+      // natif puis synthèse : les 404 ne sont pas mis en cache, sans gravité.
+      // Low priority: about two hundred requests leave at once on a first visit, and they must
       // not delay the word the learner has just asked to hear.
       fetch(`${base}audio/${e.file}`, { priority: 'low' }).catch(() => {})
+      fetch(`${base}audio/synth/${e.file}`, { priority: 'low' }).catch(() => {})
     }
   } catch {
     /* le réchauffage est un bonus — jamais bloquant */

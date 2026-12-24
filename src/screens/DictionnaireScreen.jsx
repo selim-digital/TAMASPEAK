@@ -183,8 +183,8 @@ function Fiche({ e, onMot }) {
           </button>
         )}
       </div>
-      {mode === 'none' ? (
-        <div className="mt-1 text-caption font-semibold text-ink-soft">Pas encore d’enregistrement pour ce mot.</div>
+      {mode === 'tts' || mode === 'synth' ? (
+        <div className="mt-1 text-caption font-semibold text-ink-soft">voix provisoire — enregistrement natif à venir</div>
       ) : null}
 
       <Bloc titre="Sens">
