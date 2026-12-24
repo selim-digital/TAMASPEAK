@@ -490,7 +490,7 @@ src/
     badges.js        badges dérivés de la progression
   lib/
     progress.js      store multi-langues + migration, localStorage
-    audio.js         natif → synthèse → voix du navigateur
+    audio.js         voix d'un locuteur → enregistrement natif → silence
     translit.js      tifinagh → latin, et la clé de recherche du dictionnaire
     challenge.js     défi entre amis par graine (sans serveur)
     share.js         cartes de partage, Web Share + presse-papiers
@@ -537,8 +537,10 @@ public/admin.html    le backoffice, en HTML nu, hors du bundle des élèves
 - **Règle d'illustration** : les mascottes n'ont jamais d'yeux — l'émotion passe
   par la posture et les joues. Les ornements sont uniquement géométriques,
   jamais talismaniques.
-- **Audio** : un enregistrement natif est toujours préféré ; à défaut une voix
-  de synthèse clairement étiquetée « provisoire ». Les cours autres que le
+- **Audio** : un mot est dit par une voix humaine (la contribution d'un
+  locuteur, sinon l'enregistrement natif) ou n'est pas dit du tout — l'écran
+  l'annonce alors (« pas encore d'enregistrement »). Plus de voix de synthèse,
+  même provisoire : décision du 24/12/2026. Les cours autres que le
   kabyle n'ont volontairement aucun audio tant qu'il n'existe pas
   d'enregistrement natif — un enregistrement kabyle ne peut pas y être recyclé
   (le kabyle spirantise t/d/k, le tachelhit non).
