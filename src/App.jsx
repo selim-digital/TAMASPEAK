@@ -31,6 +31,7 @@ import { HistoryScreen } from './screens/HistoryScreen.jsx'
 import { loadVoiceIndex } from './lib/speakerVoice.js'
 import { stopWord } from './lib/audio.js'
 import { production } from './lib/production.js'
+import { AIDES, AideOnglet } from './components/AideOnglet.jsx'
 import {
   track,
   flushEvents,
@@ -538,6 +539,21 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handle)
   }, [])
 
+  // The in-app onboarding (components/AideOnglet.jsx): one sentence at the first visit of a tab.
+  // Seen once — closed by the learner, or simply left behind when they go elsewhere.
+  const aideIci = Array.isArray(store.aidesVues) && AIDES[screen] && !store.aidesVues.includes(screen) ? AIDES[screen] : null
+  const marquerAideVue = (ecran) =>
+    setStore((s) => (!Array.isArray(s.aidesVues) || s.aidesVues.includes(ecran) ? s : { ...s, aidesVues: [...s.aidesVues, ecran] }))
+  // Leaving a tab counts as having seen its help. Compared with the previous screen rather than
+  // done in a cleanup: in development React runs every cleanup once at mount, which would mark
+  // the help as seen before it was shown.
+  const ecranDeLAide = useRef(screen)
+  useEffect(() => {
+    const avant = ecranDeLAide.current
+    ecranDeLAide.current = screen
+    if (avant !== screen && AIDES[avant]) marquerAideVue(avant)
+  }, [screen])
+
   // Which moment of the first-launch questions the onboarding screen shows (see `entrer`):
   // before the first lesson, after it, or a language added by someone who is already in.
   const phaseQuestions = hasProfile(store) ? 'langue' : aFiniUneLecon(store) && !pendingLang ? 'apres' : 'avant'
@@ -709,7 +725,9 @@ export default function App() {
 
   /** The questions asked AFTER the first lesson and the account. They create the profile. */
   function finishQuestionsApres({ reason, dailyGoalXp, contact }) {
-    setStore((s) => ({ ...s, profile: { ...(s.profile || {}), reason, dailyGoalXp } }))
+    // `aidesVues` starts here, empty: the help shown at the first visit of each tab is for someone
+    // who arrives. A learner from before it existed has no such list, and is shown none.
+    setStore((s) => ({ ...s, profile: { ...(s.profile || {}), reason, dailyGoalXp }, aidesVues: s.aidesVues || [] }))
     // The email opt-in chosen at "stay in touch" goes to the server — it is the switch the
     // reminder job reads. Sent in the background: a network failure does not block the entry.
     if (contact && contact !== 'non') {
@@ -964,6 +982,9 @@ export default function App() {
         barre={!SANS_BARRE.has(screen) && <TabBar ecran={screen} onGo={setScreen} />}
         // The breathing space: laid over the calm screen of the moment.
         calque={
+          aideIci ? (
+            <AideOnglet aide={aideIci} onFermer={() => marquerAideVue(screen)} />
+          ) : (
           <FaitCard
             fait={faitAffiche}
             onClose={() => setFaitAffiche(null)}
@@ -972,6 +993,7 @@ export default function App() {
               setScreen(ECRANS.QUIZ)
             }}
           />
+          )
         }
       >
           {screen === ECRANS.ACCUEIL && (

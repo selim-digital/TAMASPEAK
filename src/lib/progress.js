@@ -485,5 +485,9 @@ export function mergeStores(local, remote) {
     // middle of them skipped them for good at the next opening.
     profile: remote.profile || local.profile ? { ...(remote.profile || {}), ...(local.profile || {}) } : null,
     byLang,
+    // The in-app help already seen, on either device: seen once is seen everywhere.
+    ...(Array.isArray(local.aidesVues) || Array.isArray(remote.aidesVues)
+      ? { aidesVues: [...new Set([...(remote.aidesVues || []), ...(local.aidesVues || [])])] }
+      : {}),
   }
 }

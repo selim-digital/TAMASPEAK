@@ -502,6 +502,7 @@ src/
     AppShell.jsx     le cadre : téléphone, tablette (colonne), grand écran (rail)
     Icon.jsx         la famille d'icônes au trait
     Ligne.jsx        une ligne de liste (Aujourd'hui, Moi)
+    AideOnglet.jsx   l'onboarding dans l'app : une phrase à la première visite d'un onglet
   screens/           un fichier par écran
 scripts/
   gen-icons.mjs      icônes PWA générées (rasterizer maison, sans dépendance)
