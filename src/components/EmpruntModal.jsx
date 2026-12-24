@@ -54,18 +54,18 @@ export function EmpruntModal({ emprunt, onClose }) {
           <div className="min-w-0 flex-1">
             <span
               id="emprunt-titre"
-              className="block text-[10px] font-extrabold uppercase leading-tight tracking-[0.1em] text-turquoise-deep"
+              className="block text-caption font-extrabold uppercase leading-tight tracking-[0.1em] text-turquoise-deep"
             >
               {source.badge}
             </span>
-            <div className="mt-1 text-[17px] font-extrabold leading-tight">{emprunt.mot}</div>
-            <div className="text-[12px] font-semibold text-ink-soft">{emprunt.sens}</div>
+            <div className="mt-1 text-subtitle font-extrabold leading-tight">{emprunt.mot}</div>
+            <div className="text-caption font-semibold text-ink-soft">{emprunt.sens}</div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="grid h-7 w-7 flex-none place-items-center rounded-full text-[15px] text-ink-soft"
+            className="grid h-7 w-7 flex-none place-items-center rounded-full text-body text-ink-soft"
           >
             ×
           </button>
@@ -73,22 +73,22 @@ export function EmpruntModal({ emprunt, onClose }) {
 
         {emprunt.classique && (
           <div className="mt-3 rounded-2xl bg-turquoise/12 px-3.5 py-3">
-            <div className="text-[11px] font-extrabold uppercase tracking-wide text-turquoise-deep">
+            <div className="text-caption font-extrabold uppercase tracking-wide text-turquoise-deep">
               Le mot amazigh, plus classique
             </div>
-            <div className="mt-0.5 text-[16px] font-extrabold text-ink">{emprunt.classique}</div>
+            <div className="mt-0.5 text-body font-extrabold text-ink">{emprunt.classique}</div>
             {emprunt.sensClassique && (
-              <div className="text-[12px] font-semibold text-ink-soft">{emprunt.sensClassique}</div>
+              <div className="text-caption font-semibold text-ink-soft">{emprunt.sensClassique}</div>
             )}
           </div>
         )}
 
-        <p className="mt-3 text-[12.5px] leading-relaxed text-ink">
+        <p className="mt-3 text-small leading-relaxed text-ink">
           <b>Les deux sont justes.</b> {source.phrase}
         </p>
 
         {emprunt.usage && (
-          <p className="mt-1.5 text-[12px] leading-relaxed text-ink-soft">{emprunt.usage}</p>
+          <p className="mt-1.5 text-caption leading-relaxed text-ink-soft">{emprunt.usage}</p>
         )}
 
         <div className="mt-4">

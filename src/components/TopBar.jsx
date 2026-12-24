@@ -6,7 +6,7 @@ import { FlameIcon, StarIcon, GemIcon } from './jewels/StatIcons.jsx'
  */
 function Stat({ className = '', icon, children }) {
   return (
-    <div className={`flex items-center gap-1.5 text-sm font-extrabold tabular-nums ${className}`}>
+    <div className={`flex items-center gap-1.5 text-small font-extrabold tabular-nums ${className}`}>
       {icon} {children}
     </div>
   )

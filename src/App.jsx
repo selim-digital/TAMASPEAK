@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { PhoneFrame } from './components/PhoneFrame.jsx'
+import { AppShell } from './components/AppShell.jsx'
 import { WelcomeScreen } from './screens/WelcomeScreen.jsx'
-import { OnboardingScreen } from './screens/OnboardingScreen.jsx'
+import { OnboardingScreen, Presentation } from './screens/OnboardingScreen.jsx'
 import { PathScreen } from './screens/PathScreen.jsx'
 import { LessonScreen } from './screens/LessonScreen.jsx'
 import { LessonCompleteScreen } from './screens/LessonCompleteScreen.jsx'
@@ -26,9 +26,12 @@ import { AujourdhuiScreen } from './screens/AujourdhuiScreen.jsx'
 import { TabBar } from './components/TabBar.jsx'
 import { FaitCard } from './components/FaitCard.jsx'
 import { faitPour } from './data/faits.js'
-import { nonLues } from './lib/notifications.js'
+import { aSignaler } from './lib/notifications.js'
 import { HistoryScreen } from './screens/HistoryScreen.jsx'
 import { loadVoiceIndex } from './lib/speakerVoice.js'
+import { stopWord } from './lib/audio.js'
+import { production } from './lib/production.js'
+import { AIDES, AideOnglet } from './components/AideOnglet.jsx'
 import {
   track,
   flushEvents,
@@ -41,6 +44,7 @@ import {
   signOut,
 } from './lib/api.js'
 import { tableRase, suppressionDemandee } from './lib/tableRase.js'
+import { sfxChoisi, setSfxOn } from './lib/sfx.js'
 import { notifsServeur, rejoindreCercle, lireDefi, creerDefi, scorerDefi, mesDemandes, partieMemory } from './lib/distance.js'
 import { MemoryLiveScreen } from './screens/MemoryLiveScreen.jsx'
 import { CercleScreen } from './screens/CercleScreen.jsx'
@@ -59,10 +63,8 @@ import { histoiresDeLUnite, prochaineHistoire } from './data/histoires.js'
 import { oublierEmprunts } from './lib/emprunts.js'
 import { makeSeed, seededPick, readDuelFromUrl, clearDuelFromUrl, contentDigest } from './lib/challenge.js'
 import { FamilyCarousel } from './components/mascots/FamilyCarousel.jsx'
-import { LogoLockup } from './components/Logo.jsx'
 import { JewelDefs } from './components/jewels/JewelDefs.jsx'
 import { DebugBar } from './components/DebugBar.jsx'
-import { GemIcon } from './components/jewels/StatIcons.jsx'
 import { getCourse, isUnitComplete } from './data/courses.js'
 import { ECRANS } from './data/screens.js'
 import { XP_PER_LESSON, CHEST_GEMS, UNIT_BONUS, CHALLENGE, JEUX } from './data/economy.js'
@@ -73,6 +75,8 @@ import {
   progressOf,
   withProgress,
   hasProfile,
+  langueChoisie,
+  aFiniUneLecon,
   applyStatuses,
   completeLesson,
   openChest,
@@ -87,6 +91,7 @@ import {
   recordQuiz,
   depenserGemmes,
 } from './lib/progress.js'
+import { Icon } from './components/Icon.jsx'
 
 /**
  * Paramètres de retour lus UNE FOIS, au chargement du module — pas dans un
@@ -139,6 +144,17 @@ function pickRandom(arr, n) {
   return a.slice(0, n)
 }
 
+/**
+ * Screens the system "back" button must never land on: they only make sense while their flow is
+ * running (a lesson, its reward screens, a duel, the first-launch questions…). When "back" reaches
+ * one of them, we keep going back to the screen before it.
+ */
+const SANS_RETOUR = new Set([
+  ECRANS.ONBOARDING, ECRANS.LECON, ECRANS.LECON_FINIE, ECRANS.COFFRE, ECRANS.UNITE_FINIE, ECRANS.DEFI,
+  ECRANS.DEFI_FINI, ECRANS.DUEL_INTRO, ECRANS.DUEL, ECRANS.DUEL_RESULTAT, ECRANS.DUO, ECRANS.ENREGISTRER,
+  ECRANS.MEMORY_LIVE, ECRANS.COMPTE, ECRANS.PRESENTATION,
+])
+
 export default function App() {
   const [screen, setScreen] = useState(ECRANS.ACCUEIL)
   const [store, setStore] = useState(loadStore)
@@ -158,6 +174,8 @@ export default function App() {
   const [lastResult, setLastResult] = useState({ correct: 0, total: 0 })
   const [challengeExercises, setChallengeExercises] = useState([])
   const [duel, setDuel] = useState(null)
+  // Bumped when "back" is pressed during a lesson: the lesson then asks before leaving.
+  const [sortieDemandee, setSortieDemandee] = useState(0)
   const [, setVoicesReady] = useState(false)
   // undefined = on ne sait pas encore ; null = pas de session ; objet = connecté.
   const [user, setUser] = useState(undefined)
@@ -419,6 +437,74 @@ export default function App() {
   // remettrait le compte à rebours à zéro sans cesse.
   const screenRef = useRef(screen)
   screenRef.current = screen
+  const duelRef = useRef(duel)
+  duelRef.current = duel
+
+  /**
+   * THE SYSTEM "BACK" BUTTON (Android, browser, edge swipe).
+   *
+   * Screens are plain state, not URLs, so the browser had no history of them: "back" left the app
+   * from anywhere. Each screen change now adds a history entry that names the screen (and the one
+   * it came from); "back" pops it and we show the screen it names.
+   *
+   *   • a transient screen (SANS_RETOUR) is skipped: we go one entry further back;
+   *   • during a lesson, "back" does not leave: the entry is put back and the lesson asks first;
+   *   • an entry we did not write (no `ecran`) is left alone.
+   *
+   * The entry is written from an effect, not from the setter: React may run a state updater twice,
+   * and two pushes for one navigation would make "back" seem to do nothing.
+   */
+  // A recording never plays over another screen. The cleanup runs when `screen` changes, before
+  // the effects of the screen that arrives — so a screen that speaks as it opens is not cut.
+  useEffect(() => () => stopWord(), [screen])
+
+  const viaRetour = useRef(false)
+  const ecranPrecedent = useRef(null)
+  useEffect(() => {
+    const de = ecranPrecedent.current
+    ecranPrecedent.current = screen
+    if (viaRetour.current) {
+      viaRetour.current = false
+      return
+    }
+    if (window.history.state?.ecran === screen) return
+    const etat = { ecran: screen, de }
+    if (de === null) window.history.replaceState(etat, '')
+    else window.history.pushState(etat, '')
+  }, [screen])
+  useEffect(() => {
+    const surRetour = (e) => {
+      const cible = e.state?.ecran
+      if (!cible) return
+      const ici = screenRef.current
+      const enLecon = ici === ECRANS.LECON || ici === ECRANS.DEFI || (ici === ECRANS.DUEL && !duelRef.current?.jeu)
+      if (enLecon) {
+        window.history.pushState({ ecran: ici, de: cible }, '')
+        setSortieDemandee((n) => n + 1)
+        return
+      }
+      if (SANS_RETOUR.has(cible)) {
+        window.history.back()
+        return
+      }
+      viaRetour.current = cible !== ici
+      setScreen(cible)
+    }
+    window.addEventListener('popstate', surRetour)
+    return () => window.removeEventListener('popstate', surRetour)
+  }, [])
+
+  /**
+   * "Back" on a screen that can be opened from several places (subscription, dictionary) returns
+   * to where the learner came from. It used to go to one fixed screen: the subscription always led
+   * to the profile, the dictionary to the path. `sinon` is used when there is nowhere sensible to
+   * return to (a deep link, or the welcome screen after paying).
+   */
+  function reculer(sinon) {
+    const de = window.history.state?.de
+    if (de && de !== ECRANS.ACCUEIL && !SANS_RETOUR.has(de)) window.history.back()
+    else setScreen(sinon)
+  }
   const faitIndexRef = useRef(store.faitIndex || 0)
   faitIndexRef.current = store.faitIndex || 0
   const faitVisibleRef = useRef(false)
@@ -426,7 +512,7 @@ export default function App() {
   useEffect(() => {
     const CALMES = new Set([
       ECRANS.AUJOURDHUI, ECRANS.CHEMIN, ECRANS.PROFIL, ECRANS.CERCLE, ECRANS.LANGUES,
-      ECRANS.TROPHEES, ECRANS.JEUX, ECRANS.MISSIONS, ECRANS.HISTOIRE, ECRANS.FAMILLE,
+      ECRANS.TROPHEES, ECRANS.JEUX, ECRANS.MISSIONS, ECRANS.HISTOIRE, ECRANS.HISTOIRES, ECRANS.FAMILLE,
       ECRANS.LECON_FINIE,
     ])
     const intervalle = setInterval(() => {
@@ -452,6 +538,33 @@ export default function App() {
     window.addEventListener('hashchange', handle)
     return () => window.removeEventListener('hashchange', handle)
   }, [])
+
+  // The in-app onboarding (components/AideOnglet.jsx): one sentence at the first visit of a tab.
+  // Seen once — closed by the learner, or simply left behind when they go elsewhere.
+  const aideIci = Array.isArray(store.aidesVues) && AIDES[screen] && !store.aidesVues.includes(screen) ? AIDES[screen] : null
+  const marquerAideVue = (ecran) =>
+    setStore((s) => (!Array.isArray(s.aidesVues) || s.aidesVues.includes(ecran) ? s : { ...s, aidesVues: [...s.aidesVues, ecran] }))
+  // Leaving a tab counts as having seen its help. Compared with the previous screen rather than
+  // done in a cleanup: in development React runs every cleanup once at mount, which would mark
+  // the help as seen before it was shown.
+  const ecranDeLAide = useRef(screen)
+  useEffect(() => {
+    const avant = ecranDeLAide.current
+    ecranDeLAide.current = screen
+    if (avant !== screen && AIDES[avant]) marquerAideVue(avant)
+  }, [screen])
+
+  // Which moment of the first-launch questions the onboarding screen shows (see `entrer`):
+  // before the first lesson, after it, or a language added by someone who is already in.
+  const phaseQuestions = hasProfile(store) ? 'langue' : aFiniUneLecon(store) && !pendingLang ? 'apres' : 'avant'
+
+  // Game sounds are on by default, with a switch in the profile. The learner's choice is kept in
+  // the profile, so it follows the account: a device that has no choice of its own takes it from
+  // there — someone who turned the sounds off does not hear them again on a new phone.
+  const sonsDuCompte = store.profile?.sons
+  useEffect(() => {
+    if (typeof sonsDuCompte === 'boolean' && !sfxChoisi()) setSfxOn(sonsDuCompte)
+  }, [sonsDuCompte])
 
   // Langue active → son cours et sa progression.
   const course = getCourse(store.lang)
@@ -483,6 +596,9 @@ export default function App() {
     })
     return node ? { node, unit: course.unitOfLesson(node.id) } : null
   })()
+  // The unit of the lesson of the day, each stop with its status — for the strip "La suite du
+  // chemin" that the Today screen shows on wide screens.
+  const uniteDuJour = leconCourante ? unitsWithStatuses.find((u) => u.lessons.some((n) => n.id === leconCourante.node.id)) : null
 
   /**
    * Refonte C : la barre d'onglets est masquée pendant les flux immersifs
@@ -493,22 +609,76 @@ export default function App() {
     ECRANS.ACCUEIL, ECRANS.ONBOARDING, ECRANS.COMPTE, ECRANS.LECON,
     ECRANS.LECON_FINIE, ECRANS.COFFRE, ECRANS.UNITE_FINIE, ECRANS.DEFI,
     ECRANS.DEFI_FINI, ECRANS.DUEL_INTRO, ECRANS.DUEL, ECRANS.DUEL_RESULTAT,
-    ECRANS.DUO, ECRANS.ENREGISTRER,
+    ECRANS.DUO, ECRANS.ENREGISTRER, ECRANS.PRESENTATION,
   ])
 
-  /** Entrer dans l'app depuis l'accueil, selon l'état de session. */
+  // Read from callbacks that may have been created a render earlier (the account screen moves on
+  // by itself one second after sign-in): they must see the store and the session as they are NOW.
+  const storeRef = useRef(store)
+  storeRef.current = store
+  const userRef = useRef(user)
+  userRef.current = user
+
+  /**
+   * THE FIRST LAUNCH, since 24 Dec 2026: the first lesson comes BEFORE the account.
+   *
+   *   welcome → presentation → language → level → first lesson → ACCOUNT (required) →
+   *   motivation, daily goal, reminders, host family → the app.
+   *
+   * Before: the account, then the presentation, five questions and the family, all ahead of the
+   * first Amazigh word. The presentation stays where it was (it is the onboarding); the account
+   * is no less required than it was, it is asked once the learner has something to keep.
+   *
+   * The wall: someone the SERVER says is signed out, and who has finished a lesson (or already
+   * has a profile), does not go further without an account. Offline is not "signed out": the
+   * server did not answer, we do not require the impossible, and the account is asked at the
+   * first opening with a network.
+   */
+  const murDuCompte = (st) => hasProfile(st) || aFiniUneLecon(st)
+
+  /** Opens the lesson the learner is at in this course. False when there is none to open. */
+  function ouvrirLeconDeDepart(cours, progression) {
+    // Statuses come from the PROGRESSION, never from the static course data: otherwise someone
+    // taking up a language already started would be sent back to lesson 1.
+    const depart = cours.orderedNodes.find((n) => n.type !== 'chest' && progression.statuses[n.id] === 'current')
+    // Subscription lock: a language taken up far along may point to a closed unit. The doubt
+    // benefits the learner (uniteOuverte answers `true` until the server has said no), but once
+    // it has, we do not open a lesson only to close it again.
+    const rang = depart ? cours.units.findIndex((u) => u.lessons.some((l) => l.id === depart.id)) : -1
+    if (!depart || (rang >= 0 && !uniteOuverteIci(rang))) return false
+    setActiveLesson(depart)
+    setLessonExercises(avecQuizFin(cours, progression, depart.id))
+    setScreen(ECRANS.LECON)
+    return true
+  }
+
+  /** Past the welcome screen and the account: where does this learner stand? */
+  function entrer() {
+    const st = storeRef.current
+    if (hasProfile(st)) return setScreen(ECRANS.AUJOURDHUI)
+    // The first lesson is done: the questions that come after it.
+    if (aFiniUneLecon(st)) return setScreen(ECRANS.ONBOARDING)
+    // Language and level already answered, lesson left unfinished: straight back into it.
+    if (langueChoisie(st)) {
+      const cours = getCourse(st.lang)
+      if (ouvrirLeconDeDepart(cours, progressOf(st, cours))) return undefined
+    }
+    return setScreen(ECRANS.ONBOARDING)
+  }
+
+  /** Entering the app from the welcome screen, according to the state of the session. */
   function demarrer() {
-    // Règles du comité : connecté, optimiste ou hors-ligne → on entre.
-    // Anonyme CONFIRMÉ → connexion. Inconnu → on attend la réponse
-    // (bouton « · · · »), on ne route JAMAIS vers la connexion à l'aveugle.
-    if (sessionEtat === 'anonyme') {
+    // Rules of the committee: signed in, optimistic or offline → we enter. Signed out, CONFIRMED
+    // by the server → the account, but only once there is something to keep (see above).
+    // Unknown → we wait for the answer (button "· · ·"); we NEVER route to sign-in blindly.
+    if (sessionEtat === 'inconnu') {
+      setDepartEnAttente(true)
+    } else if (sessionEtat === 'anonyme' && murDuCompte(store)) {
       setCompteIntention('creer')
       setCompteObligatoire(true)
       setScreen(ECRANS.COMPTE)
-    } else if (sessionEtat === 'inconnu') {
-      setDepartEnAttente(true)
     } else {
-      setScreen(hasProfile(store) ? ECRANS.AUJOURDHUI : ECRANS.ONBOARDING)
+      entrer()
     }
   }
 
@@ -531,45 +701,37 @@ export default function App() {
     }
   }
 
-  function finishOnboarding({ lang, level, reason, dailyGoalXp, contact }) {
+  /**
+   * The questions asked BEFORE a lesson — language and level — for a first launch as for a
+   * language added later. They end INSIDE the lesson, not on the dashboard: landing on "Today"
+   * meant answering questions and then facing a goal at 0/20 and a streak at 0 — a screen that
+   * proves nothing and asks for one more tap before the first Amazigh word.
+   *
+   * No profile is created here: the profile marks the questions asked AFTER the first lesson.
+   */
+  function finishQuestionsAvant({ lang, level }) {
     const langId = lang || store.lang
     const nouveauCours = getCourse(langId)
-
-    // Le store d'après, calculé ICI plutôt que dans le seul updater : on en a
-    // besoin tout de suite pour savoir sur quelle leçon ouvrir.
-    const base = { ...store, lang: langId, profile: store.profile || { reason, dailyGoalXp } }
+    // The next store is computed HERE rather than in the updater alone: we need it at once to
+    // know which lesson to open.
+    const base = { ...store, lang: langId }
     const progressLangue = { ...progressOf(base, nouveauCours), level }
     setStore(withProgress(base, langId, progressLangue))
+    setPendingLang(null)
+    if (ouvrirLeconDeDepart(nouveauCours, progressLangue)) return
+    // No lesson to open. Someone still behind the account wall does not enter the app for that.
+    setScreen(sessionEtat === 'anonyme' && !hasProfile(store) ? ECRANS.ACCUEIL : ECRANS.AUJOURDHUI)
+  }
 
-    // L'opt-in email choisi à l'étape « reste en contact » part au serveur —
-    // c'est l'interrupteur que le cron des relances consulte. Envoi en
-    // arrière-plan : un échec réseau ne bloque pas l'entrée dans l'app.
+  /** The questions asked AFTER the first lesson and the account. They create the profile. */
+  function finishQuestionsApres({ reason, dailyGoalXp, contact }) {
+    // `aidesVues` starts here, empty: the help shown at the first visit of each tab is for someone
+    // who arrives. A learner from before it existed has no such list, and is shown none.
+    setStore((s) => ({ ...s, profile: { ...(s.profile || {}), reason, dailyGoalXp }, aidesVues: s.aidesVues || [] }))
+    // The email opt-in chosen at "stay in touch" goes to the server — it is the switch the
+    // reminder job reads. Sent in the background: a network failure does not block the entry.
     if (contact && contact !== 'non') {
       setEmailPrefs({ relances: true, resumeHebdo: contact === 'tout' })
-    }
-    setPendingLang(null)
-
-    // On finit l'onboarding DANS une leçon, pas sur le tableau de bord.
-    // Atterrir sur « Aujourd'hui » signifiait finir de répondre à des
-    // questions devant un objectif à 0/20 et une série à 0 — un écran qui ne
-    // prouve rien et qui demande encore un tap avant le premier mot amazigh.
-    //
-    // On lit les statuts de la PROGRESSION, jamais le statut statique des
-    // données de cours : sinon quelqu'un qui reprend une langue déjà
-    // entamée serait renvoyé à la leçon 1.
-    const depart = nouveauCours.orderedNodes.find(
-      (n) => n.type !== 'chest' && progressLangue.statuses[n.id] === 'current',
-    )
-    // Verrou d'abonnement : une langue reprise loin dans le parcours peut
-    // pointer sur une unité fermée. Le doute profite à l'élève (uniteOuverte
-    // rend `true` tant que le serveur n'a pas dit non), mais s'il a dit non,
-    // on n'ouvre pas une leçon pour la refermer aussitôt.
-    const rang = depart ? nouveauCours.units.findIndex((u) => u.lessons.some((l) => l.id === depart.id)) : -1
-    if (depart && (rang < 0 || uniteOuverteIci(rang))) {
-      setActiveLesson(depart)
-      setLessonExercises(avecQuizFin(nouveauCours, progressLangue, depart.id))
-      setScreen(ECRANS.LECON)
-      return
     }
     setScreen(ECRANS.AUJOURDHUI)
   }
@@ -580,7 +742,9 @@ export default function App() {
    * ce qui ancre. Première leçon d'une langue : rien à réviser, pas de quiz.
    */
   function avecQuizFin(c, p, lessonId) {
-    const base = c.getExercises(lessonId)
+    // The lesson's own exercises, then the ones where the learner builds, completes and writes
+    // (derived from them, see lib/production.js), then the review quiz.
+    const base = [...c.getExercises(lessonId), ...production(c, lessonId)]
     const pool = c.orderedNodes
       .filter((n) => n.type !== 'chest' && n.id !== lessonId && p.statuses[n.id] === 'done')
       .flatMap((n) => c.getExercises(n.id))
@@ -638,11 +802,30 @@ export default function App() {
   }
 
   function afterLessonComplete() {
+    // First launch: the account comes right after the first lesson, then the remaining questions.
+    // Offline (the server did not answer) the questions come directly; the account will be asked
+    // at the first opening with a network.
+    if (!hasProfile(store)) {
+      if (sessionEtat === 'anonyme') {
+        setCompteIntention('creer')
+        setCompteObligatoire(true)
+        setScreen(ECRANS.COMPTE)
+      } else {
+        setScreen(ECRANS.ONBOARDING)
+      }
+      return
+    }
     setScreen(completedUnit ? 'unitcomplete' : 'path')
   }
 
   function startChallenge() {
-    setChallengeExercises(pickRandom(course.challengePool(), CHALLENGE.size))
+    // Only what has been taught: the pool is the lessons already done. (Observed before this
+    // change: "How do you say Swim!" after a single lesson.) With nothing done yet, the first
+    // lesson's own questions stand in.
+    const faites = course.orderedNodes.filter((n) => n.type !== 'chest' && progress.statuses[n.id] === 'done').map((n) => n.id)
+    const premiere = course.orderedNodes.find((n) => n.type !== 'chest')
+    const banque = course.challengePool(faites.length ? faites : premiere ? [premiere.id] : undefined)
+    setChallengeExercises(pickRandom(banque, CHALLENGE.size))
     setScreen(ECRANS.DEFI)
   }
 
@@ -791,21 +974,33 @@ export default function App() {
       : null
 
   return (
-    <div className="min-h-full bg-sand text-ink">
+    <div className="h-dvh bg-sand text-ink">
       <JewelDefs />
-      <div className="mx-auto flex max-w-3xl flex-col items-center px-0 py-0 sm:px-4 sm:py-8">
-        <header className="mb-6 hidden w-full items-center justify-between sm:flex">
-          <LogoLockup iconSize={38} />
-          <span className="flex items-center gap-1 rounded-full border border-line bg-cream px-3 py-1.5 text-xs font-bold text-ink-soft">
-            {course.name} · {progress.xp} XP · <GemIcon size={15} /> {progress.gems}
-          </span>
-        </header>
-
-        <PhoneFrame>
+      <AppShell
+        // The tab bar: five families under the thumb, hidden during immersive flows (lesson, duel,
+        // microphone…). On a wide screen it becomes a rail on the left.
+        barre={!SANS_BARRE.has(screen) && <TabBar ecran={screen} onGo={setScreen} />}
+        // The breathing space: laid over the calm screen of the moment.
+        calque={
+          aideIci ? (
+            <AideOnglet aide={aideIci} onFermer={() => marquerAideVue(screen)} />
+          ) : (
+          <FaitCard
+            fait={faitAffiche}
+            onClose={() => setFaitAffiche(null)}
+            onQuiz={() => {
+              setFaitAffiche(null)
+              setScreen(ECRANS.QUIZ)
+            }}
+          />
+          )
+        }
+      >
           {screen === ECRANS.ACCUEIL && (
             <WelcomeScreen
               etat={sessionEtat}
               dejaCommence={hasProfile(store)}
+              mur={murDuCompte(store)}
               name={user?.name || store.profile?.name}
               attente={departEnAttente}
               erreur={authErreur}
@@ -827,8 +1022,16 @@ export default function App() {
             />
           )}
 
+          {screen === ECRANS.PRESENTATION && <Presentation onDone={() => setScreen(ECRANS.PROFIL)} />}
+
           {screen === ECRANS.ONBOARDING && (
-            <OnboardingScreen hasProfile={hasProfile(store)} presetLang={pendingLang} onFinish={finishOnboarding} />
+            <OnboardingScreen
+              key={phaseQuestions}
+              phase={phaseQuestions}
+              presetLang={pendingLang}
+              avecContact={!!user}
+              onFinish={phaseQuestions === 'apres' ? finishQuestionsApres : finishQuestionsAvant}
+            />
           )}
 
           {screen === ECRANS.AUJOURDHUI && (
@@ -836,7 +1039,7 @@ export default function App() {
               course={course}
               name={user?.name || store.profile?.name}
               avatar={store.profile?.avatar}
-              notifCount={nonLues(store, course, progress).length + notifsServ.filter((n) => !n.lue).length}
+              notifCount={aSignaler(store, course, progress) + notifsServ.filter((n) => !n.lue).length}
               xpTodayValue={xpToday(progress)}
               dailyGoalXp={store.profile?.dailyGoalXp}
               streak={progress.streak}
@@ -844,6 +1047,8 @@ export default function App() {
               canChallenge={canChallenge}
               fait={faitPour(Math.max((store.faitIndex || 1) - 1, 0))}
               recitsLusCount={(progress.recitsLus || []).length}
+              histoiresLuesCount={(progress.histoiresLues || []).length}
+              suite={uniteDuJour ? { unite: uniteDuJour.unitLabel, etapes: uniteDuJour.lessons } : null}
               suggestions={notifsServ.filter((n) => !n.lue && ['demande-audio', 'defi'].includes(n.kind)).slice(0, 2)}
               abonnement={abonnement}
               onContinuer={continuerParcours}
@@ -851,6 +1056,7 @@ export default function App() {
               onChallenge={startChallenge}
               onQuiz={() => setScreen(ECRANS.QUIZ)}
               onHistoire={() => setScreen(ECRANS.HISTOIRE)}
+              onHistoires={() => setScreen(ECRANS.HISTOIRES)}
               onTifinagh={() => setScreen(ECRANS.TIFINAGH)}
               onDictionnaire={() => setScreen(ECRANS.DICTIONNAIRE)}
               onNotifs={() => setScreen(ECRANS.NOTIFS)}
@@ -881,7 +1087,7 @@ export default function App() {
               onNotifs={() => setScreen(ECRANS.NOTIFS)}
               onAbonnement={() => setScreen(ECRANS.ABONNEMENT)}
               uniteOuverte={uniteOuverteIci}
-              notifCount={nonLues(store, course, progress).length + notifsServ.filter((n) => !n.lue).length}
+              notifCount={aSignaler(store, course, progress) + notifsServ.filter((n) => !n.lue).length}
               avatar={store.profile?.avatar}
             />
           )}
@@ -900,17 +1106,8 @@ export default function App() {
               onFeedback={() => setScreen(ECRANS.FEEDBACK)}
               onTrophees={() => setScreen(ECRANS.TROPHEES)}
               onFamille={() => setScreen(ECRANS.FAMILLE)}
-              onResetLang={(langId) => {
-                // Le zéro voulu : local + serveur, sans fusion (voir pushStore).
-                // Les modales d'emprunt partent avec : qui recommence le cours
-                // doit retrouver ses explications, pas un parcours muet.
-                oublierEmprunts(langId)
-                setStore((s) => {
-                  const apres = resetLanguage(s, langId)
-                  pushStore(apres)
-                  return apres
-                })
-              }}
+              onPresentation={() => setScreen(ECRANS.PRESENTATION)}
+              onLanguages={() => setScreen(ECRANS.LANGUES)}
               onBack={() => setScreen(ECRANS.AUJOURDHUI)}
             />
           )}
@@ -926,7 +1123,7 @@ export default function App() {
                 // Revenir de l'écran d'abonnement relit l'état : on a pu
                 // rejoindre un pack famille ou résilier entre-temps.
                 relireAbonnement()
-                setScreen(ECRANS.PROFIL)
+                reculer(ECRANS.PROFIL)
               }}
             />
           )}
@@ -936,6 +1133,7 @@ export default function App() {
               store={store}
               obligatoire={compteObligatoire}
               intention={compteIntention}
+              apresPremiereLecon={!hasProfile(store) && aFiniUneLecon(store)}
               onStoreMerged={setStore}
               onSession={(u) => {
                 setUser(u)
@@ -944,11 +1142,12 @@ export default function App() {
               onBack={() => {
                 if (!compteObligatoire) {
                   setScreen(ECRANS.PROFIL)
-                } else if (user) {
-                  // Connexion faite (l'écran avance tout seul) : on entre.
-                  setScreen(hasProfile(store) ? ECRANS.AUJOURDHUI : ECRANS.ONBOARDING)
+                } else if (userRef.current) {
+                  // Signed in (the screen moves on by itself): we enter, wherever this learner
+                  // stands — the app, or the questions that follow the first lesson.
+                  entrer()
                 } else {
-                  // Retour sans connexion : l'accueil, toujours verrouillé.
+                  // Back without signing in: the welcome screen, still locked.
                   setScreen(ECRANS.ACCUEIL)
                 }
               }}
@@ -992,6 +1191,7 @@ export default function App() {
               lang={duelCourse.id}
               onExit={() => setScreen(ECRANS.CHEMIN)}
               onFinish={finishDuel}
+              demandeSortie={sortieDemandee}
             />
           )}
 
@@ -1010,16 +1210,31 @@ export default function App() {
           )}
 
           {screen === ECRANS.LANGUES && (
-            <LanguagesScreen store={store} onPick={pickLanguage} onBack={() => setScreen(ECRANS.AUJOURDHUI)} />
+            <LanguagesScreen
+              store={store}
+              onPick={pickLanguage}
+              onBack={() => reculer(ECRANS.AUJOURDHUI)}
+              onResetLang={(langId) => {
+                // Le zéro voulu : local + serveur, sans fusion (voir pushStore).
+                // Les modales d'emprunt partent avec : qui recommence le cours
+                // doit retrouver ses explications, pas un parcours muet.
+                oublierEmprunts(langId)
+                setStore((s) => {
+                  const apres = resetLanguage(s, langId)
+                  pushStore(apres)
+                  return apres
+                })
+              }}
+            />
           )}
 
           {screen === ECRANS.FAMILLE && (
             <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-8 pb-5 text-center">
               <div className="mb-2 flex items-center gap-3 text-left">
-                <button type="button" onClick={() => setScreen(ECRANS.PROFIL)} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
-                  ←
+                <button type="button" onClick={() => setScreen(ECRANS.PROFIL)} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+                  <Icon name="back" size={24} stroke={2.4} />
                 </button>
-                <h2 className="text-lg font-extrabold">La famille</h2>
+                <h2 className="text-subtitle font-extrabold">La famille</h2>
               </div>
               <FamilyCarousel />
 
@@ -1034,8 +1249,8 @@ export default function App() {
                   <MicIcon size={20} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-extrabold">Faire parler le cours</span>
-                  <span className="block text-[10.5px] leading-snug text-ink-soft">
+                  <span className="block text-small font-extrabold">Faire parler le cours</span>
+                  <span className="block text-caption leading-snug text-ink-soft">
                     Un locuteur enregistre les mots, les leçons deviennent sonores.
                   </span>
                 </span>
@@ -1057,7 +1272,7 @@ export default function App() {
             <DictionnaireScreen
               abonnement={abonnement}
               onAbonnement={() => setScreen(ECRANS.ABONNEMENT)}
-              onBack={() => setScreen(ECRANS.CHEMIN)}
+              onBack={() => reculer(ECRANS.AUJOURDHUI)}
             />
           )}
 
@@ -1191,6 +1406,19 @@ export default function App() {
             />
           )}
 
+          {/* The children's stories, opened directly from "Today" (same screen, stories only). */}
+          {screen === ECRANS.HISTOIRES && (
+            <HistoryScreen
+              seulesHistoires
+              course={course}
+              progress={progress}
+              onSave={setProgress}
+              suiteOuverte={suiteHistoiresOuverte(abonnement)}
+              onAbonnement={() => setScreen(ECRANS.ABONNEMENT)}
+              onBack={() => setScreen(ECRANS.AUJOURDHUI)}
+            />
+          )}
+
           {screen === ECRANS.MISSIONS && (
             <MissionScreen
               course={course}
@@ -1205,8 +1433,11 @@ export default function App() {
             <LessonScreen
               exercises={lessonExercises.length ? lessonExercises : course.getExercises(activeLesson?.id)}
               lang={course.id}
-              onExit={() => setScreen(ECRANS.CHEMIN)}
+              // Leaving the FIRST lesson without an account leads back to the welcome screen,
+              // not into the app: the account wall stands behind that lesson.
+              onExit={() => setScreen(sessionEtat === 'anonyme' && !hasProfile(store) ? ECRANS.ACCUEIL : ECRANS.CHEMIN)}
               onFinish={finishLesson}
+              demandeSortie={sortieDemandee}
             />
           )}
 
@@ -1261,6 +1492,7 @@ export default function App() {
               lang={course.id}
               onExit={() => setScreen(ECRANS.CHEMIN)}
               onFinish={finishChallenge}
+              demandeSortie={sortieDemandee}
             />
           )}
 
@@ -1277,23 +1509,8 @@ export default function App() {
           {screen === ECRANS.TROPHEES && (
             <TrophiesScreen course={course} progress={progress} onBack={() => setScreen(ECRANS.PROFIL)} />
           )}
-          {/* Refonte C : la barre d'onglets — cinq familles sous le pouce,
-              masquée pendant les flux immersifs (leçon, duel, micro…). */}
-          {!SANS_BARRE.has(screen) && <TabBar ecran={screen} onGo={setScreen} />}
-
-          {/* La respiration : posée par-dessus l'écran calme du moment. */}
-          <FaitCard
-            fait={faitAffiche}
-            onClose={() => setFaitAffiche(null)}
-            onQuiz={() => {
-              setFaitAffiche(null)
-              setScreen(ECRANS.QUIZ)
-            }}
-          />
-        </PhoneFrame>
-
-        <DebugBar screen={screen} onGo={setScreen} onReset={handleReset} />
-      </div>
+      </AppShell>
+      <DebugBar screen={screen} onGo={setScreen} onReset={handleReset} />
     </div>
   )
 }

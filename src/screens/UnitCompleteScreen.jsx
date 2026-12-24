@@ -6,6 +6,7 @@ import { GemIcon } from '../components/jewels/StatIcons.jsx'
 import { TiticheEtTomatiche } from '../components/mascots/TiticheTomatiche.jsx'
 import { sfx } from '../lib/sfx.js'
 import { shareText, unitShare } from '../lib/share.js'
+import { rem } from '../lib/rem.js'
 
 /**
  * Écran « Unité terminée » (v3) : le médaillon tabzimt — la fibule émaillée
@@ -43,20 +44,16 @@ export function UnitCompleteScreen({
 
       <Tabzimt size={168} animate rays />
 
-      <div className="animate-pop-in mt-2 grid h-12 w-12 place-items-center rounded-2xl bg-turquoise text-2xl shadow-lg" style={{ animationDelay: '260ms' }}>
-        {unit?.trophy || '⭐'}
-      </div>
-
-      <h2 className="mt-3 text-2xl font-extrabold">
+      <h2 className="mt-3 text-display font-extrabold">
         Unité terminée ! <span className="text-turquoise-deep">Igerrez !</span>
       </h2>
-      <p className="mt-1.5 text-[13.5px] leading-snug text-ink-soft">
+      <p className="mt-1.5 text-small leading-snug text-ink-soft">
         Tu as terminé <b className="text-ink">{unit?.title}</b>.
         <br />
         Le médaillon <b className="text-ink">« {unit?.unitLabel} »</b> rejoint ta collection.
       </p>
 
-      <div className="animate-pop-in mt-5 flex items-center gap-2 rounded-2xl border border-line bg-cream px-5 py-3 text-lg font-extrabold text-gold-deep" style={{ animationDelay: '380ms' }}>
+      <div className="animate-pop-in mt-5 flex items-center gap-2 rounded-2xl border border-line bg-cream px-5 py-3 text-subtitle font-extrabold text-gold-deep" style={{ animationDelay: '380ms' }}>
         <GemIcon size={24} /> +{gems} gemmes bonus
       </div>
 
@@ -72,11 +69,11 @@ export function UnitCompleteScreen({
         >
           <TiticheEtTomatiche height={62} className="flex-none" />
           <span className="min-w-0 flex-1 pb-2.5">
-            <span className="block text-[9.5px] font-extrabold uppercase tracking-wide text-turquoise-deep">
+            <span className="block text-caption font-extrabold uppercase tracking-wide text-turquoise-deep">
               {histoires.length > 1 ? `${histoires.length} histoires débloquées` : 'Histoire débloquée'}
             </span>
-            <span className="block text-[13px] font-extrabold leading-snug">« {histoires[0].titre} »</span>
-            <span className="block text-[11px] leading-snug text-ink-soft">
+            <span className="block text-small font-extrabold leading-snug">« {histoires[0].titre} »</span>
+            <span className="block text-caption leading-snug text-ink-soft">
               Une histoire de Titiche et Tomatiche à raconter à vos enfants. Lire →
             </span>
           </span>
@@ -85,7 +82,7 @@ export function UnitCompleteScreen({
 
       <div className="flex-1" />
 
-      {flash && <p className="animate-rise mb-2 text-[11.5px] font-bold text-turquoise-deep">{flash}</p>}
+      {flash && <p className="animate-rise mb-2 text-caption font-bold text-turquoise-deep">{flash}</p>}
 
       <div className="flex w-full items-center gap-2">
         <Button variant="primary" className="flex-1" onClick={onContinue}>
@@ -97,7 +94,7 @@ export function UnitCompleteScreen({
           aria-label="Partager mon médaillon"
           className="grid h-[50px] w-[50px] flex-none place-items-center rounded-2xl border-2 border-line bg-cream text-turquoise-deep transition active:scale-95"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg width="20" height="20" style={{ width: rem(20), height: rem(20) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="18" cy="5" r="3" />
             <circle cx="6" cy="12" r="3" />
             <circle cx="18" cy="19" r="3" />

@@ -15,6 +15,7 @@ import {
   exportVoices,
   importVoices,
 } from '../lib/speakerVoice.js'
+import { Icon } from '../components/Icon.jsx'
 
 const DUREE_MAX = 8000 // un mot, pas un discours
 
@@ -37,8 +38,8 @@ function MicButton({ recording, onClick, disabled }) {
       aria-label={recording ? 'Arrêter l’enregistrement' : 'Enregistrer'}
       className={`grid h-16 w-16 flex-none place-items-center rounded-full transition ${
         recording
-          ? 'animate-pulse bg-coral shadow-[0_4px_0_var(--color-coral-dark)]'
-          : 'bg-turquoise shadow-[0_4px_0_var(--color-turquoise-dark)]'
+          ? 'animate-pulse bg-coral-action shadow-[0_4px_0_var(--color-coral-action-dark)]'
+          : 'bg-action shadow-[0_4px_0_var(--color-action-dark)]'
       } disabled:opacity-40`}
     >
       {recording ? <span className="block h-5 w-5 rounded-[4px] bg-white" /> : <MicIcon size={26} color="#fff" />}
@@ -206,16 +207,16 @@ export function ContributeVoiceScreen({ course, onBack }) {
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-lg font-extrabold">Faire parler le cours</h2>
+        <h2 className="text-subtitle font-extrabold">Faire parler le cours</h2>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
         <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
           <Akermus height={64} state="curious" className="flex-none" />
-          <p className="text-[11.5px] leading-snug text-ink">
+          <p className="text-caption leading-snug text-ink">
             Si tu parles {course.name} — ou si tu connais quelqu’un qui le parle —{' '}
             <strong>enregistre les mots</strong> et ils s’ajouteront aux leçons.
             <span className="mt-1 block text-ink-soft">
@@ -226,18 +227,18 @@ export function ContributeVoiceScreen({ course, onBack }) {
         </div>
 
         {!dispo && (
-          <p className="mt-3 rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-[11.5px] leading-snug">
+          <p className="mt-3 rounded-xl border border-coral/40 bg-coral/10 px-3 py-2 text-caption leading-snug">
             Ce navigateur ne sait pas enregistrer le micro. Essaie depuis Safari (iPhone) ou Chrome.
           </p>
         )}
         {message && (
-          <p className="animate-rise mt-3 rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-[11.5px] leading-snug">
+          <p className="animate-rise mt-3 rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-caption leading-snug">
             {message}
           </p>
         )}
 
         <div className="mt-3">
-          <label htmlFor="qui" className="text-[10px] font-extrabold uppercase tracking-wide text-ink-soft">
+          <label htmlFor="qui" className="text-caption font-extrabold uppercase tracking-wide text-ink-soft">
             Qui enregistre ?
           </label>
           <input
@@ -245,9 +246,9 @@ export function ContributeVoiceScreen({ course, onBack }) {
             value={speaker}
             onChange={(e) => setSpeaker(e.target.value.slice(0, 24))}
             placeholder="Le prénom du locuteur"
-            className="mt-0.5 w-full rounded-xl border-2 border-line bg-white px-3 py-2 text-[13.5px] font-bold outline-none focus:border-turquoise"
+            className="mt-0.5 w-full rounded-xl border-2 border-line bg-white px-3 py-2 text-small font-bold outline-none focus:border-turquoise"
           />
-          <p className="mt-1 text-[10px] leading-snug text-ink-soft">
+          <p className="mt-1 text-caption leading-snug text-ink-soft">
             Le nom apparaît à côté de chaque mot : on sait toujours qui a prêté sa voix.
           </p>
         </div>
@@ -259,34 +260,34 @@ export function ContributeVoiceScreen({ course, onBack }) {
               style={{ width: `${total ? Math.round((faits / total) * 100) : 0}%` }}
             />
           </div>
-          <span className="flex-none text-[11px] font-extrabold tabular-nums text-ink-soft">
+          <span className="flex-none text-caption font-extrabold tabular-nums text-ink-soft">
             {faits} / {total}
           </span>
         </div>
 
         {apercu && (
           <div className="animate-rise mt-4 rounded-2xl border-2 border-turquoise bg-white px-3 py-3">
-            <div className="text-[13px] font-extrabold">« {apercu.mot.mot} »</div>
-            <div className="mt-0.5 text-[11px] text-ink-soft">Écoute avant de garder.</div>
+            <div className="text-small font-extrabold">« {apercu.mot.mot} »</div>
+            <div className="mt-0.5 text-caption text-ink-soft">Écoute avant de garder.</div>
             <div className="mt-2.5 flex gap-2">
               <button
                 type="button"
                 onClick={ecouterApercu}
-                className="flex-1 rounded-xl border-2 border-line bg-cream py-2 text-[12px] font-extrabold"
+                className="flex-1 rounded-xl border-2 border-line bg-cream py-2 text-caption font-extrabold"
               >
                 ▶ Réécouter
               </button>
               <button
                 type="button"
                 onClick={jeter}
-                className="flex-1 rounded-xl border-2 border-line bg-cream py-2 text-[12px] font-extrabold text-ink-soft"
+                className="flex-1 rounded-xl border-2 border-line bg-cream py-2 text-caption font-extrabold text-ink-soft"
               >
                 Refaire
               </button>
               <button
                 type="button"
                 onClick={garder}
-                className="flex-1 rounded-xl bg-turquoise py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+                className="flex-1 rounded-xl bg-action py-2 text-caption font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
               >
                 Garder
               </button>
@@ -311,10 +312,10 @@ export function ContributeVoiceScreen({ course, onBack }) {
                 }
                 className="flex w-full items-center gap-2 text-left"
               >
-                <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+                <span className="text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">
                   {unite.label}
                 </span>
-                <span className="text-[10px] font-extrabold tabular-nums text-ink-soft">
+                <span className="text-caption font-extrabold tabular-nums text-ink-soft">
                   {n}/{unite.mots.length}
                 </span>
                 <span className="ml-auto text-ink-soft">{deplie ? '▾' : '▸'}</span>
@@ -333,8 +334,8 @@ export function ContributeVoiceScreen({ course, onBack }) {
                         }`}
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-extrabold">{mot.mot}</div>
-                          <div className="truncate text-[10.5px] text-ink-soft">
+                          <div className="truncate text-small font-extrabold">{mot.mot}</div>
+                          <div className="truncate text-caption text-ink-soft">
                             {enreg ? `Enregistré par ${enreg.speaker || 'un locuteur'}` : mot.sens}
                           </div>
                         </div>
@@ -353,7 +354,7 @@ export function ContributeVoiceScreen({ course, onBack }) {
                               type="button"
                               onClick={() => effacer(mot)}
                               aria-label={`Effacer l’enregistrement de ${mot.mot}`}
-                              className="flex-none text-[16px] text-ink-soft"
+                              className="flex-none text-body text-ink-soft"
                             >
                               ×
                             </button>
@@ -383,10 +384,10 @@ export function ContributeVoiceScreen({ course, onBack }) {
         {/* Le locuteur n'est pas toujours celui qui apprend : sans serveur,
             l'audio circule par un fichier qu'on s'envoie. */}
         <div className="mt-6 rounded-2xl border border-line bg-sand px-3 py-3">
-          <div className="text-xs font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+          <div className="text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">
             Tu ne parles pas la langue ?
           </div>
-          <p className="mt-1 text-[11px] leading-snug text-ink-soft">
+          <p className="mt-1 text-caption leading-snug text-ink-soft">
             Demande à quelqu’un qui la parle d’enregistrer depuis son téléphone, puis de t’envoyer
             son fichier — tu l’importes ici.
           </p>
@@ -394,7 +395,7 @@ export function ContributeVoiceScreen({ course, onBack }) {
             <button
               type="button"
               onClick={inviter}
-              className="rounded-xl bg-turquoise px-3 py-2 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+              className="rounded-xl bg-action px-3 py-2 text-caption font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
             >
               Inviter un locuteur
             </button>
@@ -402,14 +403,14 @@ export function ContributeVoiceScreen({ course, onBack }) {
               <button
                 type="button"
                 onClick={envoyer}
-                className="flex-1 rounded-xl border-2 border-line bg-cream px-3 py-2 text-[12px] font-extrabold"
+                className="flex-1 rounded-xl border-2 border-line bg-cream px-3 py-2 text-caption font-extrabold"
               >
                 Envoyer mes enregistrements
               </button>
               <button
                 type="button"
                 onClick={() => fichier.current?.click()}
-                className="flex-1 rounded-xl border-2 border-line bg-cream px-3 py-2 text-[12px] font-extrabold"
+                className="flex-1 rounded-xl border-2 border-line bg-cream px-3 py-2 text-caption font-extrabold"
               >
                 Importer un fichier reçu
               </button>
@@ -424,13 +425,13 @@ export function ContributeVoiceScreen({ course, onBack }) {
           <div className="animate-rise sticky bottom-2 mt-4 flex items-center gap-3 rounded-2xl border-2 border-coral bg-white px-3 py-3 shadow-lg">
             <MicButton recording onClick={() => arreter(actif)} />
             <div className="min-w-0">
-              <div className="truncate text-[13px] font-extrabold">« {actif.mot} »</div>
-              <div className="text-[11px] text-ink-soft">Ça enregistre… appuie pour arrêter.</div>
+              <div className="truncate text-small font-extrabold">« {actif.mot} »</div>
+              <div className="text-caption text-ink-soft">Ça enregistre… appuie pour arrêter.</div>
             </div>
           </div>
         )}
 
-        <p className="mt-6 text-center text-[10px] leading-snug text-ink-soft">
+        <p className="mt-6 text-center text-caption leading-snug text-ink-soft">
           Personne n’est noté ici. On enregistre quelqu’un qui sait parler, pas quelqu’un qu’on corrige.
         </p>
       </div>

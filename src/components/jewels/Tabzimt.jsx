@@ -1,3 +1,4 @@
+import { rem } from '../../lib/rem.js'
 /**
  * Médaillon « tabzimt » — la fibule ronde émaillée d'Ath Yenni, langage des
  * récompenses de Tama Speak. Serti argent, 4 émaux (cobalt/vert/jaune/bleu vif)
@@ -10,6 +11,7 @@ export function Tabzimt({ size = 120, animate = false, rays = false, className =
     <svg
       width={size}
       height={size}
+      style={{ width: rem(size), height: rem(size) }}
       viewBox="0 0 150 150"
       aria-hidden="true"
       className={`${animate ? 'animate-tabz-in' : ''} ${className}`}

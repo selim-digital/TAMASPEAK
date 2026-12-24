@@ -40,10 +40,59 @@ export function synthUrl(word, lang) {
   return `${base}${dir}/${slug(word)}.mp3`
 }
 
-function tryFile(url, mode) {
+/**
+ * ONE recording at a time, and never after the learner has moved on.
+ *
+ * A recording is fetched when it is asked for. On a slow connection it can arrive seconds later —
+ * and it used to play whenever it arrived: "Azul fell-am", asked for at the third question of the
+ * first lesson, was heard over the end-of-lesson screen (reported by Selim, 24 Dec 2026). Two
+ * recordings could also overlap (two cards turned quickly in the memory game).
+ *
+ * `lecture.id` names the request in progress. Asking for another word, or calling `stopWord()`,
+ * changes it: a request that is no longer the current one is silenced, whatever state it is in
+ * (still loading, or already playing).
+ */
+const lecture = { id: 0, audio: null }
+
+/** Stops the recording being loaded or played, if any. Safe to call at any time. */
+export function stopWord() {
+  lecture.id += 1
+  const a = lecture.audio
+  lecture.audio = null
+  if (a) {
+    try {
+      a.pause()
+      // Dropping the source also aborts a download still in progress.
+      a.removeAttribute('src')
+      a.load()
+    } catch {
+      /* nothing to stop */
+    }
+  }
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+  } catch {
+    /* no synthesis voice on this device */
+  }
+}
+
+function tryFile(url, mode, id) {
   return new Promise((resolve, reject) => {
     const audio = new Audio()
-    audio.addEventListener('playing', () => resolve(mode), { once: true })
+    lecture.audio = audio
+    audio.addEventListener(
+      'playing',
+      () => {
+        // It starts after the learner moved on: it must not be heard.
+        if (lecture.id !== id) {
+          audio.pause()
+          reject(new Error('annule'))
+          return
+        }
+        resolve(mode)
+      },
+      { once: true },
+    )
     audio.addEventListener('error', () => reject(new Error('missing')), { once: true })
     audio.src = url
     const p = audio.play()
@@ -75,25 +124,35 @@ function trySynth(word) {
  * d'enregistrer un mot pour ce cours, c'est lui qui fait référence — et pour
  * quatre des cinq langues, c'est le seul son qui existe.
  *
- * @returns {Promise<'contrib'|'file'|'synth'|'tts'|'none'>}
+ * A request replaced by another one, or stopped, resolves to `null`: nothing was played, and the
+ * caller has nothing to show for it.
+ *
+ * @returns {Promise<'contrib'|'file'|'synth'|'tts'|'none'|null>}
  */
 export async function playWord(word, lang) {
+  stopWord()
+  const id = lecture.id
+  const annule = () => lecture.id !== id
   try {
     const url = await voiceUrl(lang, word)
-    if (url) return await tryFile(url, 'contrib')
+    if (annule()) return null
+    if (url) return await tryFile(url, 'contrib', id)
   } catch {
     /* aucune contribution pour ce mot */
   }
+  if (annule()) return null
   try {
-    return await tryFile(audioUrl(word, lang), 'file')
+    return await tryFile(audioUrl(word, lang), 'file', id)
   } catch {
     /* pas d'enregistrement natif */
   }
+  if (annule()) return null
   try {
-    return await tryFile(synthUrl(word, lang), 'synth')
+    return await tryFile(synthUrl(word, lang), 'synth', id)
   } catch {
     /* pas de mp3 de synthèse */
   }
+  if (annule()) return null
   return trySynth(word)
 }
 
@@ -117,8 +176,10 @@ export async function warmAudioCache() {
     for (const e of entries) {
       if (!e?.file) continue
       // natif puis synthèse : les 404 ne sont pas mis en cache, sans gravité.
-      fetch(`${base}audio/${e.file}`).catch(() => {})
-      fetch(`${base}audio/synth/${e.file}`).catch(() => {})
+      // Low priority: about two hundred requests leave at once on a first visit, and they must
+      // not delay the word the learner has just asked to hear.
+      fetch(`${base}audio/${e.file}`, { priority: 'low' }).catch(() => {})
+      fetch(`${base}audio/synth/${e.file}`, { priority: 'low' }).catch(() => {})
     }
   } catch {
     /* le réchauffage est un bonus — jamais bloquant */

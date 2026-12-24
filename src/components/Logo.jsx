@@ -1,3 +1,4 @@
+import { rem } from '../lib/rem.js'
 /**
  * Tama Speak logo system.
  * The yaz (ⵣ) — mark of Amazigh identity — drawn as SVG.
@@ -9,6 +10,7 @@ export function YazMark({ size = 48, className = '', headColor = 'var(--color-co
     <svg
       width={size}
       height={(size * 46) / 42}
+      style={{ width: rem(size), height: rem((size * 46) / 42) }}
       viewBox="0 0 42 46"
       className={className}
       role="img"
@@ -29,7 +31,7 @@ export function AppIcon({ size = 72, className = '' }) {
   return (
     <div
       className={`grid place-items-center rounded-[22px] bg-gradient-to-br from-turquoise to-turquoise-dark text-white shadow-lg shadow-turquoise/30 ${className}`}
-      style={{ width: size, height: size }}
+      style={{ width: rem(size), height: rem(size) }}
     >
       <YazMark size={size * 0.55} />
     </div>
@@ -51,7 +53,7 @@ export function LogoLockup({ iconSize = 44, className = '' }) {
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <AppIcon size={iconSize} className="rounded-[13px]" />
-      <Wordmark className="text-2xl" />
+      <Wordmark className="text-display" />
     </div>
   )
 }

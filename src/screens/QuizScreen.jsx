@@ -6,6 +6,7 @@ import { FAITS, faitsVus } from '../data/faits.js'
 import { RECITS } from '../data/history.js'
 import { JEUX } from '../data/economy.js'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
 
 /**
  * Le Quiz Tamazgha — là où les cartes « Le savais-tu ? » se retrouvent.
@@ -105,18 +106,18 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
     return (
       <div className="animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-8 text-center">
         <div className="mb-1 flex w-full items-center gap-3 text-left">
-          <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
-            ←
+          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+            <Icon name="back" size={24} stroke={2.4} />
           </button>
-          <h2 className="text-lg font-extrabold">Quiz Tamazgha ⵣ</h2>
+          <h2 className="text-subtitle font-extrabold">Quiz Tamazgha ⵣ</h2>
         </div>
         <Akermus height={110} state="curious" float />
-        <p className="mt-3 max-w-[300px] text-[12.5px] leading-snug text-ink-soft">
+        <p className="mt-3 max-w-[300px] text-small leading-snug text-ink-soft">
           Histoire, langue, culture : toutes les réponses sont dans les cartes{' '}
           <b className="text-ink">« Le savais-tu ? »</b> qui apparaissent en naviguant, et dans
           l’écran <b className="text-ink">Histoire</b>.
         </p>
-        <p className="mt-2 rounded-xl bg-sand px-3 py-2 text-[10.5px] leading-snug text-ink-soft">
+        <p className="mt-2 rounded-xl bg-sand px-3 py-2 text-caption leading-snug text-ink-soft">
           {faitIndex > 0 || recitsLus.length > 0
             ? `Dans ton panier : ${Math.min(faitIndex, FAITS.length)} fait${faitIndex > 1 ? 's' : ''} croisé${faitIndex > 1 ? 's' : ''} sur ${FAITS.length}` +
               (recitsLus.length > 0 ? ` et ${recitsLus.length} récit${recitsLus.length > 1 ? 's' : ''} d’histoire lu${recitsLus.length > 1 ? 's' : ''}.` : '.')
@@ -147,16 +148,16 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
       <div className="animate-enter relative flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center">
         <Confetti count={26} />
         <Akermus height={120} state="celebrate" />
-        <h2 className="mt-3 text-[21px] font-extrabold leading-tight">
+        <h2 className="mt-3 text-title font-extrabold leading-tight">
           {duo ? (gagne ? `${gagne} l’emporte !` : 'Égalité !') : `${s1}/${questions.length} — Igerrez !`}
         </h2>
         {duo && (
-          <div className="mt-3 w-full rounded-2xl border border-line bg-cream px-4 py-3 text-[13px] font-extrabold tabular-nums">
+          <div className="mt-3 w-full rounded-2xl border border-line bg-cream px-4 py-3 text-small font-extrabold tabular-nums">
             <div className="flex justify-between"><span>Joueur 1</span><span>{s1}/4</span></div>
             <div className="mt-1 flex justify-between border-t border-line pt-1"><span>Joueur 2</span><span>{s2}/4</span></div>
           </div>
         )}
-        <p className="mt-2 text-[11.5px] text-ink-soft">
+        <p className="mt-2 text-caption text-ink-soft">
           + {(duo ? s1 + s2 : s1) * JEUX.quiz.xpParBonne} XP — et les cartes continuent d’arriver en naviguant.
         </p>
         <div className="min-h-4 flex-1" />
@@ -176,8 +177,8 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-6 pt-8">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
         <div className="flex flex-1 gap-1">
           {questions.map((x, i) => (
@@ -187,12 +188,12 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
       </div>
 
       {mode === 'duo' && (
-        <div className={`mx-auto mt-3 rounded-full px-3 py-1 text-[11px] font-extrabold text-white ${joueur === 0 ? 'bg-turquoise' : 'bg-coral'}`}>
+        <div className={`mx-auto mt-3 rounded-full px-3 py-1 text-caption font-extrabold text-white ${joueur === 0 ? 'bg-turquoise' : 'bg-coral'}`}>
           Au tour du Joueur {joueur + 1}
         </div>
       )}
 
-      <h3 className="mt-4 text-[16px] font-extrabold leading-snug">{q.prompt}</h3>
+      <h3 className="mt-4 text-body font-extrabold leading-snug">{q.prompt}</h3>
 
       <div className="mt-4 flex flex-col gap-2">
         {q.choicesMelangees.map((c) => {
@@ -204,7 +205,7 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
               type="button"
               onClick={() => repondre(c)}
               disabled={choix != null}
-              className={`rounded-2xl border-2 px-4 py-3 text-left text-[13px] font-bold transition ${
+              className={`rounded-2xl border-2 px-4 py-3 text-left text-small font-bold transition ${
                 etat === 'bonne'
                   ? 'border-green-vif bg-green-vif/10 text-ink'
                   : etat === 'mauvaise'
@@ -222,10 +223,10 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
 
       {choix != null && (
         <div className="animate-rise mt-3 rounded-2xl border border-turquoise/40 bg-turquoise/5 px-3 py-2.5">
-          <div className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-turquoise-deep">
+          <div className="text-caption font-extrabold uppercase tracking-[0.12em] text-turquoise-deep">
             {choix === q.answer ? 'Exact !' : 'La réponse était : ' + q.answer}
           </div>
-          <p className="mt-1 text-[11.5px] leading-snug text-ink">{q.faitTexte}</p>
+          <p className="mt-1 text-caption leading-snug text-ink">{q.faitTexte}</p>
         </div>
       )}
 

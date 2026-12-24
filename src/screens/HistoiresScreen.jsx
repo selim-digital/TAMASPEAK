@@ -14,13 +14,14 @@ import {
 import { XP_HISTOIRE } from '../data/economy.js'
 import { histoireLue } from '../lib/progress.js'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
 /** Un paragraphe composé : le français, et les mots amazighs en gras. */
 function Paragraphe({ segments }) {
   return (
-    <p className="text-[14px] leading-relaxed text-ink">
+    <p className="text-small leading-relaxed text-ink">
       {segments.map((s, i) =>
         s.mot ? (
           <span key={i}>
@@ -74,22 +75,22 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
   return (
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-        <button type="button" onClick={onFermer} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
-          ←
+        <button type="button" onClick={onFermer} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+          <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="truncate text-lg font-extrabold">{histoire.titre}</h2>
+        <h2 className="truncate text-subtitle font-extrabold">{histoire.titre}</h2>
       </div>
 
       <div ref={hautRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
         <div className="mt-2 flex items-end gap-3 rounded-2xl border border-line bg-sand px-3 pt-3">
           <TiticheEtTomatiche height={78} className="flex-none" />
           <div className="min-w-0 flex-1 pb-3">
-            <span className="block text-[9.5px] font-extrabold uppercase tracking-wide text-ink-soft">
+            <span className="block text-caption font-extrabold uppercase tracking-wide text-ink-soft">
               {niveau.label} · {niveau.duree}
             </span>
-            <span className="block text-[13px] font-extrabold text-turquoise-deep">{histoire.valeur}</span>
+            <span className="block text-small font-extrabold text-turquoise-deep">{histoire.valeur}</span>
             {mots.length > 0 && (
-              <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-soft">
+              <span className="mt-0.5 block text-caption leading-snug text-ink-soft">
                 {mots.length} {mots.length > 1 ? 'mots amazighs' : 'mot amazigh'} à reconnaître
               </span>
             )}
@@ -114,10 +115,10 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
               </div>
             )}
             <div className="mt-2 rounded-2xl border-2 border-gold/50 bg-gold/10 px-3.5 py-3.5 text-center">
-              <h3 className="text-[14px] font-extrabold">
+              <h3 className="text-small font-extrabold">
                 {ouverts > 0 ? 'La suite de l’histoire est réservée aux abonnés' : 'Cette histoire est réservée aux abonnés'}
               </h3>
-              <p className="mt-1 text-[11.5px] leading-snug text-ink-soft">
+              <p className="mt-1 text-caption leading-snug text-ink-soft">
                 {ouverts > 0
                   ? 'Que vont faire Titiche et Tomatiche ? Abonne-toi pour lire la fin — et toutes les autres histoires.'
                   : 'Abonne-toi pour lire toutes les histoires de Titiche et Tomatiche.'}
@@ -128,7 +129,7 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
                   sfx.click()
                   onAbonnement?.()
                 }}
-                className="mt-3 w-full rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)]"
+                className="mt-3 w-full rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
               >
                 Découvrir l’abonnement
               </button>
@@ -138,12 +139,12 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
 
         {entier && (
           <>
-            <p className="mt-5 rounded-2xl border border-turquoise/40 bg-turquoise/5 px-3.5 py-3 text-center text-[13px] font-extrabold leading-snug text-turquoise-deep">
+            <p className="mt-5 rounded-2xl border border-turquoise/40 bg-turquoise/5 px-3.5 py-3 text-center text-small font-extrabold leading-snug text-turquoise-deep">
               {histoire.lecon}
             </p>
 
             <div className="mt-4 rounded-2xl border-2 border-line bg-sand px-3.5 py-3">
-              <h3 className="text-[13.5px] font-extrabold">{histoire.question.prompt}</h3>
+              <h3 className="text-small font-extrabold">{histoire.question.prompt}</h3>
               <div className="mt-2.5 flex flex-col gap-2">
                 {histoire.question.choices.map((c, i) => (
                   <ExerciseChoice
@@ -172,12 +173,12 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
               </div>
 
               {repondu && !juste && (
-                <p className="animate-rise mt-2.5 text-center text-[11.5px] font-bold text-coral-dark">
+                <p className="animate-rise mt-2.5 text-center text-caption font-bold text-coral-dark">
                   Pas tout à fait — la réponse est dans l’histoire, relis-la.
                 </p>
               )}
               {juste && (
-                <p className="animate-rise mt-2.5 text-center text-[12px] font-extrabold text-turquoise-deep">
+                <p className="animate-rise mt-2.5 text-center text-caption font-extrabold text-turquoise-deep">
                   {deja ? 'C’est ça.' : `C’est ça ! +${XP_HISTOIRE} XP`}
                 </p>
               )}
@@ -186,7 +187,7 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
                 type="button"
                 onClick={juste ? onFermer : valider}
                 disabled={choisi === null}
-                className="mt-3 w-full rounded-xl bg-turquoise py-2.5 text-[13px] font-extrabold text-white shadow-[0_3px_0_var(--color-turquoise-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
+                className="mt-3 w-full rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
               >
                 {juste ? 'Revenir aux histoires' : 'Vérifier'}
               </button>
@@ -213,7 +214,7 @@ export function HistoiresOnglet({ course, progress, suiteOuverte, onOuvrir }) {
     <>
       <div className="mt-2 flex items-end gap-2.5 rounded-2xl border border-line bg-sand px-3 pt-3">
         <TiticheEtTomatiche height={66} className="flex-none" />
-        <p className="pb-3 text-[11.5px] leading-snug text-ink">
+        <p className="pb-3 text-caption leading-snug text-ink">
           Titiche et sa sœur Tomatiche vivent au village. À chaque histoire, une leçon de vie — et
           des mots amazighs à reconnaître.
           <span className="mt-1 block text-ink-soft">
@@ -229,7 +230,7 @@ export function HistoiresOnglet({ course, progress, suiteOuverte, onOuvrir }) {
             style={{ width: `${Math.round((lues / HISTOIRES.length) * 100)}%` }}
           />
         </div>
-        <span className="flex-none text-[11px] font-extrabold tabular-nums text-ink-soft">
+        <span className="flex-none text-caption font-extrabold tabular-nums text-ink-soft">
           {lues} / {HISTOIRES.length}
         </span>
       </div>
@@ -261,7 +262,7 @@ export function HistoiresOnglet({ course, progress, suiteOuverte, onOuvrir }) {
               }`}
             >
               <span
-                className={`grid h-9 w-9 flex-none place-items-center rounded-full border-2 text-[13px] font-extrabold ${
+                className={`grid h-9 w-9 flex-none place-items-center rounded-full border-2 text-small font-extrabold ${
                   lue
                     ? 'border-turquoise bg-turquoise text-white'
                     : debloquee
@@ -269,17 +270,17 @@ export function HistoiresOnglet({ course, progress, suiteOuverte, onOuvrir }) {
                       : 'border-line text-ink-soft'
                 }`}
               >
-                {lue ? '✓' : debloquee ? i + 1 : '🔒'}
+                {lue ? '✓' : debloquee ? i + 1 : <Icon name="lock" size={14} />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={`block truncate text-[13px] font-extrabold ${debloquee ? '' : 'text-ink-soft'}`}>
+                <span className={`block truncate text-small font-extrabold ${debloquee ? '' : 'text-ink-soft'}`}>
                   {h.titre}
                 </span>
-                <span className="block truncate text-[10.5px] text-ink-soft">
+                <span className="block truncate text-caption text-ink-soft">
                   {h.valeur} · {niveau.label} · {niveau.duree}
                 </span>
                 {!debloquee && unite && (
-                  <span className="mt-0.5 block text-[10.5px] font-bold leading-snug text-coral-dark">
+                  <span className="mt-0.5 block text-caption font-bold leading-snug text-coral-dark">
                     {estProchaine && prochaine.restantes > 0
                       ? `Plus que ${prochaine.restantes} leçon${prochaine.restantes > 1 ? 's' : ''} — termine « ${unite.title} »`
                       : `Termine « ${unite.title} » pour la débloquer`}
@@ -287,7 +288,7 @@ export function HistoiresOnglet({ course, progress, suiteOuverte, onOuvrir }) {
                 )}
               </span>
               {debloquee && !entier && (
-                <span className="flex-none rounded-full bg-gold/20 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-gold-deep">
+                <span className="flex-none rounded-full bg-gold/20 px-2 py-0.5 text-caption font-extrabold uppercase tracking-wide text-gold-deep">
                   {ouverts > 0 ? 'Début gratuit' : 'Abonnés'}
                 </span>
               )}
@@ -296,7 +297,7 @@ export function HistoiresOnglet({ course, progress, suiteOuverte, onOuvrir }) {
         })}
       </div>
 
-      <p className="mt-6 text-center text-[10px] leading-snug text-ink-soft">
+      <p className="mt-6 text-center text-caption leading-snug text-ink-soft">
         Des histoires écrites pour Tama Speak. Les mots amazighs viennent de tes leçons ; ils
         restent à valider par des locuteurs natifs, comme le reste du contenu.
       </p>

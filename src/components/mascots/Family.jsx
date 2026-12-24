@@ -1,3 +1,4 @@
+import { rem } from '../../lib/rem.js'
 /**
  * La famille de Tama Speak (v3, style validé) — 6 silhouettes sans visage :
  * JAMAIS d'yeux ; émotion par posture, joues corail en ellipses larges et
@@ -9,7 +10,7 @@
 export function AqcicFam({ height = 90 }) {
   const width = Math.round((height * 90) / 106)
   return (
-    <svg width={width} height={height} viewBox="0 0 90 106" aria-hidden="true">
+    <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 0 90 106" aria-hidden="true">
       <ellipse cx="45" cy="101" rx="19" ry="4" fill="rgba(0,0,0,.10)" />
       <rect x="20" y="52" width="8" height="23" rx="4" fill="#F1E4CE" />
       <rect x="62" y="52" width="8" height="23" rx="4" fill="#F1E4CE" />
@@ -33,7 +34,7 @@ export function AqcicFam({ height = 90 }) {
 export function Taqcict({ height = 90 }) {
   const width = Math.round((height * 90) / 108)
   return (
-    <svg width={width} height={height} viewBox="0 0 90 108" aria-hidden="true">
+    <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 0 90 108" aria-hidden="true">
       <ellipse cx="45" cy="103" rx="20" ry="4" fill="rgba(0,0,0,.10)" />
       <rect x="18" y="34" width="8" height="27" rx="4" fill="#2b2420" />
       <circle cx="22" cy="63" r="3.4" fill="#D8442E" />
@@ -56,7 +57,7 @@ export function Taqcict({ height = 90 }) {
 export function YemmaFam({ height = 95 }) {
   const width = Math.round((height * 96) / 112)
   return (
-    <svg width={width} height={height} viewBox="0 0 96 112" aria-hidden="true">
+    <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 0 96 112" aria-hidden="true">
       <ellipse cx="48" cy="108" rx="21" ry="4" fill="rgba(0,0,0,.10)" />
       <rect x="15" y="58" width="9" height="25" rx="4.5" fill="#F1E4CE" />
       <rect x="72" y="58" width="9" height="25" rx="4.5" fill="#F1E4CE" />
@@ -81,7 +82,7 @@ export function YemmaFam({ height = 95 }) {
 export function Baba({ height = 97 }) {
   const width = Math.round((height * 100) / 116)
   return (
-    <svg width={width} height={height} viewBox="0 0 100 116" aria-hidden="true">
+    <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 0 100 116" aria-hidden="true">
       <ellipse cx="50" cy="112" rx="23" ry="4" fill="rgba(0,0,0,.10)" />
       <path d="M50 22c16 0 24 10 24 24l4 42c1 9-13 13-28 13s-29-4-28-13l4-42c0-14 8-24 24-24z" fill="#F3E9D7" />
       <path d="M50 46v52" stroke="#0a7a69" strokeWidth="2.6" />
@@ -99,7 +100,7 @@ export function Baba({ height = 97 }) {
 export function Setti({ height = 93 }) {
   const width = Math.round((height * 96) / 112)
   return (
-    <svg width={width} height={height} viewBox="0 0 96 112" aria-hidden="true">
+    <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 0 96 112" aria-hidden="true">
       <ellipse cx="46" cy="108" rx="21" ry="4" fill="rgba(0,0,0,.10)" />
       <g transform="rotate(3 46 90)">
         <path d="M46 36c14 0 21 9 21 21l5 33c1 8-11 12-26 12s-27-4-26-12l5-33c0-12 7-21 21-21z" fill="#FFF6E9" />
@@ -123,7 +124,7 @@ export function Setti({ height = 93 }) {
 export function Jeddi({ height = 95 }) {
   const width = Math.round((height * 100) / 116)
   return (
-    <svg width={width} height={height} viewBox="0 0 100 116" aria-hidden="true">
+    <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 0 100 116" aria-hidden="true">
       <ellipse cx="52" cy="112" rx="22" ry="4" fill="rgba(0,0,0,.10)" />
       <g transform="rotate(-3 52 92)">
         <path d="M52 24c15 0 23 10 23 24l4 40c1 9-12 13-27 13s-28-4-27-13l4-40c0-14 8-24 23-24z" fill="#EFE3CF" />

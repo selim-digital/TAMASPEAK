@@ -39,19 +39,19 @@ export function ChestRewardScreen({ gems = 15, chest, course, onContinue }) {
         </div>
       )}
 
-      <h2 className="mt-4 text-2xl font-extrabold">{open ? `${dish.name} !` : 'Un cadeau !'}</h2>
+      <h2 className="mt-4 text-display font-extrabold">{open ? `${dish.name} !` : 'Un cadeau !'}</h2>
 
       {open ? (
         <>
-          <p className="animate-rise mt-1 text-[13.5px] font-semibold text-ink-soft">
+          <p className="animate-rise mt-1 text-small font-semibold text-ink-soft">
             {dish.name} — {dish.fr}. {dish.note}
           </p>
-          <div className="animate-pop-in mt-4 flex items-center gap-2 rounded-2xl border border-line bg-cream px-5 py-3 text-xl font-extrabold text-gold-deep">
+          <div className="animate-pop-in mt-4 flex items-center gap-2 rounded-2xl border border-line bg-cream px-5 py-3 text-title font-extrabold text-gold-deep">
             <GemIcon size={26} /> +{gems} gemmes
           </div>
         </>
       ) : (
-        <p className="mt-2 text-[13.5px] text-ink-soft">Le médaillon s'ouvre…</p>
+        <p className="mt-2 text-small text-ink-soft">Le médaillon s'ouvre…</p>
       )}
 
       <div className="flex-1" />

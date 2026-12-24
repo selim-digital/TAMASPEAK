@@ -5,6 +5,8 @@ import { cheerFor } from '../components/mascots/Family.jsx'
 import { Confetti } from '../components/Confetti.jsx'
 import { sfx } from '../lib/sfx.js'
 import { shareText, lessonShare } from '../lib/share.js'
+import { Icon } from '../components/Icon.jsx'
+import { rem } from '../lib/rem.js'
 
 /** Anime un nombre de 0 → target. */
 function useCountUp(target, duration = 700) {
@@ -40,8 +42,8 @@ function Reward({ value, label, tone = 'turquoise', delay = 0 }) {
       className="animate-pop-in flex-1 rounded-2xl border border-line bg-cream px-2 py-3.5 text-center"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className={`text-xl font-extrabold ${toneCls}`}>{value}</div>
-      <div className="mt-1 text-[9.5px] font-extrabold uppercase tracking-wide text-ink-soft">{label}</div>
+      <div className={`text-title font-extrabold ${toneCls}`}>{value}</div>
+      <div className="mt-1 text-caption font-extrabold uppercase tracking-wide text-ink-soft">{label}</div>
     </div>
   )
 }
@@ -84,10 +86,10 @@ export function LessonCompleteScreen({
         <Akermus height={150} state="celebrate" />
       </div>
 
-      <h2 className="mt-3 text-2xl font-extrabold">
+      <h2 className="mt-3 text-display font-extrabold">
         Igerrez ! <span className="text-turquoise-deep">Bravo !</span>
       </h2>
-      <p className="mt-1.5 text-[13.5px] leading-snug text-ink-soft">
+      <p className="mt-1.5 text-small leading-snug text-ink-soft">
         Tu as terminé ta leçon.
         <br />« Igerrez » veut dire « c'est excellent » en kabyle.
       </p>
@@ -103,23 +105,23 @@ export function LessonCompleteScreen({
         <div className="fam-anim flex-none">
           <member.Comp height={58} />
         </div>
-        <div className="mb-1.5 flex-1 rounded-2xl rounded-bl-md border border-line bg-cream p-2.5 text-[11.5px] font-semibold leading-snug">
+        <div className="mb-1.5 flex-1 rounded-2xl rounded-bl-md border border-line bg-cream p-2.5 text-caption font-semibold leading-snug">
           <b className="text-turquoise-deep">{member.name}</b> — {message}
         </div>
       </div>
 
       {teaser && (
         <p
-          className="animate-rise mt-3 w-full rounded-2xl border border-gold/50 bg-gold/10 px-3 py-2 text-[11.5px] font-bold leading-snug text-ink"
+          className="animate-rise mt-3 w-full rounded-2xl border border-gold/50 bg-gold/10 px-3 py-2 text-caption font-bold leading-snug text-ink"
           style={{ animationDelay: '600ms' }}
         >
-          📖 {teaser}
+          <Icon name="book" size={16} className="mr-1.5 align-[-3px]" />{teaser}
         </p>
       )}
 
       <div className="flex-1" />
 
-      {flash && <p className="animate-rise mb-2 text-[11.5px] font-bold text-turquoise-deep">{flash}</p>}
+      {flash && <p className="animate-rise mb-2 text-caption font-bold text-turquoise-deep">{flash}</p>}
 
       <div className="flex w-full items-center gap-2">
         <Button variant="primary" className="flex-1" onClick={onContinue}>
@@ -131,7 +133,7 @@ export function LessonCompleteScreen({
           aria-label="Partager mon résultat"
           className="grid h-[50px] w-[50px] flex-none place-items-center rounded-2xl border-2 border-line bg-cream text-turquoise-deep transition active:scale-95"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg width="20" height="20" style={{ width: rem(20), height: rem(20) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="18" cy="5" r="3" />
             <circle cx="6" cy="12" r="3" />
             <circle cx="18" cy="19" r="3" />

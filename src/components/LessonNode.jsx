@@ -1,4 +1,8 @@
 import { Tabzimt } from './jewels/Tabzimt.jsx'
+import { rem } from '../lib/rem.js'
+
+// The nodes of the path are sized in rem, like the text around them (see lib/rem.js).
+const cote = (px) => ({ width: rem(px), height: rem(px) })
 
 /**
  * Nœud du chemin (v3 « bijou ») : cercle parfait, dégradé radial, ombre dure
@@ -37,7 +41,7 @@ function LessonCircle({ variant, glyph }) {
   const fill = variant === 'done' ? 'url(#jw-turq)' : 'var(--color-sand-2)'
   const shadow = variant === 'done' ? 'var(--color-turquoise-dark)' : 'var(--color-line)'
   return (
-    <svg className="block" width="64" height="64" viewBox="0 0 76 76" aria-hidden="true">
+    <svg className="block" width="64" height="64" style={cote(64)} viewBox="0 0 76 76" aria-hidden="true">
       <circle cx="41.5" cy="42.5" r="30" fill={shadow} opacity=".9" />
       <circle cx="38" cy="38" r="30" fill={fill} />
       {variant === 'done' && (
@@ -53,7 +57,7 @@ function CurrentCircle({ progress = 0 }) {
   const C = 2 * Math.PI * 40
   const p = Math.max(0.04, Math.min(1, progress)) // toujours une amorce visible
   return (
-    <svg className="block" width="88" height="88" viewBox="0 0 100 100" aria-hidden="true">
+    <svg className="block" width="88" height="88" style={cote(88)} viewBox="0 0 100 100" aria-hidden="true">
       <circle
         className="animate-halo"
         style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
@@ -91,7 +95,7 @@ function CurrentCircle({ progress = 0 }) {
 function ChestBadge({ kind }) {
   return (
     <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-cream bg-cream">
-      <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
+      <svg width="14" height="14" style={cote(14)} viewBox="0 0 20 20" aria-hidden="true">
         {kind === 'done' ? (
           <>
             <circle cx="10" cy="10" r="9" fill="var(--color-green-vif)" />
@@ -126,10 +130,10 @@ export function LessonNode({ node, offset = 0, onClick, unitProgress = 0 }) {
         : node.title
 
   return (
-    <div className="flex flex-col items-center" style={{ transform: `translateX(${offset}px)` }}>
+    <div className="flex flex-col items-center" style={{ transform: `translateX(${rem(offset)})` }}>
       {clickable && (
         <div className="relative z-10 mb-1.5">
-          <span className="rounded-lg bg-ink px-2.5 py-1 text-[10.5px] font-extrabold text-white">
+          <span className="rounded-lg bg-ink px-2.5 py-1 text-caption font-extrabold text-white">
             {isChest ? 'Ouvrir !' : 'Commencer !'}
           </span>
           <span className="absolute left-1/2 -bottom-1 h-0 w-0 -translate-x-1/2 border-x-[5px] border-t-[5px] border-x-transparent border-t-ink" />
@@ -163,7 +167,7 @@ export function LessonNode({ node, offset = 0, onClick, unitProgress = 0 }) {
         )}
       </button>
 
-      {label && <span className="mt-1 text-[9px] font-extrabold uppercase tracking-wide text-ink-soft">{label}</span>}
+      {label && <span className="mt-1 text-caption font-extrabold uppercase tracking-wide text-ink-soft">{label}</span>}
     </div>
   )
 }

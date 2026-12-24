@@ -22,9 +22,15 @@ function makeCourse(lang, units, byLesson) {
 
     getExercises: (lessonId) => byLesson[lessonId] ?? Object.values(byLesson)[0] ?? [],
 
-    /** Banque plate de questions à choix pour le Défi du jour. */
-    challengePool: () =>
-      Object.values(byLesson)
+    /**
+     * Banque plate de questions à choix.
+     *
+     * Without argument: the whole course — what duels use, because both phones must draw from
+     * the same pool. With `lessonIds`: only those lessons — what the daily challenge uses, so a
+     * beginner is never asked a word no lesson has taught yet.
+     */
+    challengePool: (lessonIds) =>
+      (lessonIds ? lessonIds.map((id) => byLesson[id] ?? []) : Object.values(byLesson))
         .flat()
         .filter((ex) => ['qcm', 'listen', 'sentence', 'image', 'culture'].includes(ex.type)),
 

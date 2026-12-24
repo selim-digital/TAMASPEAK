@@ -7,6 +7,8 @@ import { seededPick, makeSeed } from '../lib/challenge.js'
 import { DUO_TOURS as TOURS } from '../data/economy.js'
 import { playWord } from '../lib/audio.js'
 import { sfx } from '../lib/sfx.js'
+import { Icon } from '../components/Icon.jsx'
+import { rem } from '../lib/rem.js'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -131,16 +133,16 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
     return (
       <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
         <div className="flex items-center gap-3 px-4 pt-8 pb-1">
-          <button type="button" onClick={onBack} aria-label="Retour" className="text-xl font-extrabold text-ink-soft">
-            ←
+          <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
+            <Icon name="back" size={24} stroke={2.4} />
           </button>
-          <h2 className="text-lg font-extrabold">À deux</h2>
+          <h2 className="text-subtitle font-extrabold">À deux</h2>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
           <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
             <Akermus height={64} state="curious" className="flex-none" />
-            <p className="text-[11.5px] leading-snug text-ink">
+            <p className="text-caption leading-snug text-ink">
               Un seul téléphone, deux joueurs : vous répondez chacun votre tour, aux{' '}
               <strong>mêmes {TOURS} questions</strong>.
               <span className="mt-1 block text-ink-soft">
@@ -160,7 +162,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
                 <div className="flex-1">
                   <label
                     htmlFor={`joueur-${i}`}
-                    className="text-[10px] font-extrabold uppercase tracking-wide"
+                    className="text-caption font-extrabold uppercase tracking-wide"
                     style={{ color: COULEURS[i].bg }}
                   >
                     Joueur {i + 1}
@@ -170,7 +172,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
                     value={p.nom}
                     onChange={(e) => majJoueur(i, 'nom', e.target.value.slice(0, 16))}
                     placeholder={i === 0 ? 'Ton prénom' : 'Son prénom'}
-                    className="mt-0.5 w-full rounded-xl border-2 border-line bg-white px-3 py-2 text-[14px] font-bold outline-none focus:border-turquoise"
+                    className="mt-0.5 w-full rounded-xl border-2 border-line bg-white px-3 py-2 text-small font-bold outline-none focus:border-turquoise"
                   />
                 </div>
               </div>
@@ -185,11 +187,11 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           <button
             type="button"
             onClick={lancer}
-            className="mt-5 w-full rounded-2xl bg-turquoise py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-turquoise-dark)]"
+            className="mt-5 w-full rounded-2xl bg-action py-3 text-body font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)]"
           >
             Commencer
           </button>
-          <p className="mt-3 text-center text-[10px] leading-snug text-ink-soft">
+          <p className="mt-3 text-center text-caption leading-snug text-ink-soft">
             Rien n’est envoyé : la partie se joue entièrement sur cet appareil.
           </p>
         </div>
@@ -207,10 +209,10 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
     return (
       <div className="animate-enter flex min-h-0 flex-1 flex-col items-center justify-center bg-cream px-5 text-center">
         <Akermus height={110} state="celebrate" float />
-        <h2 className="mt-3 text-[22px] font-extrabold">
+        <h2 className="mt-3 text-title font-extrabold">
           {egalite ? 'Égalité !' : `Bravo ${nomDe(gagnant)} !`}
         </h2>
-        <p className="mt-1 text-[12px] text-ink-soft">
+        <p className="mt-1 text-caption text-ink-soft">
           {egalite ? 'Vous avez fait le même score.' : 'Mais l’important, c’est d’avoir joué ensemble.'}
         </p>
 
@@ -222,11 +224,11 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
               style={{ borderColor: COULEURS[i].bg, background: !egalite && gagnant === i ? `${COULEURS[i].bg}14` : 'transparent' }}
             >
               <Avatar id={p.avatar} size={44} className="mx-auto" />
-              <div className="mt-1.5 truncate text-[12px] font-extrabold">{nomDe(i)}</div>
-              <div className="text-[26px] font-extrabold tabular-nums" style={{ color: COULEURS[i].bg }}>
+              <div className="mt-1.5 truncate text-caption font-extrabold">{nomDe(i)}</div>
+              <div className="text-display font-extrabold tabular-nums" style={{ color: COULEURS[i].bg }}>
                 {p.score}
               </div>
-              <div className="text-[9.5px] font-bold uppercase tracking-wide text-ink-soft">
+              <div className="text-caption font-bold uppercase tracking-wide text-ink-soft">
                 sur {TOURS / 2}
               </div>
             </div>
@@ -237,14 +239,14 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           <button
             type="button"
             onClick={lancer}
-            className="w-full rounded-2xl bg-turquoise py-3 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-turquoise-dark)]"
+            className="w-full rounded-2xl bg-action py-3 text-body font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)]"
           >
             Rejouer
           </button>
           <button
             type="button"
             onClick={onBack}
-            className="w-full rounded-2xl border-2 border-line bg-cream py-3 text-[14px] font-extrabold text-ink-soft"
+            className="w-full rounded-2xl border-2 border-line bg-cream py-3 text-small font-extrabold text-ink-soft"
           >
             Terminer
           </button>
@@ -262,19 +264,19 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           question, c'est le signal le plus lisible quand on se passe le
           téléphone. */}
       <div className="flex items-center gap-2.5 px-4 pt-7 pb-2 transition-colors" style={{ background: `${couleur.bg}18` }}>
-        <button type="button" onClick={onBack} aria-label="Quitter" className="text-lg font-extrabold text-ink-soft">
-          ✕
+        <button type="button" onClick={onBack} aria-label="Quitter" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-subtitle font-extrabold text-ink-soft">
+          <Icon name="close" size={24} stroke={2.4} />
         </button>
         <Avatar id={joueurs[tour].avatar} size={38} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-extrabold" style={{ color: couleur.bg }}>
+          <div className="truncate text-small font-extrabold" style={{ color: couleur.bg }}>
             À {nomDe(tour)}
           </div>
-          <div className="text-[10px] font-bold text-ink-soft">
+          <div className="text-caption font-bold text-ink-soft">
             Question {index + 1} sur {exercices.length}
           </div>
         </div>
-        <div className="flex flex-none items-center gap-2 text-[13px] font-extrabold tabular-nums">
+        <div className="flex flex-none items-center gap-2 text-small font-extrabold tabular-nums">
           <span style={{ color: COULEURS[0].bg }}>{joueurs[0].score}</span>
           <span className="text-ink-soft">–</span>
           <span style={{ color: COULEURS[1].bg }}>{joueurs[1].score}</span>
@@ -282,7 +284,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
-        <h3 className="mt-4 text-[17px] font-extrabold tracking-tight">{ex.prompt}</h3>
+        <h3 className="mt-4 text-subtitle font-extrabold tracking-tight">{ex.prompt}</h3>
 
         {ex.scene && (
           <div className="animate-pop-in relative mx-auto mt-3 w-full max-w-[210px] overflow-hidden rounded-2xl border-2 border-line">
@@ -291,7 +293,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
         )}
 
         {ex.word && !ex.audio && (
-          <div className="mt-3 rounded-2xl border-2 border-line bg-sand px-3.5 py-3 text-[17px] font-extrabold">
+          <div className="mt-3 rounded-2xl border-2 border-line bg-sand px-3.5 py-3 text-subtitle font-extrabold">
             {ex.word}
           </div>
         )}
@@ -303,7 +305,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
             aria-label="Réécouter"
             className="mx-auto mt-4 grid h-16 w-16 place-items-center rounded-2xl bg-turquoise-dark text-white transition-transform active:scale-90"
           >
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="white" aria-hidden="true">
+            <svg width="28" height="28" style={{ width: rem(28), height: rem(28) }} viewBox="0 0 24 24" fill="white" aria-hidden="true">
               <path d="M4 9v6h4l5 5V4L8 9H4z" />
               <path d="M16 8c1.5 1.2 1.5 6.8 0 8" stroke="white" strokeWidth="1.8" fill="none" strokeLinecap="round" />
             </svg>
@@ -330,7 +332,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
       <div className="flex-none border-t border-line bg-cream px-5 py-3">
         {repondu && (
           <p
-            className="mb-2 text-center text-[12px] font-extrabold"
+            className="mb-2 text-center text-caption font-extrabold"
             style={{ color: choisi === ex.answer ? 'var(--color-turquoise-deep)' : 'var(--color-coral-dark)' }}
           >
             {choisi === ex.answer ? 'Juste !' : `C’était « ${ex.answer} »`}
@@ -340,7 +342,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           type="button"
           onClick={repondu ? suivant : valider}
           disabled={choisi === null}
-          className="w-full rounded-2xl py-3 text-[15px] font-extrabold text-white transition disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
+          className="w-full rounded-2xl py-3 text-body font-extrabold text-white transition disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
           style={
             choisi === null
               ? undefined

@@ -162,5 +162,6 @@ export function readDuelFromUrl() {
 /** Efface le défi de l'URL (sans recharger la page). */
 export function clearDuelFromUrl() {
   if (typeof history === 'undefined') return
-  history.replaceState(null, '', location.href.split('#')[0])
+  // Keep the entry's own state: it names the screen the system "back" button returns to (see App.jsx).
+  history.replaceState(history.state, '', location.href.split('#')[0])
 }
