@@ -7,7 +7,7 @@ import { EmpruntModal } from '../components/EmpruntModal.jsx'
 import { Scene } from '../components/illustrations/Scenes.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { findMember, REFORMULE } from '../components/mascots/Family.jsx'
-import { playWord, isProvisional } from '../lib/audio.js'
+import { playWord, stopWord, isProvisional } from '../lib/audio.js'
 import { hasVoice } from '../lib/speakerVoice.js'
 import { trouverEmprunt } from '../data/emprunts.js'
 import { dejaVu, marquerVu } from '../lib/emprunts.js'
@@ -198,6 +198,9 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
   }
 
   function goNext() {
+    // The recording of this exercise belongs to this exercise: moving on silences it, whether it
+    // is playing or still on its way.
+    stopWord()
     if (isLast) {
       onFinish?.({ correct: correctCount, total, aRevoir, perfect: correctCount === total })
       return

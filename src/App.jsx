@@ -29,6 +29,7 @@ import { faitPour } from './data/faits.js'
 import { nonLues } from './lib/notifications.js'
 import { HistoryScreen } from './screens/HistoryScreen.jsx'
 import { loadVoiceIndex } from './lib/speakerVoice.js'
+import { stopWord } from './lib/audio.js'
 import {
   track,
   flushEvents,
@@ -451,6 +452,10 @@ export default function App() {
    * The entry is written from an effect, not from the setter: React may run a state updater twice,
    * and two pushes for one navigation would make "back" seem to do nothing.
    */
+  // A recording never plays over another screen. The cleanup runs when `screen` changes, before
+  // the effects of the screen that arrives — so a screen that speaks as it opens is not cut.
+  useEffect(() => () => stopWord(), [screen])
+
   const viaRetour = useRef(false)
   const ecranPrecedent = useRef(null)
   useEffect(() => {
