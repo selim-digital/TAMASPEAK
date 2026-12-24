@@ -35,10 +35,30 @@ async function post(r, body) {
   }
 }
 
+/* ---------------- answer shapes ---------------- */
+
+/*
+ * A 200 is not proof of a usable answer: a proxy, a stale cache or a later version of the server
+ * can hand back `{}`, and a screen that reads `.length` on a missing list takes the whole app
+ * down with it (seen on 24 Dec 2026: the Cercle tab went blank). The readers below therefore
+ * check the SHAPE they document. Anything else becomes `null` — the "mute server" every screen
+ * already knows how to show — rather than a half-answer to be trusted.
+ */
+
+/** The entries of a list that are objects; `[]` for anything that is not a list. */
+const objets = (x) => (Array.isArray(x) ? x.filter((e) => e && typeof e === 'object') : [])
+
+/** `r` with its list `cle` cleaned up, or `null` when that list is missing. */
+const avecListe = (r, cle) => (Array.isArray(r?.[cle]) ? { ...r, [cle]: objets(r[cle]) } : null)
+
 /* ---------------- cercle ---------------- */
 
 /** @returns {{membres:[{lienId,userId,name}], invitations:[{code}]} | null} */
-export const monCercle = () => get({ r: 'cercle' })
+export const monCercle = () =>
+  get({ r: 'cercle' }).then((r) => {
+    const c = avecListe(r, 'membres')
+    return c && { ...c, invitations: objets(c.invitations) }
+  })
 
 /** Crée (ou réutilise) un code d'invitation. @returns {string|null} */
 export const creerInvitation = () => post('cercle', { action: 'inviter' }).then((r) => r?.code || null)
@@ -66,12 +86,23 @@ export const retirerDuCercle = (lienId) => post('cercle', { action: 'retirer', l
  * l'honneur (points = XP + duels joués + duels gagnés, barème inclus).
  * @returns {{moi, bareme, classements:{semaine,mois,annee}} | null}
  */
-export const classementCercle = () => get({ r: 'classement' })
+export const classementCercle = () =>
+  get({ r: 'classement' }).then((r) => {
+    const c = r?.classements
+    if (!c || typeof c !== 'object') return null
+    return { ...r, classements: { semaine: objets(c.semaine), mois: objets(c.mois), annee: objets(c.annee) } }
+  })
 
 /* ---------------- demandes d'enregistrement ---------------- */
 
 /** @returns {{recues:[...], envoyees:[...]} | null} */
-export const mesDemandes = () => get({ r: 'demandes' })
+export const mesDemandes = () =>
+  get({ r: 'demandes' }).then((r) =>
+    // Neither list: not an answer about requests at all. One of the two: the other is empty.
+    Array.isArray(r?.recues) || Array.isArray(r?.envoyees)
+      ? { ...r, recues: objets(r.recues), envoyees: objets(r.envoyees) }
+      : null,
+  )
 
 export async function demanderMot({ pour, texte, sens, lang }) {
   const r = await post('demandes', { action: 'creer', pour, texte, sens, lang })
@@ -110,7 +141,7 @@ export async function audioDemande(id) {
 /* ---------------- défis à distance ---------------- */
 
 /** @returns {{defis:[...]} | null} */
-export const mesDefis = () => get({ r: 'defis' })
+export const mesDefis = () => get({ r: 'defis' }).then((r) => avecListe(r, 'defis'))
 
 /** Le défi `code`, pour le jouer. */
 export const lireDefi = (code) => get({ r: 'defis', code })
@@ -130,7 +161,7 @@ export async function scorerDefi({ code, correct, total }) {
 /* ---------------- Mémory en direct (tour par tour) ---------------- */
 
 /** Mes parties (ouvertes d'abord). @returns {{parties:[...]} | null} */
-export const mesPartiesMemory = () => get({ r: 'memory' })
+export const mesPartiesMemory = () => get({ r: 'memory' }).then((r) => avecListe(r, 'parties'))
 
 /** Une partie précise — l'appel de SONDAGE (toutes les ~3 s en attente). */
 export const partieMemory = (id) => get({ r: 'memory', id }).then((r) => r?.partie || null)

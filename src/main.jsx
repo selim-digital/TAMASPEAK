@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import { ErrorBoundary, EcranDeSecours } from './components/ErrorBoundary.jsx'
 import './index.css'
 import { warmAudioCache } from './lib/audio.js'
 
@@ -17,7 +18,18 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {/* Last resort. The screens have their own safety net inside the frame (App.jsx); this one
+        catches what happens outside it — the frame, the tab bar, App itself — so that even then
+        the page is never left blank. Only way out from here: reload. */}
+    <ErrorBoundary
+      secours={() => (
+        <div className="flex h-dvh flex-col">
+          <EcranDeSecours />
+        </div>
+      )}
+    >
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )
 

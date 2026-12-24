@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { AppShell } from './components/AppShell.jsx'
+import { ErrorBoundary, EcranDeSecours } from './components/ErrorBoundary.jsx'
 import { WelcomeScreen } from './screens/WelcomeScreen.jsx'
 import { OnboardingScreen, Presentation } from './screens/OnboardingScreen.jsx'
 import { PathScreen } from './screens/PathScreen.jsx'
@@ -973,6 +974,11 @@ export default function App() {
       ? `Plus que ${aGagner.restantes} leçon${aGagner.restantes > 1 ? 's' : ''} pour débloquer une histoire de Titiche et Tomatiche à raconter à vos enfants !`
       : null
 
+  // Where the fallback screen leads back to. "Aujourd'hui" for someone who is in the app; the
+  // welcome screen for someone who has no profile yet — its button routes them properly (account
+  // wall, first lesson, questions), which a jump to "Aujourd'hui" would skip.
+  const secoursVers = hasProfile(store) ? ECRANS.AUJOURDHUI : ECRANS.ACCUEIL
+
   return (
     <div className="h-dvh bg-sand text-ink">
       <JewelDefs />
@@ -982,7 +988,9 @@ export default function App() {
         barre={!SANS_BARRE.has(screen) && <TabBar ecran={screen} onGo={setScreen} />}
         // The breathing space: laid over the calm screen of the moment.
         calque={
-          aideIci ? (
+          // An overlay that fails must not take the screen under it away: it simply does not show.
+          <ErrorBoundary cle={screen}>
+          {aideIci ? (
             <AideOnglet aide={aideIci} onFermer={() => marquerAideVue(screen)} />
           ) : (
           <FaitCard
@@ -993,9 +1001,27 @@ export default function App() {
               setScreen(ECRANS.QUIZ)
             }}
           />
-          )
+          )}
+          </ErrorBoundary>
         }
       >
+        {/* The safety net: a screen that throws while rendering is replaced by a plain fallback,
+            INSIDE the frame — the tab bar stays where it is and still leads everywhere. Without it
+            one bad screen blanked the whole app (see components/ErrorBoundary.jsx). */}
+        <ErrorBoundary
+          cle={screen}
+          secours={({ reessayer }) => (
+            <EcranDeSecours
+              retour={secoursVers === ECRANS.ACCUEIL ? 'Revenir à l’accueil' : 'Revenir à Aujourd’hui'}
+              onRetour={() => {
+                // `reessayer` as well: when the screen that failed IS the destination, the screen
+                // does not change and nothing else would clear the error — a dead button.
+                reessayer()
+                setScreen(secoursVers)
+              }}
+            />
+          )}
+        >
           {screen === ECRANS.ACCUEIL && (
             <WelcomeScreen
               etat={sessionEtat}
@@ -1509,6 +1535,7 @@ export default function App() {
           {screen === ECRANS.TROPHEES && (
             <TrophiesScreen course={course} progress={progress} onBack={() => setScreen(ECRANS.PROFIL)} />
           )}
+        </ErrorBoundary>
       </AppShell>
       <DebugBar screen={screen} onGo={setScreen} onReset={handleReset} />
     </div>
