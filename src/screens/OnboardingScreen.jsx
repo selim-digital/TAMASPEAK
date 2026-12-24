@@ -16,20 +16,23 @@ import { Icon } from '../components/Icon.jsx'
 import { rem } from '../lib/rem.js'
 
 /**
- * Onboarding — Akermus, the learning partner, gets to know the learner.
+ * Onboarding — the app introduces itself, then Akermus, the learning partner, gets to know the
+ * learner.
  *
- * The questions come at two moments (decision of 24 Dec 2026: the first lesson comes BEFORE the
- * account, and the account is required right after it):
+ * THE PRESENTATION COMES FIRST. Four slides say what the learner will be able to do here before
+ * anything is asked of them (Selim's request: "un onboarding plus complet"). It is the onboarding
+ * itself and must stay on the way of every newcomer. It was taken off the path on 24 Dec 2026 to
+ * shorten the first launch, and put back the same day at Selim's request: do not remove it again
+ * to save screens — it can be skipped by the learner, not by us.
  *
- *   • phase "avant"  — before the first lesson: language, level. Nothing else stands between
- *                      the welcome screen and the first Amazigh word.
+ * The questions then come at two moments (decision of 24 Dec 2026: the first lesson comes BEFORE
+ * the account, and the account is required right after it):
+ *
+ *   • phase "avant"  — first launch: the presentation, then language and level, then the lesson.
  *   • phase "apres"  — after the first lesson and the account: game sounds, motivation, daily
  *                      goal, reminders, then the host family.
- *   • phase "langue" — a language added later: language, level (the rest is already known).
- *
- * Before that decision a new learner went through eleven screens first: the account, four
- * presentation slides, five questions and the family. The presentation is no longer on the way;
- * it can be opened from the profile ("Revoir la présentation").
+ *   • phase "langue" — a language added later: language, level (the rest is already known, and
+ *                      the app has already been presented).
  */
 
 /**
@@ -261,8 +264,8 @@ function VisuelDiapo({ id }) {
 }
 
 /**
- * The presentation of the app, four slides. It used to open the first launch; it is now opened on
- * request, from the profile.
+ * The presentation of the app, four slides: it opens the first launch, and can be read again from
+ * the profile ("Revoir la présentation de l'app").
  */
 export function Presentation({ onDone }) {
   const [i, setI] = useState(0)
@@ -342,6 +345,11 @@ export function OnboardingScreen({ phase = 'avant', presetLang = null, avecConta
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState({ lang: presetLang })
   const [selected, setSelected] = useState(null)
+  // First launch: the app introduces itself BEFORE asking anything. Not shown again to someone
+  // adding a language (`presetLang`), nor after the first lesson.
+  const [presentationVue, setPresentationVue] = useState(phase !== 'avant' || !!presetLang)
+
+  if (!presentationVue) return <Presentation onDone={() => setPresentationVue(true)} />
 
   const chosenLang = answers.lang || presetLang
   const steps =

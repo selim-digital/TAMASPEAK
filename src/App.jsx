@@ -601,12 +601,12 @@ export default function App() {
   /**
    * THE FIRST LAUNCH, since 24 Dec 2026: the first lesson comes BEFORE the account.
    *
-   *   welcome → language → level → first lesson → ACCOUNT (required) → sounds, motivation,
-   *   daily goal, reminders, host family → the app.
+   *   welcome → presentation → language → level → first lesson → ACCOUNT (required) → sounds,
+   *   motivation, daily goal, reminders, host family → the app.
    *
-   * Before: account, four slides, five questions, the family — eleven screens before the first
-   * Amazigh word. The account is no less required than it was; it is asked once the learner has
-   * something to keep.
+   * Before: the account, then the presentation, five questions and the family, all ahead of the
+   * first Amazigh word. The presentation stays where it was (it is the onboarding); the account
+   * is no less required than it was, it is asked once the learner has something to keep.
    *
    * The wall: someone the SERVER says is signed out, and who has finished a lesson (or already
    * has a profile), does not go further without an account. Offline is not "signed out": the
