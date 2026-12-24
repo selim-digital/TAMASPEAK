@@ -8,6 +8,8 @@ import { Scene } from '../components/illustrations/Scenes.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { findMember, REFORMULE } from '../components/mascots/Family.jsx'
 import { playWord, stopWord, isProvisional } from '../lib/audio.js'
+import { OrdreExercise, EcrireExercise } from '../components/ProductionExercises.jsx'
+import { memeMot } from '../lib/production.js'
 import { hasVoice } from '../lib/speakerVoice.js'
 import { trouverEmprunt } from '../data/emprunts.js'
 import { dejaVu, marquerVu } from '../lib/emprunts.js'
@@ -110,6 +112,13 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
   const isImage = ex.type === 'image' || ex.type === 'culture' // même rendu : énoncé + illustration facultative + choix
   const isSentence = ex.type === 'sentence'
   const isListen = ex.type === 'listen'
+  // Production exercises (lib/production.js): the learner builds, completes or writes.
+  const isOrdre = ex.type === 'ordre'
+  const isEcrire = ex.type === 'ecrire'
+  const isProduction = isOrdre || isEcrire || ex.type === 'complete'
+  // Right or wrong. A written word is right whatever its accents; everything else is compared
+  // as it is.
+  const juste = (v) => (isEcrire ? memeMot(v, ex.answer) : v === ex.answer)
   const audioFirst = isListen || isSentence // audio d'abord, texte révélé après
   const isLast = index === total - 1
   // Le mot amazigh de l'exercice : c'est `word`, sauf en fr→kab où l'énoncé
@@ -125,7 +134,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
   const contribution = motAmazigh ? hasVoice(lang, motAmazigh) : false
   const montreSon =
     ex.audio || (answered && ex.kind === 'fr-to-kab') || (contribution && ex.kind !== 'fr-to-kab')
-  const isCorrect = answered && (isMatch || selected === ex.answer)
+  const isCorrect = answered && (isMatch || juste(selected))
   const progress = answered ? ((index + 1) / total) * 100 : (index / total) * 100
   // Qui porte cet énoncé. Le quiz de fin rejoue des exercices d'autres leçons :
   // le personnage vient avec, c'est même ce qui fait qu'on le reconnaît.
@@ -216,13 +225,15 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
   function handleAction() {
     if (!answered) {
       if (isMatch) return
-      if (selected === ex.answer) {
+      if (juste(selected)) {
         markCorrect()
         montrerEmprunt()
       } else markWrong()
       setAnswered(true)
       // fr→kab : on fait entendre la bonne réponse en kabyle.
       if (!ex.audio && ex.kind === 'fr-to-kab') playWord(ex.answer, lang).then(setAudioMode)
+      // Production: what the learner has just built or written is said once checked.
+      if (isProduction) playWord(isEcrire ? ex.answer : ex.phrase, lang)
       return
     }
     goNext()
@@ -328,6 +339,17 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
               ) : (
                 <div className="mt-3" />
               )
+            ) : isProduction ? (
+              <div className="relative mt-4 rounded-2xl border-2 border-line bg-sand p-3.5 court:mt-2 court:p-2.5">
+                {/* "Complete": the sentence with its gap, filled once the answer is checked. */}
+                {ex.type === 'complete' && (
+                  <div className="text-subtitle font-extrabold">{answered ? ex.phrase : ex.word}</div>
+                )}
+                <div className={ex.type === 'complete' ? 'mt-1 text-small font-semibold text-ink-soft' : ''}>
+                  <span className="block text-caption font-extrabold uppercase tracking-[0.12em] text-ink-soft">En français</span>
+                  <span className={ex.type === 'complete' ? 'text-small font-semibold text-ink' : 'text-subtitle font-extrabold'}>{ex.fr}</span>
+                </div>
+              </div>
             ) : (
               <>
                 <div className={`relative mt-4 flex items-center gap-3 rounded-2xl border-2 border-line bg-sand p-3.5 court:mt-2 court:p-2.5 ${audioFirst ? 'justify-center' : ''}`}>
@@ -357,6 +379,15 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
 
             {/* `mt-auto`: on a tall phone the answers sit at the bottom of the free space, within
                 thumb reach of the action button, instead of stacking under the header. */}
+            {isOrdre ? (
+              <div className="mt-auto pb-2 pt-4 court:pt-2">
+                <OrdreExercise key={index} jetons={ex.jetons} answered={answered} correct={isCorrect} onChange={setSelected} />
+              </div>
+            ) : isEcrire ? (
+              <div className="mt-auto pb-2 pt-4 court:pt-2">
+                <EcrireExercise key={index} lettres={ex.lettres} answered={answered} correct={isCorrect} onChange={setSelected} onValider={handleAction} />
+              </div>
+            ) : (
             <div className="mt-auto flex flex-col gap-2.5 pb-2 pt-4 court:gap-1.5 court:pt-2 sm:grid sm:grid-cols-2 sm:gap-3">
               {ex.choices.map((choice, i) => (
                 <div key={`${index}-${i}`} className={choiceState(choice) === 'correct' ? 'animate-spring-pick' : ''}>
@@ -370,6 +401,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
                 </div>
               ))}
             </div>
+            )}
           </>
         )}
       </div>
@@ -378,8 +410,9 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
         {answered && !isMatch && (
           <FeedbackBar
             correct={isCorrect}
-            word={ex.word}
-            answer={ex.answer}
+            // Production exercises show the French source and the sentence as it is written.
+            word={ex.fr ?? ex.word}
+            answer={ex.affiche ?? ex.answer}
             reformule={quiParle ? REFORMULE[quiParle.id] : null}
           />
         )}

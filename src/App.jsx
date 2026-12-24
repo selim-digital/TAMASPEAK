@@ -30,6 +30,7 @@ import { aSignaler } from './lib/notifications.js'
 import { HistoryScreen } from './screens/HistoryScreen.jsx'
 import { loadVoiceIndex } from './lib/speakerVoice.js'
 import { stopWord } from './lib/audio.js'
+import { production } from './lib/production.js'
 import {
   track,
   flushEvents,
@@ -723,7 +724,9 @@ export default function App() {
    * ce qui ancre. Première leçon d'une langue : rien à réviser, pas de quiz.
    */
   function avecQuizFin(c, p, lessonId) {
-    const base = c.getExercises(lessonId)
+    // The lesson's own exercises, then the ones where the learner builds, completes and writes
+    // (derived from them, see lib/production.js), then the review quiz.
+    const base = [...c.getExercises(lessonId), ...production(c, lessonId)]
     const pool = c.orderedNodes
       .filter((n) => n.type !== 'chest' && n.id !== lessonId && p.statuses[n.id] === 'done')
       .flatMap((n) => c.getExercises(n.id))
