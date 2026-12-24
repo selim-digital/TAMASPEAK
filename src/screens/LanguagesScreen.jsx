@@ -5,6 +5,7 @@ import { progressOf, lessonsDone } from '../lib/progress.js'
 import { FlameIcon, StarIcon } from '../components/jewels/StatIcons.jsx'
 import { sfx } from '../lib/sfx.js'
 import { Icon } from '../components/Icon.jsx'
+import { ProgressionLangues } from '../components/ProgressionLangues.jsx'
 
 /**
  * « Mes langues » — le tableau de bord multilingue. Chaque langue amazighe
@@ -12,7 +13,7 @@ import { Icon } from '../components/Icon.jsx'
  * à l'autre d'un geste. Apprendre plusieurs langues en parallèle est
  * l'usage attendu, pas une exception.
  */
-export function LanguagesScreen({ store, onPick, onBack }) {
+export function LanguagesScreen({ store, onPick, onBack, onResetLang }) {
   const started = store.byLang || {}
 
   return (
@@ -30,6 +31,15 @@ export function LanguagesScreen({ store, onPick, onBack }) {
       </p>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
+        {/* Progress language by language, and the way to start one over. It came from the profile
+            screen, which now only links here. */}
+        {onResetLang && Object.keys(started).length > 0 && (
+          <div className="mb-4">
+            <div className="mb-2 text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">Ma progression</div>
+            <ProgressionLangues store={store} onResetLang={onResetLang} />
+            <div className="mb-2 mt-5 text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">Toutes les langues</div>
+          </div>
+        )}
         <div className="flex flex-col gap-2.5">
           {LANGUAGES.map((lang) => {
             const ready = hasCourse(lang.id)

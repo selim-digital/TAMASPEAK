@@ -62,7 +62,7 @@ export function notificationsPour(store, course, progress) {
     notifs.push({
       id: `serie-${aujourdhui()}`,
       kind: 'serie',
-      title: `Ta série de ${progress.streak} jours t'attend 🔥`,
+      title: `Ta série de ${progress.streak} jours t'attend`,
       body: `Une leçon de ${course.name} aujourd'hui, et elle continue.`,
       ecran: ECRANS.CHEMIN,
       action: 'Continuer ma leçon →',
@@ -88,6 +88,17 @@ export function notificationsPour(store, course, progress) {
 export function nonLues(store, course, progress) {
   const lues = new Set(store.notifsLues || [])
   return notificationsPour(store, course, progress).filter((n) => !lues.has(n.id))
+}
+
+/**
+ * What the red badge on the bell counts: the unread notifications that concern the learner today
+ * (the streak waiting, the daily goal within reach). The three fixed suggestions of the app
+ * ("Écrire le tifinagh", "Apprendre à deux", "Les missions") stay in the list but do not count:
+ * with them, every newcomer opened the app on a bell showing "3" although nothing had happened.
+ * Messages from relatives are counted by the caller (they come from the server).
+ */
+export function aSignaler(store, course, progress) {
+  return nonLues(store, course, progress).filter((n) => n.kind !== 'nouveaute').length
 }
 
 /**

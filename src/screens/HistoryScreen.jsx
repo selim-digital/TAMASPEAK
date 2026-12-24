@@ -140,12 +140,17 @@ export function HistoryScreen({
   suiteOuverte = true,
   onAbonnement,
   histoireInitiale = null,
+  // The children's stories have their own entry on the "Today" screen: opened from there, this
+  // screen shows them alone, under their own title. They used to be reachable only as the third
+  // tab of the history of the Amazighs, where few parents would look for bedtime stories. The
+  // tab stays as well.
+  seulesHistoires = false,
 }) {
   const [ouvert, setOuvert] = useState(null)
   // Trois onglets : la frise des récits, la galerie des personnages — qui
   // renvoie aux récits (une porte d'entrée, pas un doublon) — et les
   // histoires de Titiche et Tomatiche.
-  const [onglet, setOnglet] = useState(histoireInitiale ? 'histoires' : 'recits')
+  const [onglet, setOnglet] = useState(histoireInitiale || seulesHistoires ? 'histoires' : 'recits')
   const [deplie, setDeplie] = useState(null)
   const lus = recitsLus(progress)
   // Même précaution que pour les récits : `deja` est figé à l'ouverture.
@@ -188,11 +193,11 @@ export function HistoryScreen({
         <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
           <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-subtitle font-extrabold">L’histoire des Amazighs</h2>
+        <h2 className="text-subtitle font-extrabold">{seulesHistoires ? 'Histoires pour enfants' : 'L’histoire des Amazighs'}</h2>
       </div>
 
-      {/* Les onglets : Récits | Personnages. */}
-      <div className="flex gap-2 px-4 pt-2">
+      {/* Les onglets : Récits | Personnages | Histoires. */}
+      <div className={seulesHistoires ? 'hidden' : 'flex gap-2 px-4 pt-2'}>
         {[
           { id: 'recits', label: `Récits (${RECITS.length})` },
           { id: 'personnages', label: `Personnages (${PERSONNAGES.length})` },

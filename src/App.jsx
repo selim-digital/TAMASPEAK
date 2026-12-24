@@ -26,7 +26,7 @@ import { AujourdhuiScreen } from './screens/AujourdhuiScreen.jsx'
 import { TabBar } from './components/TabBar.jsx'
 import { FaitCard } from './components/FaitCard.jsx'
 import { faitPour } from './data/faits.js'
-import { nonLues } from './lib/notifications.js'
+import { aSignaler } from './lib/notifications.js'
 import { HistoryScreen } from './screens/HistoryScreen.jsx'
 import { loadVoiceIndex } from './lib/speakerVoice.js'
 import { stopWord } from './lib/audio.js'
@@ -510,7 +510,7 @@ export default function App() {
   useEffect(() => {
     const CALMES = new Set([
       ECRANS.AUJOURDHUI, ECRANS.CHEMIN, ECRANS.PROFIL, ECRANS.CERCLE, ECRANS.LANGUES,
-      ECRANS.TROPHEES, ECRANS.JEUX, ECRANS.MISSIONS, ECRANS.HISTOIRE, ECRANS.FAMILLE,
+      ECRANS.TROPHEES, ECRANS.JEUX, ECRANS.MISSIONS, ECRANS.HISTOIRE, ECRANS.HISTOIRES, ECRANS.FAMILLE,
       ECRANS.LECON_FINIE,
     ])
     const intervalle = setInterval(() => {
@@ -579,6 +579,9 @@ export default function App() {
     })
     return node ? { node, unit: course.unitOfLesson(node.id) } : null
   })()
+  // The unit of the lesson of the day, each stop with its status — for the strip "La suite du
+  // chemin" that the Today screen shows on wide screens.
+  const uniteDuJour = leconCourante ? unitsWithStatuses.find((u) => u.lessons.some((n) => n.id === leconCourante.node.id)) : null
 
   /**
    * Refonte C : la barre d'onglets est masquée pendant les flux immersifs
@@ -1011,7 +1014,7 @@ export default function App() {
               course={course}
               name={user?.name || store.profile?.name}
               avatar={store.profile?.avatar}
-              notifCount={nonLues(store, course, progress).length + notifsServ.filter((n) => !n.lue).length}
+              notifCount={aSignaler(store, course, progress) + notifsServ.filter((n) => !n.lue).length}
               xpTodayValue={xpToday(progress)}
               dailyGoalXp={store.profile?.dailyGoalXp}
               streak={progress.streak}
@@ -1019,6 +1022,8 @@ export default function App() {
               canChallenge={canChallenge}
               fait={faitPour(Math.max((store.faitIndex || 1) - 1, 0))}
               recitsLusCount={(progress.recitsLus || []).length}
+              histoiresLuesCount={(progress.histoiresLues || []).length}
+              suite={uniteDuJour ? { unite: uniteDuJour.unitLabel, etapes: uniteDuJour.lessons } : null}
               suggestions={notifsServ.filter((n) => !n.lue && ['demande-audio', 'defi'].includes(n.kind)).slice(0, 2)}
               abonnement={abonnement}
               onContinuer={continuerParcours}
@@ -1026,6 +1031,7 @@ export default function App() {
               onChallenge={startChallenge}
               onQuiz={() => setScreen(ECRANS.QUIZ)}
               onHistoire={() => setScreen(ECRANS.HISTOIRE)}
+              onHistoires={() => setScreen(ECRANS.HISTOIRES)}
               onTifinagh={() => setScreen(ECRANS.TIFINAGH)}
               onDictionnaire={() => setScreen(ECRANS.DICTIONNAIRE)}
               onNotifs={() => setScreen(ECRANS.NOTIFS)}
@@ -1056,7 +1062,7 @@ export default function App() {
               onNotifs={() => setScreen(ECRANS.NOTIFS)}
               onAbonnement={() => setScreen(ECRANS.ABONNEMENT)}
               uniteOuverte={uniteOuverteIci}
-              notifCount={nonLues(store, course, progress).length + notifsServ.filter((n) => !n.lue).length}
+              notifCount={aSignaler(store, course, progress) + notifsServ.filter((n) => !n.lue).length}
               avatar={store.profile?.avatar}
             />
           )}
@@ -1076,17 +1082,7 @@ export default function App() {
               onTrophees={() => setScreen(ECRANS.TROPHEES)}
               onFamille={() => setScreen(ECRANS.FAMILLE)}
               onPresentation={() => setScreen(ECRANS.PRESENTATION)}
-              onResetLang={(langId) => {
-                // Le zéro voulu : local + serveur, sans fusion (voir pushStore).
-                // Les modales d'emprunt partent avec : qui recommence le cours
-                // doit retrouver ses explications, pas un parcours muet.
-                oublierEmprunts(langId)
-                setStore((s) => {
-                  const apres = resetLanguage(s, langId)
-                  pushStore(apres)
-                  return apres
-                })
-              }}
+              onLanguages={() => setScreen(ECRANS.LANGUES)}
               onBack={() => setScreen(ECRANS.AUJOURDHUI)}
             />
           )}
@@ -1189,7 +1185,22 @@ export default function App() {
           )}
 
           {screen === ECRANS.LANGUES && (
-            <LanguagesScreen store={store} onPick={pickLanguage} onBack={() => setScreen(ECRANS.AUJOURDHUI)} />
+            <LanguagesScreen
+              store={store}
+              onPick={pickLanguage}
+              onBack={() => reculer(ECRANS.AUJOURDHUI)}
+              onResetLang={(langId) => {
+                // Le zéro voulu : local + serveur, sans fusion (voir pushStore).
+                // Les modales d'emprunt partent avec : qui recommence le cours
+                // doit retrouver ses explications, pas un parcours muet.
+                oublierEmprunts(langId)
+                setStore((s) => {
+                  const apres = resetLanguage(s, langId)
+                  pushStore(apres)
+                  return apres
+                })
+              }}
+            />
           )}
 
           {screen === ECRANS.FAMILLE && (
@@ -1367,6 +1378,19 @@ export default function App() {
                 setHistoireCible(null)
                 setScreen(ECRANS.AUJOURDHUI)
               }}
+            />
+          )}
+
+          {/* The children's stories, opened directly from "Today" (same screen, stories only). */}
+          {screen === ECRANS.HISTOIRES && (
+            <HistoryScreen
+              seulesHistoires
+              course={course}
+              progress={progress}
+              onSave={setProgress}
+              suiteOuverte={suiteHistoiresOuverte(abonnement)}
+              onAbonnement={() => setScreen(ECRANS.ABONNEMENT)}
+              onBack={() => setScreen(ECRANS.AUJOURDHUI)}
             />
           )}
 

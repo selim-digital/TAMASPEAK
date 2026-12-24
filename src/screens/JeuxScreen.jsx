@@ -4,6 +4,7 @@ import { NB_FAITS } from '../data/faits.js'
 import { verrouActif } from '../lib/abonnement.js'
 import { Tabzimt } from '../components/jewels/Tabzimt.jsx'
 import { rem } from '../lib/rem.js'
+import { Icon } from '../components/Icon.jsx'
 
 /** Petit cadenas d'angle pour un jeu de la version payante. */
 function Cadenas() {
@@ -57,7 +58,7 @@ export function JeuxScreen({
     <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
       <div className="flex items-center gap-3 px-4 pt-8 pb-1">
         {/* No back arrow here: this screen is a tab root, the tab bar is its navigation. */}
-        <h2 className="text-subtitle font-extrabold">Jeux</h2>
+        <h2 className="text-subtitle font-extrabold">Jouer</h2>
         <span className="ml-auto text-caption font-bold text-ink-soft">{course.name}</span>
       </div>
 
@@ -66,11 +67,14 @@ export function JeuxScreen({
           Les mots des leçons, par un autre chemin — joue autant que tu veux.
         </p>
 
-        {/* Mémory */}
+        {/* Mémory — the game and, in the same card, the challenge that goes with it. They used to be
+            two cards each (seven on this screen); a challenge is a way of playing a game, not a
+            game of its own. */}
+        <div className="mt-3 rounded-2xl border-2 border-turquoise/40 bg-turquoise/5">
         <button
           type="button"
           onClick={onMemory}
-          className="mt-3 flex w-full items-center gap-3 rounded-2xl border-2 border-turquoise/40 bg-turquoise/5 px-3.5 py-3.5 text-left transition active:scale-[0.99]"
+          className="flex w-full items-center gap-3 px-3.5 py-3.5 text-left transition active:scale-[0.99]"
         >
           <span className="grid h-12 w-12 flex-none place-items-center rounded-xl bg-turquoise text-white" aria-hidden="true">
             {/* Deux cartes, l'une retournée (losange) */}
@@ -81,7 +85,7 @@ export function JeuxScreen({
             </svg>
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-small font-extrabold">Mémory</span>
+            <span className="block text-body font-extrabold leading-snug">Mémory</span>
             <span className="block text-caption leading-snug text-ink-soft">
               Associe tifinagh et images — les cartes s'écoutent aussi.
             </span>
@@ -99,26 +103,29 @@ export function JeuxScreen({
         <button
           type="button"
           onClick={onMemoryDuel}
-          className="mt-1.5 flex w-full items-center gap-2.5 rounded-xl border border-line bg-cream px-3.5 py-2.5 text-left transition active:scale-[0.99]"
+          className="flex min-h-11 w-full items-center gap-2.5 rounded-b-[0.875rem] border-t border-turquoise/30 bg-white/70 px-3.5 py-2 text-left transition active:bg-white"
         >
           <svg width="16" height="16" style={{ width: rem(16), height: rem(16) }} viewBox="0 0 24 24" fill="none" stroke="var(--color-turquoise-deep)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M13 19l6-6M16 22l3-3M19 16l3 3M5 2l6 6M2 5l3-3M8 5L5 8M14 8L8 14M21 3l-4.5 4.5M10.5 13.5L3 21" />
           </svg>
           <span className="min-w-0 flex-1">
-            <span className="block text-caption font-extrabold">Défier un ami au Mémory</span>
+            <span className="block text-small font-extrabold">Défier un ami au Mémory</span>
             <span className="block text-caption leading-snug text-ink-soft">
               Le même tapis sur vos deux téléphones — le moins de coups gagne.
             </span>
           </span>
+          <Icon name="chevron" size={16} className="text-ink-soft" />
         </button>
+        </div>
 
         {/* Mots croisés */}
+        <div className="relative mt-2.5 rounded-2xl border-2 border-coral/40 bg-coral/5">
+        {verrouille && <Cadenas />}
         <button
           type="button"
           onClick={ouvrir(onMots)}
-          className="relative mt-2.5 flex w-full items-center gap-3 rounded-2xl border-2 border-coral/40 bg-coral/5 px-3.5 py-3.5 text-left transition active:scale-[0.99]"
+          className="flex w-full items-center gap-3 px-3.5 py-3.5 text-left transition active:scale-[0.99]"
         >
-          {verrouille && <Cadenas />}
           <span className="grid h-12 w-12 flex-none place-items-center rounded-xl bg-coral text-white" aria-hidden="true">
             {/* Petite grille croisée */}
             <svg width="26" height="26" style={{ width: rem(26), height: rem(26) }} viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
@@ -130,7 +137,7 @@ export function JeuxScreen({
             </svg>
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-small font-extrabold">Mots croisés</span>
+            <span className="block text-body font-extrabold leading-snug">Mots croisés</span>
             <span className="block text-caption leading-snug text-ink-soft">
               Forme les mots avec la roue de lettres, remplis la grille.
             </span>
@@ -148,19 +155,21 @@ export function JeuxScreen({
         <button
           type="button"
           onClick={ouvrir(onMotsDuel)}
-          className="mt-1.5 flex w-full items-center gap-2.5 rounded-xl border border-line bg-cream px-3.5 py-2.5 text-left transition active:scale-[0.99]"
+          className="flex min-h-11 w-full items-center gap-2.5 rounded-b-[0.875rem] border-t border-coral/30 bg-white/70 px-3.5 py-2 text-left transition active:bg-white"
         >
           <svg width="16" height="16" style={{ width: rem(16), height: rem(16) }} viewBox="0 0 24 24" fill="none" stroke="var(--color-coral-dark)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="13" r="8" />
             <path d="M12 9v4l3 2M9 2h6" />
           </svg>
           <span className="min-w-0 flex-1">
-            <span className="block text-caption font-extrabold">Défier un ami aux mots croisés</span>
+            <span className="block text-small font-extrabold">Défier un ami aux mots croisés</span>
             <span className="block text-caption leading-snug text-ink-soft">
               La même grille sur vos deux téléphones — la plus vite remplie gagne.
             </span>
           </span>
+          <Icon name="chevron" size={16} className="text-ink-soft" />
         </button>
+        </div>
 
         {/* Le cercle : classement entre proches, palmarès par email. */}
         <button
@@ -177,7 +186,7 @@ export function JeuxScreen({
             </svg>
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-small font-extrabold">Le cercle</span>
+            <span className="block text-body font-extrabold leading-snug">Le cercle</span>
             <span className="block text-caption leading-snug text-ink-soft">
               Classement semaine · mois · année entre proches — le palmarès arrive par email.
             </span>
@@ -200,7 +209,7 @@ export function JeuxScreen({
             </svg>
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-small font-extrabold">À deux, un téléphone</span>
+            <span className="block text-body font-extrabold leading-snug">À deux, un téléphone</span>
             <span className="block text-caption leading-snug text-ink-soft">
               On alterne les tours — parfait entre parent et enfant.
             </span>
@@ -218,7 +227,7 @@ export function JeuxScreen({
             ⵣ
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-small font-extrabold">Quiz Tamazgha</span>
+            <span className="block text-body font-extrabold leading-snug">Quiz Tamazgha</span>
             <span className="block text-caption leading-snug text-ink-soft">
               Histoire, langue, culture — en solo ou à deux. Les réponses sont dans les cartes « Le savais-tu ? ».
             </span>

@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button } from '../components/Button.jsx'
 import { Avatar, AVATARS } from '../components/Avatar.jsx'
-import { Tabzimt } from '../components/jewels/Tabzimt.jsx'
 import { FlameIcon, StarIcon, GemIcon } from '../components/jewels/StatIcons.jsx'
 import { COURSES } from '../data/courses.js'
 import { globalStats, setIdentity } from '../lib/progress.js'
@@ -11,6 +9,7 @@ import { abonnementReel } from '../lib/abonnement.js'
 import { sfx, isSfxOn, setSfxOn } from '../lib/sfx.js'
 import { vibrationsPossibles, isVibrationsOn, setVibrationsOn, vibrer, MOTIFS } from '../lib/vibrations.js'
 import { Icon } from '../components/Icon.jsx'
+import { Ligne } from '../components/Ligne.jsx'
 import { rem } from '../lib/rem.js'
 
 function Tile({ icon, value, label }) {
@@ -204,12 +203,11 @@ export function ProfileScreen({
   abonnement,
   onFeedback,
   onPresentation,
+  onLanguages,
   onTrophees,
   onFamille,
-  onResetLang,
   onBack,
 }) {
-  const [resetEnCours, setResetEnCours] = useState(null) // langId en attente de confirmation
   const profile = store.profile || {}
   const [name, setName] = useState(profile.name || '')
   const [avatar, setAvatar] = useState(profile.avatar || 'akermus')
@@ -324,105 +322,28 @@ export function ProfileScreen({
           <Tile icon={<GemIcon size={20} />} value={stats.gems} label="Gemmes" />
         </div>
 
-        <div className="mt-6 mb-2 text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">
-          Mes langues ({stats.perLang.length})
-        </div>
-        {stats.perLang.length === 0 ? (
-          <p className="text-caption text-ink-soft">Commence une langue pour voir ta progression ici.</p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {stats.perLang.map((l) => (
-              <div key={l.course.id} className="flex items-center gap-2.5 rounded-2xl border border-line bg-cream px-3 py-2.5">
-                <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: l.course.accent }} />
-                <div className="flex-1">
-                  <div className="text-small font-extrabold">{l.course.name}</div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sand-2">
-                    <div
-                      className="h-full rounded-full transition-all duration-700"
-                      style={{ width: `${Math.round((l.done / l.total) * 100)}%`, background: l.course.accent }}
-                    />
-                  </div>
-                </div>
-                <div className="flex-none text-right">
-                  <div className="text-caption font-extrabold tabular-nums">{l.xp} XP</div>
-                  <div className="text-caption font-bold text-ink-soft tabular-nums">
-                    {l.done}/{l.total} leçons
-                  </div>
-                </div>
-                {l.medals > 0 && (
-                  <span className="flex flex-none items-center gap-0.5">
-                    <Tabzimt size={22} className="block" />
-                    <span className="text-caption font-extrabold text-ink-soft">×{l.medals}</span>
-                  </span>
-                )}
-                {/* Recommencer la langue — en deux temps, et c'est un vrai
-                    zéro : la remise est aussi poussée au serveur, sinon la
-                    fusion ressusciterait tout à la prochaine connexion. */}
-                {resetEnCours === l.course.id ? (
-                  <span className="flex flex-none gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setResetEnCours(null)}
-                      className="rounded-lg border border-line bg-cream px-1.5 py-1 text-caption font-extrabold text-ink-soft"
-                    >
-                      Garder
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onResetLang(l.course.id)
-                        setResetEnCours(null)
-                        sfx.click()
-                      }}
-                      className="rounded-lg bg-coral px-1.5 py-1 text-caption font-extrabold text-white"
-                    >
-                      À zéro
-                    </button>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setResetEnCours(l.course.id)}
-                    aria-label={`Recommencer ${l.course.name} depuis le début`}
-                    className="cible-44 flex-none text-small text-ink-soft"
-                  >
-                    ↺
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
         <LigneAbonnement etat={abonnement} onOuvrir={onAbonnement} />
 
-        <EmailPrefs />
-
-        {/* Refonte C : le hub « Moi » — trophées et famille y trouvent leur
-            porte, avec le réglage du son. */}
-        <div className="mt-5 flex gap-2">
-          <button
-            type="button"
-            onClick={onTrophees}
-            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-line bg-cream py-2.5 text-caption font-extrabold transition-transform active:scale-[0.98]"
-          >
-            <svg width="15" height="15" style={{ width: rem(15), height: rem(15) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6 4h12v4a6 6 0 0 1-12 0zM9 20h6M12 14v6" />
-            </svg>
-            Trophées
-          </button>
-          <button
-            type="button"
-            onClick={onFamille}
-            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-line bg-cream py-2.5 text-caption font-extrabold transition-transform active:scale-[0.98]"
-          >
-            <svg width="15" height="15" style={{ width: rem(15), height: rem(15) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 3.5 L20.5 12 L12 20.5 L3.5 12 Z" />
-              <circle cx="12" cy="12" r="2.6" />
-            </svg>
-            La famille
-          </button>
+        {/* The profile is a list of doors. The detail of each language (progress, starting over) is
+            one tap away, on the "Mes langues" screen. */}
+        <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-cream">
+          <Ligne icone="user" titre="Mon compte" detail="Sauvegarde en ligne" onClick={onAccount} />
+          <Ligne
+            icone="globe"
+            titre="Mes langues"
+            detail={
+              stats.perLang.length === 0
+                ? 'Commence une langue pour voir ta progression'
+                : stats.perLang.length === 1
+                  ? `${stats.perLang[0].course.name} · ${stats.perLang[0].done} / ${stats.perLang[0].total} leçons`
+                  : `${stats.perLang.length} langues en cours`
+            }
+            onClick={onLanguages}
+            dernier
+          />
         </div>
+
+        <EmailPrefs />
 
         {/* Game sounds and vibrations: two labelled switches. The sound one used to be a bare speaker
             icon, which said neither what it muted nor that the pronunciation was not concerned. */}
@@ -443,28 +364,18 @@ export function ProfileScreen({
           />
         )}
 
-        <div className="mt-3 flex flex-col gap-2">
-          <Button variant="primary" onClick={onDuel}>
-            Défier un ami
-          </Button>
-          <Button variant="neutral" onClick={share}>
-            Partager ma progression
-          </Button>
-          <Button variant="ghost" onClick={onFeedback}>
-            <Icon name="chat" size={18} className="mr-1.5 align-[-3px]" />Donner mon avis
-          </Button>
-          <Button variant="neutral" onClick={onAccount}>
-            Mon compte — sauvegarde en ligne
-          </Button>
+        <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-cream">
+          <Ligne icone="trophy" titre="Trophées et médaillons" onClick={onTrophees} />
+          <Ligne icone="users" titre="La famille" onClick={onFamille} />
+          <Ligne icone="target" titre="Défier un ami" onClick={onDuel} />
+          <Ligne icone="share" titre="Partager ma progression" onClick={share} />
+          <Ligne icone="chat" titre="Donner mon avis" onClick={onFeedback} />
+          <Ligne icone="book" titre="Revoir la présentation de l’app" onClick={onPresentation} dernier />
         </div>
 
         {flash && (
           <p className="animate-rise mt-3 text-center text-caption font-bold text-turquoise-deep">{flash}</p>
         )}
-
-        <button type="button" onClick={onPresentation} className="cible-44 mx-auto mt-4 block text-caption font-bold text-ink-soft underline">
-          Revoir la présentation de l’app
-        </button>
 
         <p className="mt-4 text-center text-caption leading-snug text-ink-soft">
           Ton profil vit sur cet appareil. Il n’est envoyé en ligne que si tu crées un compte —

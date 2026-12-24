@@ -85,6 +85,7 @@ export const ONGLET_PAR_ECRAN = {
   [ECRANS.AUJOURDHUI]: 'aujourdhui',
   [ECRANS.NOTIFS]: 'aujourdhui',
   [ECRANS.HISTOIRE]: 'aujourdhui',
+  [ECRANS.HISTOIRES]: 'aujourdhui',
   [ECRANS.TIFINAGH]: 'aujourdhui',
   [ECRANS.CHEMIN]: 'chemin',
   [ECRANS.JEUX]: 'jouer',

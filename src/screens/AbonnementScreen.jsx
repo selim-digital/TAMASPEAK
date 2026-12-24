@@ -57,23 +57,42 @@ function parPersonne(prix) {
   return `${euros} € par personne`
 }
 
-/** Une formule : son nom, son prix en entier, ce qu'elle ouvre. */
-function Formule({ plan, prix, avantages, vedette, mention, occupe, onPrendre }) {
+/**
+ * Une formule : son nom, son prix en entier, ce qu'elle ouvre.
+ *
+ * The two plans are a CHOICE (radio), followed by one button and the terms right under it. Each
+ * plan used to carry its own "Choisir" button, and the family plan was drawn as the favourite:
+ * the buyer now picks, reads what will be charged, then commits — in that order. The colour marks
+ * the plan that is chosen, not the one we would rather sell.
+ */
+function Formule({ plan, prix, avantages, choisie, mention, onChoisir }) {
   return (
     <div
-      className={`rounded-2xl border-2 p-3.5 ${
-        vedette ? 'border-turquoise bg-turquoise/5' : 'border-line bg-cream'
+      role="radio"
+      aria-checked={choisie}
+      tabIndex={0}
+      onClick={() => {
+        sfx.click()
+        onChoisir()
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onChoisir()
+        }
+      }}
+      className={`cursor-pointer rounded-2xl border-2 p-3.5 transition-colors ${
+        choisie ? 'border-turquoise bg-turquoise/5' : 'border-line bg-cream'
       }`}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-small font-extrabold">{plan.nom}</h3>
-        {/* A fact the buyer can check, in place of "Le plus pris": that claim was hard-coded,
-            not measured, and a sales screen must not say what it cannot show. */}
-        {mention && (
-          <span className="flex-none rounded-full bg-enamel-yellow/25 px-2 py-0.5 text-caption font-extrabold text-ink">
-            {mention}
-          </span>
-        )}
+      <div className="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className={`grid h-6 w-6 flex-none place-items-center rounded-full border-2 ${choisie ? 'border-action bg-action text-white' : 'border-ink-soft/50 bg-white'}`}
+        >
+          {choisie && <Icon name="check" size={14} stroke={3.2} />}
+        </span>
+        <h3 className="min-w-0 flex-1 text-body font-extrabold leading-snug">{plan.nom}</h3>
       </div>
       <p className="mt-0.5 text-caption leading-snug text-ink-soft">{plan.detail}</p>
       <div className="mt-2 flex items-baseline gap-1">
@@ -81,27 +100,20 @@ function Formule({ plan, prix, avantages, vedette, mention, occupe, onPrendre })
           {prix.prix}
         </span>
         <span className="text-caption font-bold text-ink-soft">par mois</span>
+        {/* A fact the buyer can check, in place of "Le plus pris": that claim was hard-coded,
+            not measured, and a sales screen must not say what it cannot show. It sits next to
+            the price it explains. */}
+        {mention && (
+          <span className="ml-auto flex-none self-center rounded-full bg-enamel-yellow/25 px-2 py-0.5 text-caption font-extrabold text-ink">
+            {mention}
+          </span>
+        )}
       </div>
       <ul className="mt-2.5 flex flex-col gap-1.5">
         {avantages.map((a) => (
           <Ligne key={a}>{a}</Ligne>
         ))}
       </ul>
-      <button
-        type="button"
-        disabled={occupe}
-        onClick={() => {
-          sfx.click()
-          onPrendre()
-        }}
-        className={`mt-3 min-h-11 w-full rounded-xl py-2.5 text-small font-extrabold transition-transform active:translate-y-[2px] disabled:opacity-60 ${
-          vedette
-            ? 'bg-action text-white shadow-[0_3px_0_var(--color-action-dark)]'
-            : 'bg-sand-2 text-ink shadow-[0_3px_0_var(--color-line)]'
-        }`}
-      >
-        {occupe ? '· · ·' : 'Choisir'}
-      </button>
     </div>
   )
 }
@@ -285,6 +297,9 @@ function Gestion({ etat, onChange }) {
 export function AbonnementScreen({ onBack, retour }) {
   const [etat, setEtat] = useState(undefined) // undefined = on regarde
   const [occupe, setOccupe] = useState(null) // le plan en cours d'achat
+  // The plan the buyer has picked. The cheaper one to begin with: nothing dearer is ever
+  // selected for them.
+  const [choix, setChoix] = useState('solo')
   const [erreur, setErreur] = useState(null)
 
   const recharger = () => etatAbonnement().then(setEtat)
@@ -385,13 +400,12 @@ export function AbonnementScreen({ onBack, retour }) {
 
             {/* Ici, `abonne` est faux : la boutique est forcément ouverte
                 (le serveur rend `abonne: true` quand elle ne l'est pas). */}
-            <div className="flex flex-col gap-2.5">
+            <div role="radiogroup" aria-label="Formule" className="flex flex-col gap-2.5">
                   <Formule
                     plan={PLANS.solo}
                     prix={t.solo}
-                    vedette={false}
-                    occupe={occupe === 'solo'}
-                    onPrendre={() => prendre('solo')}
+                    choisie={choix === 'solo'}
+                    onChoisir={() => setChoix('solo')}
                     avantages={[
                       'Les 5 cours, toutes les unités',
                       // Ne PAS écrire « le dictionnaire complet » : il ne
@@ -405,10 +419,9 @@ export function AbonnementScreen({ onBack, retour }) {
                   <Formule
                     plan={PLANS.famille}
                     prix={t.famille}
-                    vedette
+                    choisie={choix === 'famille'}
                     mention={parPersonne(t.famille)}
-                    occupe={occupe === 'famille'}
-                    onPrendre={() => prendre('famille')}
+                    onChoisir={() => setChoix('famille')}
                     avantages={[
                       `Tout du plan « une personne », pour ${FAMILLE_TAILLE} personnes`,
                       `${FAMILLE_INVITES} invitations à envoyer par WhatsApp`,
@@ -417,10 +430,18 @@ export function AbonnementScreen({ onBack, retour }) {
                   />
                 </div>
 
-                <p className="mt-3 text-center text-caption leading-relaxed text-ink-soft">
-                  {etat.essaiJours} jours d’essai gratuit, puis le montant indiqué, TTC, par mois.
+                {/* One button, and what it commits to right under it, with the price of the plan
+                    that is chosen — no "the amount shown" to go and look for. */}
+                <div className="mt-3.5">
+                  <Button variant="primary" disabled={!!occupe} onClick={() => prendre(choix)}>
+                    {occupe ? '· · ·' : etat.essaiJours ? `Essayer ${etat.essaiJours} jours gratuitement` : 'Continuer vers le paiement'}
+                  </Button>
+                </div>
+                <p className="mt-2.5 text-center text-small leading-snug text-ink">
+                  {etat.essaiJours ? `${etat.essaiJours} jours d’essai gratuit, puis ` : ''}
+                  <b>{t[choix].prix} par mois</b>, TTC — formule «&nbsp;{PLANS[choix].nom}&nbsp;».
                   <br />
-                  Résiliable à tout moment, en un clic, sans avoir à écrire à personne.
+                  <span className="text-ink-soft">Résiliable à tout moment, en un clic, sans avoir à écrire à personne.</span>
                 </p>
 
                 <div className="mt-4 rounded-2xl border border-line bg-sand px-3 py-2.5">

@@ -30,6 +30,7 @@ export const ECRANS = Object.freeze({
   MISSIONS: 'missions',
   TIFINAGH: 'tifinagh',
   HISTOIRE: 'histoire',
+  HISTOIRES: 'histoires',
   JEUX: 'jeux',
   MEMORY: 'memory',
   MOTS: 'motscroises',
