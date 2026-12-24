@@ -246,16 +246,19 @@ function VisuelDiapo({ id }) {
   }
 
   // 'navigation' : la vraie barre d'onglets, en miniature inerte.
+  // Each tab takes the room its label needs (`flex-auto`), and the bar the width of the slide.
+  // With five equal columns in a fixed 250px, the labels touched each other as soon as they
+  // reached the 12px floor: "Aujourd’huiCheminJouerCercle Moi".
   return (
-    <div className="mx-auto w-[250px] rounded-2xl border-2 border-ink/15 bg-white p-1.5 shadow-md">
-      <div className="flex">
+    <div className="mx-auto w-full max-w-[21rem] rounded-2xl border-2 border-ink/15 bg-white p-1.5 shadow-md">
+      <div className="flex gap-0.5">
         {ONGLETS.map((o, i) => (
           <span
             key={o.id}
-            className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 ${i === 0 ? 'bg-turquoise/10 text-turquoise-deep' : 'text-ink-soft'}`}
+            className={`flex flex-auto flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 ${i === 0 ? 'bg-turquoise/10 text-turquoise-deep' : 'text-ink-soft'}`}
           >
             <span className="grid h-5 scale-90 place-items-center">{o.icone}</span>
-            <span className={`text-caption ${i === 0 ? 'font-extrabold' : 'font-bold'}`}>{o.label}</span>
+            <span className={`whitespace-nowrap text-caption ${i === 0 ? 'font-extrabold' : 'font-bold'}`}>{o.label}</span>
           </span>
         ))}
       </div>
