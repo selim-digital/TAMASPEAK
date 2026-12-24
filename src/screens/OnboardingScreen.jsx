@@ -11,7 +11,7 @@ import { LAND_BY_ID } from '../data/journey.js'
 import { Tabzimt } from '../components/jewels/Tabzimt.jsx'
 import { YazMark } from '../components/Logo.jsx'
 import { ONGLETS } from '../components/TabBar.jsx'
-import { sfx, setSfxOn } from '../lib/sfx.js'
+import { sfx } from '../lib/sfx.js'
 import { Icon } from '../components/Icon.jsx'
 import { rem } from '../lib/rem.js'
 
@@ -29,31 +29,15 @@ import { rem } from '../lib/rem.js'
  * the account, and the account is required right after it):
  *
  *   • phase "avant"  — first launch: the presentation, then language and level, then the lesson.
- *   • phase "apres"  — after the first lesson and the account: game sounds, motivation, daily
- *                      goal, reminders, then the host family.
+ *   • phase "apres"  — after the first lesson and the account: motivation, daily goal,
+ *                      reminders, then the host family.
  *   • phase "langue" — a language added later: language, level (the rest is already known, and
  *                      the app has already been presented).
  */
 
-/**
- * Game sounds — asked, never assumed. Nothing is pre-selected, and until the learner answers no
- * game sound plays at all (see lib/sfx.js): some learners do not want them, and "without" is as
- * legitimate an answer as "with". The pronunciation of the words is a different thing and is
- * said to be so: it is the lesson itself.
- */
-const SONS_STEP = {
-  id: 'sons',
-  bubble:
-    'Bravo pour ta première leçon ! Quelques réglages, et on continue. Veux-tu les sons de jeu : un clic, une note quand tu réussis ? La prononciation des mots, elle, reste toujours là.',
-  options: [
-    { value: true, icone: 'sound', label: 'Avec les sons de jeu' },
-    { value: false, icone: 'soundOff', label: 'Sans les sons de jeu' },
-  ],
-}
-
 const REASON_STEP = {
   id: 'reason',
-  bubble: 'Dis-moi : pourquoi veux-tu apprendre cette langue ?',
+  bubble: 'Bravo pour ta première leçon ! Dis-moi : pourquoi veux-tu apprendre cette langue ?',
   options: [
     { value: 'racines', icone: 'sprout', label: 'Mes racines & ma famille' },
     { value: 'proches', icone: 'chat', label: 'Parler avec mes proches' },
@@ -358,7 +342,7 @@ export function OnboardingScreen({ phase = 'avant', presetLang = null, avecConta
   const steps =
     phase === 'apres'
       ? // The email opt-in needs an address to write to: without an account it is not asked.
-        [SONS_STEP, REASON_STEP, DAILY_STEP, ...(avecContact ? [CONTACT_STEP] : [])]
+        [REASON_STEP, DAILY_STEP, ...(avecContact ? [CONTACT_STEP] : [])]
       : [
           ...(presetLang ? [] : [{ id: 'lang', bubble: 'Azul ! Moi c’est Akermus. Quelle langue amazighe veux-tu apprendre ?' }]),
           levelStep(chosenLang ? findLanguage(chosenLang).name : 'cette langue'),
@@ -371,7 +355,6 @@ export function OnboardingScreen({ phase = 'avant', presetLang = null, avecConta
       reason: a.reason,
       dailyGoalXp: a.daily,
       contact: a.contact, // 'rappels' | 'tout' | 'non' — the email opt-in
-      sons: a.sons, // true | false — game sounds
     })
 
   // Only the "apres" phase runs past its last question: it ends on the host family.
@@ -381,8 +364,6 @@ export function OnboardingScreen({ phase = 'avant', presetLang = null, avecConta
 
   function next() {
     if (selected == null) return
-    // The sound choice applies at once: this very tap already follows it.
-    if (current.id === 'sons') setSfxOn(selected)
     sfx.click()
     const filled = { ...answers, [current.id]: selected }
     setAnswers(filled)

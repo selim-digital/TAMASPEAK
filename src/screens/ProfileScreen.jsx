@@ -9,6 +9,7 @@ import { shareText, profileShare } from '../lib/share.js'
 import { getEmailPrefs, setEmailPrefs } from '../lib/api.js'
 import { abonnementReel } from '../lib/abonnement.js'
 import { sfx, isSfxOn, setSfxOn } from '../lib/sfx.js'
+import { vibrationsPossibles, isVibrationsOn, setVibrationsOn, vibrer, MOTIFS } from '../lib/vibrations.js'
 import { Icon } from '../components/Icon.jsx'
 import { rem } from '../lib/rem.js'
 
@@ -169,6 +170,31 @@ function LigneAbonnement({ etat, onOuvrir }) {
   )
 }
 
+/** A labelled on/off row: what it controls, in words, and its state at a glance. */
+function Interrupteur({ actif, onChange, icone, titre, texte }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={actif}
+      onClick={onChange}
+      className="mt-2 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line bg-cream px-3.5 py-2 text-left"
+    >
+      <Icon name={icone} size={22} className={actif ? 'text-turquoise-deep' : 'text-ink-soft'} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-small font-extrabold">{titre}</span>
+        <span className="block text-caption leading-snug text-ink-soft">{texte}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        className={`relative h-7 w-12 flex-none rounded-full transition-colors ${actif ? 'bg-action' : 'bg-sand-2 shadow-[inset_0_0_0_1.5px_var(--color-line)]'}`}
+      >
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-[left] ${actif ? 'left-6' : 'left-1'}`} />
+      </span>
+    </button>
+  )
+}
+
 export function ProfileScreen({
   store,
   onSave,
@@ -199,6 +225,15 @@ export function ProfileScreen({
     // Kept in the profile too, so the choice follows the account to another device.
     onSave({ ...store, profile: { ...(store.profile || {}), sons: next } })
     if (next) sfx.click()
+  }
+  // Vibrations: their own switch, shown only on a device that can vibrate from a web page
+  // (Android; not iPhone or iPad — see lib/vibrations.js).
+  const [vibOn, setVibOn] = useState(isVibrationsOn)
+  function toggleVibrations() {
+    const next = !vibOn
+    setVibrationsOn(next)
+    setVibOn(next)
+    if (next) vibrer(MOTIFS.correct)
   }
 
   const stats = globalStats(store, COURSES)
@@ -389,27 +424,24 @@ export function ProfileScreen({
           </button>
         </div>
 
-        {/* Game sounds: a labelled switch. It used to be a bare speaker icon, which said neither
-            what it muted nor that the pronunciation of the words was not concerned. */}
-        <button
-          type="button"
-          role="switch"
-          aria-checked={soundOn}
-          onClick={toggleSound}
-          className="mt-2 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line bg-cream px-3.5 py-2 text-left"
-        >
-          <Icon name={soundOn ? 'sound' : 'soundOff'} size={22} className={soundOn ? 'text-turquoise-deep' : 'text-ink-soft'} />
-          <span className="min-w-0 flex-1">
-            <span className="block text-small font-extrabold">Sons de jeu</span>
-            <span className="block text-caption leading-snug text-ink-soft">Clics et notes de réussite. La prononciation des mots reste active.</span>
-          </span>
-          <span
-            aria-hidden="true"
-            className={`relative h-7 w-12 flex-none rounded-full transition-colors ${soundOn ? 'bg-action' : 'bg-sand-2 shadow-[inset_0_0_0_1.5px_var(--color-line)]'}`}
-          >
-            <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-[left] ${soundOn ? 'left-6' : 'left-1'}`} />
-          </span>
-        </button>
+        {/* Game sounds and vibrations: two labelled switches. The sound one used to be a bare speaker
+            icon, which said neither what it muted nor that the pronunciation was not concerned. */}
+        <Interrupteur
+          actif={soundOn}
+          onChange={toggleSound}
+          icone={soundOn ? 'sound' : 'soundOff'}
+          titre="Sons de jeu"
+          texte="Clics et notes de réussite. La prononciation des mots reste active."
+        />
+        {vibrationsPossibles() && (
+          <Interrupteur
+            actif={vibOn}
+            onChange={toggleVibrations}
+            icone="vibration"
+            titre="Vibrations"
+            texte="Une courte vibration aux bonnes réponses, aux erreurs et aux gains."
+          />
+        )}
 
         <div className="mt-3 flex flex-col gap-2">
           <Button variant="primary" onClick={onDuel}>

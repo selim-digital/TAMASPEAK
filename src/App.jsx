@@ -41,7 +41,7 @@ import {
   signOut,
 } from './lib/api.js'
 import { tableRase, suppressionDemandee } from './lib/tableRase.js'
-import { attendreChoixSfx, sfxChoisi, setSfxOn } from './lib/sfx.js'
+import { sfxChoisi, setSfxOn } from './lib/sfx.js'
 import { notifsServeur, rejoindreCercle, lireDefi, creerDefi, scorerDefi, mesDemandes, partieMemory } from './lib/distance.js'
 import { MemoryLiveScreen } from './screens/MemoryLiveScreen.jsx'
 import { CercleScreen } from './screens/CercleScreen.jsx'
@@ -536,13 +536,9 @@ export default function App() {
   // before the first lesson, after it, or a language added by someone who is already in.
   const phaseQuestions = hasProfile(store) ? 'langue' : aFiniUneLecon(store) && !pendingLang ? 'apres' : 'avant'
 
-  // Game sounds are a choice, asked after the first lesson with nothing pre-selected. Until then
-  // a learner who has not been asked hears none (see lib/sfx.js). The answer is kept in the
-  // profile, so it follows the account: a device that has no choice of its own takes it from
-  // there instead of starting to play sounds nobody asked for.
-  useEffect(() => {
-    if (!hasProfile(loadStore())) attendreChoixSfx()
-  }, [])
+  // Game sounds are on by default, with a switch in the profile. The learner's choice is kept in
+  // the profile, so it follows the account: a device that has no choice of its own takes it from
+  // there — someone who turned the sounds off does not hear them again on a new phone.
   const sonsDuCompte = store.profile?.sons
   useEffect(() => {
     if (typeof sonsDuCompte === 'boolean' && !sfxChoisi()) setSfxOn(sonsDuCompte)
@@ -601,7 +597,7 @@ export default function App() {
   /**
    * THE FIRST LAUNCH, since 24 Dec 2026: the first lesson comes BEFORE the account.
    *
-   *   welcome → presentation → language → level → first lesson → ACCOUNT (required) → sounds,
+   *   welcome → presentation → language → level → first lesson → ACCOUNT (required) →
    *   motivation, daily goal, reminders, host family → the app.
    *
    * Before: the account, then the presentation, five questions and the family, all ahead of the
@@ -703,9 +699,8 @@ export default function App() {
   }
 
   /** The questions asked AFTER the first lesson and the account. They create the profile. */
-  function finishQuestionsApres({ reason, dailyGoalXp, contact, sons }) {
-    setStore((s) => ({ ...s, profile: { ...(s.profile || {}), reason, dailyGoalXp, sons } }))
-    if (typeof sons === 'boolean') setSfxOn(sons)
+  function finishQuestionsApres({ reason, dailyGoalXp, contact }) {
+    setStore((s) => ({ ...s, profile: { ...(s.profile || {}), reason, dailyGoalXp } }))
     // The email opt-in chosen at "stay in touch" goes to the server — it is the switch the
     // reminder job reads. Sent in the background: a network failure does not block the entry.
     if (contact && contact !== 'non') {
