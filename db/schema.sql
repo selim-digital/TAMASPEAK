@@ -399,8 +399,10 @@ CREATE INDEX IF NOT EXISTS lexique_ordre ON lexique (lang, rang, terme);
 --
 -- L'audio dort en base64, plafonné (~500 Ko binaire) comme `demandes_audio` :
 -- quelques secondes de voix compressée pèsent 30 à 80 Ko. Même règle morale
--- que partout ailleurs dans ce projet — AUCUNE IA, AUCUNE reconstitution de
--- voix : on garde le fichier tel quel, attribué à son auteur et effaçable.
+-- que partout ailleurs dans ce projet : le fichier est gardé tel quel,
+-- attribué à son auteur et effaçable. UNE exception, décidée par Selim : la
+-- voix HOMME passe par le Voice Changer d'ElevenLabs (voir plus bas) — et
+-- l'original humain est conservé à côté, jamais écrasé.
 CREATE TABLE IF NOT EXISTS lexique_audio (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   lexique_id BIGINT NOT NULL REFERENCES lexique(id) ON DELETE CASCADE,
@@ -418,6 +420,35 @@ CREATE TABLE IF NOT EXISTS lexique_audio (
 -- Garder l'historique des prises ratées ne servirait personne.
 CREATE UNIQUE INDEX IF NOT EXISTS lexique_audio_unique
   ON lexique_audio (lexique_id, voix);
+
+-- ------------------------------------------------------------------
+-- ÉCOUTER AVANT DE PUBLIER, et la voix homme transformée.
+--
+-- Une prise n'atteint les élèves que VALIDÉE : quelqu'un l'a écoutée et
+-- l'a jugée juste. Toute nouvelle prise (ou nouvelle transformation)
+-- repart non validée — on ne publie jamais un son que personne n'a
+-- entendu. La validation EST la publication : la route publique
+-- (api/sync.js ?r=voix) ne lit que `valide`.
+--
+-- Voix homme : l'enregistrement humain dort dans `source_b64`, la version
+-- passée par ElevenLabs dans `audio_b64`. Garder l'original permet de
+-- changer de voix cible plus tard et de TOUT régénérer sans réenregistrer
+-- (`transforme_voix` dit avec quelle voix la prise a été produite). La
+-- transformation garde la prononciation de l'original : elle change le
+-- timbre, pas l'accent.
+-- ------------------------------------------------------------------
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS valide BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS valide_le TIMESTAMPTZ;
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS valide_par TEXT;
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS source_b64 TEXT;
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS source_type TEXT;
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS transforme_le TIMESTAMPTZ;
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS transforme_voix TEXT;
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS transfo_erreur TEXT;
+ALTER TABLE lexique_audio ADD COLUMN IF NOT EXISTS maj_le TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+-- L'index qui sert la route publique : elle ne lit QUE les prises validées.
+CREATE INDEX IF NOT EXISTS lexique_audio_valide ON lexique_audio (lexique_id) WHERE valide;
 
 -- ------------------------------------------------------------------
 -- LA PUBLICATION — le pont entre l'atelier et le dictionnaire en ligne.

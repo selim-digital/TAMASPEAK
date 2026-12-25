@@ -67,6 +67,15 @@ function AudioBadge({ mode }) {
         voix d’un locuteur
       </span>
     )
+  if (mode === 'ia')
+    return (
+      <span
+        className="rounded-full bg-sand-2 px-1.5 py-0.5 text-caption font-bold text-ink-soft"
+        title="Voix transformée par IA à partir d’un enregistrement humain"
+      >
+        voix transformée par IA
+      </span>
+    )
   if (mode === 'none')
     return (
       <span className="rounded-full bg-sand-2 px-1.5 py-0.5 text-caption font-bold text-ink-soft">
@@ -144,7 +153,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
 
   // Auto-lecture pour les exercices « écoute ».
   useEffect(() => {
-    if (ecoute) playWord(ex.word, lang).then(setAudioMode)
+    if (ecoute) playWord(ex.word, lang, ex.qui).then(setAudioMode)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index])
 
@@ -205,7 +214,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
   function handlePlay() {
     setPulse((p) => p + 1)
     // fr→kab : le mot affiché est français — on prononce la réponse amazighe.
-    playWord(motAmazigh, lang).then(setAudioMode)
+    playWord(motAmazigh, lang, ex.qui).then(setAudioMode)
   }
 
   function goNext() {
@@ -233,9 +242,9 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
       } else markWrong()
       setAnswered(true)
       // fr→kab : on fait entendre la bonne réponse en kabyle.
-      if (!ex.audio && ex.kind === 'fr-to-kab') playWord(ex.answer, lang).then(setAudioMode)
+      if (!ex.audio && ex.kind === 'fr-to-kab') playWord(ex.answer, lang, ex.qui).then(setAudioMode)
       // Production: what the learner has just built or written is said once checked.
-      if (isProduction) playWord(isEcrire ? ex.answer : ex.phrase, lang)
+      if (isProduction) playWord(isEcrire ? ex.answer : ex.phrase, lang, ex.qui)
       return
     }
     goNext()

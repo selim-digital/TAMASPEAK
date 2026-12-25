@@ -65,6 +65,19 @@ const pwa = VitePWA({
           expiration: { maxEntries: 400 },
         },
       },
+      {
+        // Les voix validées au backoffice (lib/voixServeur.js). Leur adresse
+        // change à chaque nouvelle prise (`t=`) : CacheFirst ne sert donc
+        // jamais une prise périmée, et le mot reste audible hors ligne.
+        urlPattern: ({ url }) => url.pathname === '/api/sync' && url.searchParams.get('r') === 'son',
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'tama-voix',
+          rangeRequests: true,
+          cacheableResponse: { statuses: [200] },
+          expiration: { maxEntries: 2000 },
+        },
+      },
     ],
     maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
   },

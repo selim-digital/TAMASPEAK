@@ -3,6 +3,8 @@
  *
  *   (défaut)         GET/POST/DELETE  la progression d'une personne — privée
  *   ?r=dictionnaire  GET              les corrections publiées — PUBLIQUES
+ *   ?r=voix          GET              la liste des voix validées — PUBLIQUE
+ *   ?r=son           GET              une voix validée, en binaire — PUBLIQUE
  *
  * Synchronisation de la progression : le serveur GARDE l'instantané, il ne le
  * comprend pas. La fusion max/union se fait côté client (src/lib/progress.js,
@@ -18,6 +20,7 @@
  */
 import { serverReady, notConfigured, sql, assurerSchema } from './_lib/db.js'
 import { sessionOf } from './_lib/auth.js'
+import { cleMot } from '../src/lib/slug.js'
 
 const MAX_STORE_BYTES = 256 * 1024 // un store réel fait ~10 Ko ; 256 Ko = déjà suspect
 
@@ -88,7 +91,96 @@ function envoyer(res, corps) {
   return res.status(200).json(corps)
 }
 
+/* ------------------------------------------------------------------ */
+/* ?r=voix / ?r=son — les voix enregistrées au backoffice, VALIDÉES.   */
+/*                                                                      */
+/* Valider une prise au backoffice suffit à la faire entendre : pas de  */
+/* fichier à télécharger, pas de déploiement. La liste dit quelles      */
+/* voix existent pour quel mot ; chaque son porte dans son adresse sa   */
+/* date de mise à jour (`t`), si bien qu'il se met en cache pour un an  */
+/* sans jamais servir une prise périmée — une nouvelle prise change     */
+/* l'adresse. Rien ne sort ici qui n'ait été écouté et validé.          */
+/* ------------------------------------------------------------------ */
+
+async function voixListe(res) {
+  const vide = { voix: [] }
+  // Une minute au bord : « publié dès validation » sans qu'une ouverture
+  // d'app coûte une invocation de fonction.
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=86400')
+  if (!serverReady()) return res.status(200).json(vide)
+  let lignes
+  try {
+    await assurerSchema()
+    lignes = await sql()`
+      SELECT a.lexique_id AS id, a.voix, a.maj_le, a.transforme_le IS NOT NULL AS ia,
+             l.lang, l.cle, l.terme, l.publie_terme
+      FROM lexique_audio a JOIN lexique l ON l.id = a.lexique_id
+      WHERE a.valide
+      LIMIT 20000`
+  } catch (e) {
+    console.error('[tama] voix publiées illisibles :', e?.message)
+    return res.status(200).json(vide)
+  }
+  const voix = []
+  for (const l of lignes) {
+    const t = new Date(l.maj_le).getTime()
+    // Le mot tel que l'app le joue (le terme du cours), et ses autres
+    // graphies connues : le dictionnaire en ligne peut afficher la forme
+    // corrigée, et elle doit sonner elle aussi.
+    const mots = new Set([l.cle, l.terme, l.publie_terme].filter(Boolean).map(cleMot))
+    for (const m of mots) voix.push({ l: l.lang, m, v: l.voix, i: Number(l.id), t, ia: !!l.ia })
+  }
+  return res.status(200).json({ voix })
+}
+
+const VOIX_PUBLIQUES = new Set(['femme', 'homme', 'fille', 'garcon'])
+const TYPES_SON = new Set([
+  'audio/webm', 'audio/webm;codecs=opus', 'audio/ogg', 'audio/ogg;codecs=opus', 'audio/mp4',
+  'audio/mpeg', 'audio/aac', 'audio/x-m4a', 'audio/wav', 'audio/x-wav',
+])
+
+async function son(req, res) {
+  const id = Number(req.query?.i)
+  const voix = VOIX_PUBLIQUES.has(req.query?.v) ? req.query.v : null
+  if (!Number.isInteger(id) || !voix) return res.status(400).json({ error: 'paramètres invalides' })
+  if (!serverReady()) return res.status(404).json({ error: 'introuvable' })
+  const [a] = await sql()`
+    SELECT audio_b64, audio_type FROM lexique_audio
+    WHERE lexique_id = ${id} AND voix = ${voix} AND valide`
+  if (!a?.audio_b64) {
+    res.setHeader('Cache-Control', 'no-store')
+    return res.status(404).json({ error: 'introuvable' })
+  }
+  const corps = Buffer.from(a.audio_b64, 'base64')
+  res.setHeader('Content-Type', TYPES_SON.has(a.audio_type) ? a.audio_type : 'audio/webm')
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  // L'adresse change à chaque nouvelle prise (`t`) : on peut garder un an.
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+  // Safari/iOS sonde les médias en `Range:` et exige un 206.
+  const plage = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers?.range || ''))
+  if (plage && (plage[1] || plage[2])) {
+    const total = corps.length
+    let debut = plage[1] ? Number(plage[1]) : total - Number(plage[2])
+    let fin = plage[1] && plage[2] ? Number(plage[2]) : total - 1
+    debut = Math.max(0, debut)
+    fin = Math.min(total - 1, fin)
+    if (debut > fin) {
+      res.setHeader('Content-Range', `bytes */${total}`)
+      return res.status(416).end()
+    }
+    res.setHeader('Accept-Ranges', 'bytes')
+    res.setHeader('Content-Range', `bytes ${debut}-${fin}/${total}`)
+    return res.status(206).send(corps.subarray(debut, fin + 1))
+  }
+  res.setHeader('Accept-Ranges', 'bytes')
+  return res.status(200).send(corps)
+}
+
 export default async function handler(req, res) {
+  if (req.query?.r === 'voix' || req.query?.r === 'son') {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'méthode non autorisée' })
+    return req.query.r === 'voix' ? voixListe(res) : son(req, res)
+  }
   if (req.query?.r === 'dictionnaire') {
     if (req.method !== 'GET') return res.status(405).json({ error: 'méthode non autorisée' })
     return dictionnaire(res)

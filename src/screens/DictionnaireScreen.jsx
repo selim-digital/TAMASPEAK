@@ -18,6 +18,7 @@ import { versLatin } from '../lib/translit.js'
 import { entreeDicoOuverte } from '../lib/abonnement.js'
 import { playWord } from '../lib/audio.js'
 import { hasVoice } from '../lib/speakerVoice.js'
+import { aVoixServeur } from '../lib/voixServeur.js'
 import { sfx } from '../lib/sfx.js'
 import { Icon } from '../components/Icon.jsx'
 import { rem } from '../lib/rem.js'
@@ -130,7 +131,9 @@ function Fiche({ e, onMot }) {
   // de locuteur rend audible n'importe quelle langue (voir lib/audio.js).
   // Un mot du lot étendu n'a pas de fichier attendu — sauf si un proche a
   // justement enregistré le sien, auquel cas il faut le faire entendre.
-  const sonore = e.enseigne ? e.audio && (e.lang === 'kab' || hasVoice(e.lang, e.mot)) : hasVoice(e.lang, e.mot)
+  const sonore =
+    aVoixServeur(e.lang, e.mot) ||
+    (e.enseigne ? e.audio && (e.lang === 'kab' || hasVoice(e.lang, e.mot)) : hasVoice(e.lang, e.mot))
 
   return (
     <>
@@ -185,6 +188,10 @@ function Fiche({ e, onMot }) {
       </div>
       {mode === 'none' ? (
         <div className="mt-1 text-caption font-semibold text-ink-soft">Pas encore d’enregistrement pour ce mot.</div>
+      ) : mode === 'ia' ? (
+        <div className="mt-1 text-caption font-semibold text-ink-soft">
+          Voix transformée par IA à partir d’un enregistrement humain.
+        </div>
       ) : null}
 
       <Bloc titre="Sens">

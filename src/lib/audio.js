@@ -3,8 +3,15 @@
  *
  * A word is spoken by a HUMAN VOICE or not at all (decision of Selim, 24 Dec 2026):
  *   1. the recording a speaker contributed on this device, if there is one;
- *   2. else the native recording `/audio/<slug>.mp3`;
- *   3. else nothing — the word is shown, and the screen says that no recording exists yet.
+ *   2. else a recording validated in the back office (`lib/voixServeur.js`), in the voice of
+ *      the character present in the exercise — femme, homme, fille, garçon;
+ *   3. else the native recording `/audio/<slug>.mp3`;
+ *   4. else nothing — the word is shown, and the screen says that no recording exists yet.
+ *
+ * One exception, decided by Selim (Dec 2026): the MAN's voice of step 2 is a human recording
+ * transformed by ElevenLabs' Voice Changer. It still starts from a human voice — the
+ * pronunciation is the speaker's — and the learner is told (mode 'ia'). That is not a licence
+ * for text-to-speech: no voice is ever generated from text.
  *
  * Until that day the app fell back on a synthetic voice (an espeak mp3, then the phone's own
  * speech synthesis), labelled "voix provisoire". It did not render the real Kabyle pronunciation,
@@ -17,6 +24,7 @@
 
 import { slug } from './slug.js'
 import { voiceUrl } from './speakerVoice.js'
+import { voixServeur } from './voixServeur.js'
 import { langueDeBase } from '../data/languages.js'
 
 export { slug }
@@ -105,9 +113,12 @@ function tryFile(url, mode, id) {
  * A request replaced by another one, or stopped, resolves to `null`: nothing was played, and the
  * caller has nothing to show for it.
  *
- * @returns {Promise<'contrib'|'file'|'none'|null>}
+ * `qui` is the character present in the exercise (exercise field `qui`): it picks which of the
+ * four back-office voices is heard. Without it, the default voice.
+ *
+ * @returns {Promise<'contrib'|'serveur'|'ia'|'file'|'none'|null>}
  */
-export async function playWord(word, lang) {
+export async function playWord(word, lang, qui) {
   stopWord()
   const id = lecture.id
   const annule = () => lecture.id !== id
@@ -117,6 +128,15 @@ export async function playWord(word, lang) {
     if (url) return await tryFile(url, 'contrib', id)
   } catch {
     /* no contribution for this word */
+  }
+  if (annule()) return null
+  const s = voixServeur(lang, word, qui)
+  if (s) {
+    try {
+      return await tryFile(s.url, s.ia ? 'ia' : 'serveur', id)
+    } catch {
+      /* not reachable (offline and never heard) — the historical file may be */
+    }
   }
   if (annule()) return null
   try {

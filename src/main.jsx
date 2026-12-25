@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 import { warmAudioCache } from './lib/audio.js'
+import { chargerVoixServeur, rechaufferVoixServeur } from './lib/voixServeur.js'
 
 // Installation PWA (Android/Chrome) : l'événement part TRÈS tôt, souvent
 // avant que React ne soit monté — on le capture ici et l'app le rejouera
@@ -15,6 +16,10 @@ window.addEventListener('beforeinstallprompt', (e) => {
   window.dispatchEvent(new CustomEvent('tama-installable'))
 })
 
+// Les voix validées au backoffice : la liste part tôt, pour que le premier
+// mot écouté ait déjà la bonne voix. Sans serveur (dev, singlefile), inerte.
+chargerVoixServeur()
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
@@ -24,5 +29,13 @@ createRoot(document.getElementById('root')).render(
 // PWA : réchauffe le cache audio quand le navigateur est au repos.
 if (import.meta.env.PROD) {
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2500))
-  window.addEventListener('load', () => idle(() => warmAudioCache()), { once: true })
+  window.addEventListener(
+    'load',
+    () =>
+      idle(() => {
+        warmAudioCache()
+        rechaufferVoixServeur()
+      }),
+    { once: true },
+  )
 }

@@ -7,6 +7,9 @@
  *   ?r=lexique    GET    le contenu à valider / à enregistrer (+ export CSV)
  *                 POST   ajouter une entrée · PATCH corriger · DELETE retirer
  *   ?r=voix       GET    relire un enregistrement · POST déposer · DELETE effacer
+ *                 PATCH  valider / retirer une prise (la publier chez les élèves)
+ *   ?r=transformer GET   la voix homme : réglage ElevenLabs et prises à transformer
+ *                 POST   transformer une prise (une par appel — la page boucle)
  *   ?r=contenu    GET    la synthèse du contenu — par cours : enseignés, dico
  *                        seul, emprunts, étymologies ; et ce qui attend une
  *                        décision. Calculée depuis src/data, sans SQL.
@@ -37,6 +40,7 @@ import {
   slug,
 } from './_lib/lexique.js'
 import { LANGUAGES } from '../src/data/languages.js'
+import { VOIX_TRANSFORMEES, configEleven, transformer } from './_lib/elevenlabs.js'
 
 /**
  * Le nom lisible d'un cours, résolu ICI et envoyé au tableau de bord.
@@ -268,8 +272,11 @@ async function lexiqueGet(req, res) {
   const lang = texte(req.query?.lang, 12)
   const statut = parmi(req.query?.statut, STATUTS_SET)
   const categorie = parmi(req.query?.categorie, CATEGORIES_SET)
-  // 'toute' = « il manque au moins une des quatre voix »
-  const manque = req.query?.manque === 'toute' ? 'toute' : parmi(req.query?.manque, VOIX_SET)
+  // 'toute' = « il manque au moins une des quatre voix » ;
+  // 'ecoute' = « une prise attend d'être écoutée et validée ».
+  const manque = ['toute', 'ecoute'].includes(req.query?.manque)
+    ? req.query.manque
+    : parmi(req.query?.manque, VOIX_SET)
   const q = texte(req.query?.q, 60)
   const motif = q ? `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%` : null
 
@@ -288,7 +295,10 @@ async function lexiqueGet(req, res) {
            COALESCE(
              json_agg(json_build_object(
                'voix', a.voix, 'locuteur', a.locuteur,
-               'type', a.audio_type, 'at', a.created_at
+               'type', a.audio_type, 'at', a.created_at,
+               'valide', a.valide, 'original', a.source_b64 IS NOT NULL,
+               'transforme', a.transforme_le IS NOT NULL,
+               'transformeVoix', a.transforme_voix, 'erreur', a.transfo_erreur
              ) ORDER BY a.voix) FILTER (WHERE a.id IS NOT NULL),
              '[]'
            ) AS voix
@@ -302,7 +312,10 @@ async function lexiqueGet(req, res) {
       AND (${manque}::text IS NULL
            OR (${manque} = 'toute'
                AND (SELECT COUNT(*) FROM lexique_audio m WHERE m.lexique_id = l.id) < 4)
-           OR (${manque} <> 'toute'
+           OR (${manque} = 'ecoute'
+               AND EXISTS (SELECT 1 FROM lexique_audio m
+                           WHERE m.lexique_id = l.id AND NOT m.valide))
+           OR (${manque} NOT IN ('toute', 'ecoute')
                AND NOT EXISTS (SELECT 1 FROM lexique_audio m
                                WHERE m.lexique_id = l.id AND m.voix = ${manque})))
     GROUP BY l.id
@@ -337,7 +350,8 @@ async function lexiqueGet(req, res) {
     FROM lexique WHERE (${lang}::text IS NULL OR lang = ${lang})`
 
   const parVoix = await sql()`
-    SELECT a.voix, COUNT(*)::int AS n
+    SELECT a.voix, COUNT(*)::int AS n,
+           COUNT(*) FILTER (WHERE a.valide)::int AS en_ligne
     FROM lexique_audio a JOIN lexique l ON l.id = a.lexique_id
     WHERE (${lang}::text IS NULL OR l.lang = ${lang})
     GROUP BY a.voix`
@@ -353,6 +367,8 @@ async function lexiqueGet(req, res) {
       ...compte,
       completes: completes.n,
       parVoix: Object.fromEntries(parVoix.map((r) => [r.voix, r.n])),
+      enLigneParVoix: Object.fromEntries(parVoix.map((r) => [r.voix, r.en_ligne])),
+      aEcouter: parVoix.reduce((t, r) => t + r.n - r.en_ligne, 0),
     },
     // D'où vient ce qu'on relit : `dictionnaire` quand src/data/dictionnaire.js
     // est là, `cours` sinon. Affiché en clair — relire sans savoir quelle
@@ -567,9 +583,12 @@ async function lexique(req, res, session) {
 /* ------------------------------------------------------------------ */
 /* ?r=voix — les quatre enregistrements d'une entrée.                   */
 /*                                                                      */
-/* Aucune IA, aucune synthèse, aucune notation : on garde le fichier tel */
-/* quel, attribué à qui a prêté sa voix, et effaçable d'un clic. C'est   */
-/* la même règle que src/lib/speakerVoice.js, et elle ne se négocie pas. */
+/* Aucune synthèse, aucune notation : on garde le fichier tel quel,      */
+/* attribué à qui a prêté sa voix, et effaçable d'un clic. UNE exception, */
+/* décidée par Selim : la voix HOMME passe par le Voice Changer           */
+/* d'ElevenLabs (api/_lib/elevenlabs.js) — l'original humain est gardé à  */
+/* côté, et l'app le dit à l'élève. Rien n'atteint les élèves sans avoir  */
+/* été écouté et validé ici.                                             */
 /* ------------------------------------------------------------------ */
 
 /** Relire une prise — renvoyée en binaire pour que <audio src> suffise. */
@@ -577,17 +596,21 @@ async function voixGet(req, res) {
   const id = Number(req.query?.id)
   const voix = parmi(req.query?.voix, VOIX_SET)
   if (!Number.isInteger(id) || !voix) return res.status(400).json({ error: 'id ou voix invalide' })
+  // ?original=1 : l'enregistrement humain d'une voix transformée.
+  const original = req.query?.original === '1'
   const [a] = await sql()`
-    SELECT audio_b64, audio_type FROM lexique_audio
+    SELECT audio_b64, audio_type, source_b64, source_type FROM lexique_audio
     WHERE lexique_id = ${id} AND voix = ${voix}`
-  if (!a?.audio_b64) return res.status(404).json({ error: 'enregistrement introuvable' })
+  const b64 = original ? a?.source_b64 || a?.audio_b64 : a?.audio_b64
+  const type = original && a?.source_b64 ? a.source_type : a?.audio_type
+  if (!b64) return res.status(404).json({ error: 'enregistrement introuvable' })
   // Le type a été validé À L'ÉCRITURE contre une liste blanche ; on ne renvoie
   // donc jamais ici un en-tête choisi par un client.
-  res.setHeader('Content-Type', TYPES_AUDIO.has(a.audio_type) ? a.audio_type : 'audio/webm')
+  res.setHeader('Content-Type', TYPES_AUDIO.has(type) ? type : 'audio/webm')
   res.setHeader('Content-Disposition', 'inline')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Cache-Control', 'private, no-store')
-  return res.status(200).send(Buffer.from(a.audio_b64, 'base64'))
+  return res.status(200).send(Buffer.from(b64, 'base64'))
 }
 
 /** Déposer une prise (micro du navigateur ou fichier reçu) — remplace. */
@@ -605,16 +628,101 @@ async function voixPost(req, res, session) {
   const [existe] = await sql()`SELECT id FROM lexique WHERE id = ${id}`
   if (!existe) return res.status(404).json({ error: 'entrée introuvable' })
 
+  // Une nouvelle prise repart TOUJOURS non validée : personne ne l'a encore
+  // écoutée, elle ne part donc chez personne.
   await sql()`
-    INSERT INTO lexique_audio (lexique_id, voix, audio_b64, audio_type, locuteur, depose_par)
-    VALUES (${id}, ${voix}, ${audio}, ${type}, ${texte(req.body?.locuteur, 80)}, ${session.user.email})
+    INSERT INTO lexique_audio (lexique_id, voix, audio_b64, audio_type, locuteur, depose_par,
+                               source_b64, source_type, valide, maj_le)
+    VALUES (${id}, ${voix}, ${audio}, ${type}, ${texte(req.body?.locuteur, 80)}, ${session.user.email},
+            ${VOIX_TRANSFORMEES.has(voix) ? audio : null},
+            ${VOIX_TRANSFORMEES.has(voix) ? type : null}, FALSE, NOW())
     ON CONFLICT (lexique_id, voix) DO UPDATE SET
-      audio_b64  = EXCLUDED.audio_b64,
-      audio_type = EXCLUDED.audio_type,
-      locuteur   = EXCLUDED.locuteur,
-      depose_par = EXCLUDED.depose_par,
-      created_at = NOW()`
+      audio_b64       = EXCLUDED.audio_b64,
+      audio_type      = EXCLUDED.audio_type,
+      locuteur        = EXCLUDED.locuteur,
+      depose_par      = EXCLUDED.depose_par,
+      source_b64      = EXCLUDED.source_b64,
+      source_type     = EXCLUDED.source_type,
+      transforme_le   = NULL,
+      transforme_voix = NULL,
+      transfo_erreur  = NULL,
+      valide          = FALSE,
+      valide_le       = NULL,
+      valide_par      = NULL,
+      maj_le          = NOW(),
+      created_at      = NOW()`
+
+  // La voix homme part aussitôt chez ElevenLabs. Un échec ne perd rien :
+  // l'original est en base, la prise est marquée « à transformer » et le
+  // backoffice propose de relancer.
+  if (VOIX_TRANSFORMEES.has(voix) && configEleven().pret) {
+    const t = await transformerPrise(id, voix)
+    return res.status(200).json({ ok: true, ...t })
+  }
   return res.status(200).json({ ok: true })
+}
+
+/**
+ * Transforme UNE prise depuis son original, et range le résultat. Une
+ * prise déposée avant l'arrivée d'ElevenLabs n'a pas encore d'original :
+ * son son actuel le devient (on ne perd jamais la voix humaine).
+ */
+async function transformerPrise(id, voix) {
+  const [a] = await sql()`
+    SELECT audio_b64, audio_type, source_b64, source_type FROM lexique_audio
+    WHERE lexique_id = ${id} AND voix = ${voix}`
+  if (!a) return { transforme: false, erreur: 'prise introuvable' }
+  const srcB64 = a.source_b64 || a.audio_b64
+  const srcType = a.source_b64 ? a.source_type : a.audio_type
+  const { voix: cible } = configEleven()
+  try {
+    const out = await transformer(srcB64, srcType)
+    if (out.b64.length > 800000) throw new Error('le son transformé dépasse la taille permise')
+    await sql()`
+      UPDATE lexique_audio SET
+        source_b64 = ${srcB64}, source_type = ${srcType},
+        audio_b64 = ${out.b64}, audio_type = ${out.type},
+        transforme_le = NOW(), transforme_voix = ${cible}, transfo_erreur = NULL,
+        valide = FALSE, valide_le = NULL, valide_par = NULL, maj_le = NOW()
+      WHERE lexique_id = ${id} AND voix = ${voix}`
+    return { transforme: true, erreur: null }
+  } catch (e) {
+    const erreur = String(e?.message || e).slice(0, 400)
+    await sql()`
+      UPDATE lexique_audio SET
+        source_b64 = ${srcB64}, source_type = ${srcType}, transfo_erreur = ${erreur}
+      WHERE lexique_id = ${id} AND voix = ${voix}`
+    return { transforme: false, erreur }
+  }
+}
+
+/**
+ * Valider (ou retirer) une prise. Valider, c'est PUBLIER : l'app la joue
+ * dans la minute. Une voix homme non transformée ne se valide pas tant
+ * qu'ElevenLabs est configuré — sinon l'élève entendrait l'original par
+ * accident, alors que la décision est de lui faire entendre la voix cible.
+ */
+async function voixPatch(req, res, session) {
+  const id = Number(req.body?.id)
+  const voix = parmi(req.body?.voix, VOIX_SET)
+  const valide = req.body?.valide === true
+  if (!Number.isInteger(id) || !voix) return res.status(400).json({ error: 'id ou voix invalide' })
+  const [a] = await sql()`
+    SELECT transforme_le, transforme_voix FROM lexique_audio
+    WHERE lexique_id = ${id} AND voix = ${voix}`
+  if (!a) return res.status(404).json({ error: 'prise introuvable' })
+  const cfg = configEleven()
+  if (valide && VOIX_TRANSFORMEES.has(voix) && cfg.pret &&
+      (!a.transforme_le || a.transforme_voix !== cfg.voix))
+    return res.status(409).json({ error: 'prise pas encore transformée avec la voix actuelle — transforme-la d’abord' })
+  await sql()`
+    UPDATE lexique_audio SET
+      valide = ${valide},
+      valide_le = ${valide ? new Date().toISOString() : null},
+      valide_par = ${valide ? session.user.email : null},
+      maj_le = NOW()
+    WHERE lexique_id = ${id} AND voix = ${voix}`
+  return res.status(200).json({ ok: true, valide })
 }
 
 async function voixDelete(req, res) {
@@ -629,6 +737,48 @@ async function voixRoute(req, res, session) {
   if (req.method === 'GET') return voixGet(req, res)
   if (req.method === 'POST') return voixPost(req, res, session)
   if (req.method === 'DELETE') return voixDelete(req, res)
+  if (req.method === 'PATCH') return voixPatch(req, res, session)
+  return res.status(405).json({ error: 'méthode non autorisée' })
+}
+
+/**
+ * ?r=transformer — la voix homme.
+ *   GET   l'état : ElevenLabs est-il réglé, avec quelle voix, et quelles
+ *         prises attendent (jamais transformées, ou transformées avec une
+ *         AUTRE voix que l'actuelle : changer de voix régénère tout).
+ *   POST  { id } — transformer UNE prise. Une par appel, à dessein : une
+ *         transformation prend quelques secondes, et cent dans un seul
+ *         appel dépasseraient le délai d'une fonction. La page boucle.
+ */
+async function transformerRoute(req, res) {
+  const cfg = configEleven()
+  if (req.method === 'GET') {
+    const lang = texte(req.query?.lang, 12)
+    const aFaire = await sql()`
+      SELECT a.lexique_id AS id, a.voix, l.terme, l.lang
+      FROM lexique_audio a JOIN lexique l ON l.id = a.lexique_id
+      WHERE a.voix = ANY(${[...VOIX_TRANSFORMEES]}::text[])
+        AND (${lang}::text IS NULL OR l.lang = ${lang})
+        AND (a.transforme_le IS NULL OR a.transforme_voix IS DISTINCT FROM ${cfg.voix || null})
+      ORDER BY l.lang, l.rang, l.terme
+      LIMIT 2000`
+    return res.status(200).json({
+      pret: cfg.pret,
+      // L'identifiant de voix n'est pas un secret (il figure dans la
+      // bibliothèque publique d'ElevenLabs) ; la clé, si — elle ne sort pas.
+      voix: cfg.voix || null,
+      modele: cfg.modele,
+      aFaire,
+    })
+  }
+  if (req.method === 'POST') {
+    if (!cfg.pret) return res.status(503).json({ error: 'ElevenLabs n’est pas configuré (ELEVENLABS_API_KEY, ELEVENLABS_VOICE_HOMME).' })
+    const id = Number(req.body?.id)
+    const voix = parmi(req.body?.voix || 'homme', VOIX_SET)
+    if (!Number.isInteger(id) || !voix || !VOIX_TRANSFORMEES.has(voix))
+      return res.status(400).json({ error: 'id ou voix invalide' })
+    return res.status(200).json(await transformerPrise(id, voix))
+  }
   return res.status(405).json({ error: 'méthode non autorisée' })
 }
 
@@ -657,13 +807,14 @@ export default async function handler(req, res) {
     if (req.method !== 'GET') return res.status(405).json({ error: 'méthode non autorisée' })
     return contenu(res)
   }
-  if (r === 'lexique' || r === 'voix' || r === 'publier') {
+  if (r === 'lexique' || r === 'voix' || r === 'publier' || r === 'transformer') {
     // Les tables de l'atelier sont les dernières arrivées du schéma : sur une
     // base installée avant le backoffice de contenu, elles n'existent pas
     // encore. Même filet que pour les abonnements.
     await assurerSchema()
     if (r === 'lexique') return lexique(req, res, session)
     if (r === 'voix') return voixRoute(req, res, session)
+    if (r === 'transformer') return transformerRoute(req, res)
     return publier(req, res, session)
   }
 
