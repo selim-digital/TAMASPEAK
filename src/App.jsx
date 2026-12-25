@@ -477,7 +477,10 @@ export default function App() {
       const cible = e.state?.ecran
       if (!cible) return
       const ici = screenRef.current
-      const enLecon = ici === ECRANS.LECON || ici === ECRANS.DEFI || (ici === ECRANS.DUEL && !duelRef.current?.jeu)
+      // A duel of questions is played on the lesson screen. It has no `jeu` when started here, and
+      // 'quiz' when it comes from a link (decodeDuel): name the two other games, as the render does.
+      const duelDeQuestions = ici === ECRANS.DUEL && !['memory', 'mots'].includes(duelRef.current?.jeu)
+      const enLecon = ici === ECRANS.LECON || ici === ECRANS.DEFI || duelDeQuestions
       if (enLecon) {
         window.history.pushState({ ecran: ici, de: cible }, '')
         setSortieDemandee((n) => n + 1)
