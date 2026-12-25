@@ -8,6 +8,7 @@ import { XP_RECIT, XP_HISTOIRE } from '../data/economy.js'
 import { LAND_BY_ID } from '../data/journey.js'
 import { recordRecit, recitLu, recitsLus, recordHistoire, histoireLue } from '../lib/progress.js'
 import { Histoire, HistoiresOnglet } from './HistoiresScreen.jsx'
+import { makeSeed, ordreDesChoix } from '../lib/challenge.js'
 import { sfx } from '../lib/sfx.js'
 import { Icon } from '../components/Icon.jsx'
 
@@ -24,6 +25,9 @@ function Recit({ recit, deja, onFini, onFermer }) {
   const [choisi, setChoisi] = useState(null)
   const [repondu, setRepondu] = useState(false)
   const hautRef = useRef(null)
+  // One order per reading: it holds while the learner tries again after a mistake.
+  const [graine] = useState(makeSeed)
+  const choix = ordreDesChoix(recit.question.choices, `${graine}:${recit.id}`)
 
   useEffect(() => {
     hautRef.current?.scrollTo?.({ top: 0 })
@@ -70,7 +74,7 @@ function Recit({ recit, deja, onFini, onFermer }) {
         <div className="mt-6 rounded-2xl border-2 border-line bg-sand px-3.5 py-3">
           <h3 className="text-small font-extrabold">{recit.question.prompt}</h3>
           <div className="mt-2.5 flex flex-col gap-2">
-            {recit.question.choices.map((c, i) => (
+            {choix.map((c, i) => (
               <ExerciseChoice
                 key={c}
                 letter={LETTERS[i]}

@@ -1188,6 +1188,8 @@ export default function App() {
           {screen === ECRANS.DUEL && duelCourse && duel.jeu !== 'memory' && duel.jeu !== 'mots' && (
             <LessonScreen
               exercises={seededPick(duelCourse.challengePool(), duel.size, duel.seed)}
+              // Same seed on both phones: same questions, and the choices in the same order.
+              graine={duel.seed}
               lang={duelCourse.id}
               onExit={() => setScreen(ECRANS.CHEMIN)}
               onFinish={finishDuel}

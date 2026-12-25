@@ -539,6 +539,10 @@ public/admin.html    le backoffice, en HTML nu, hors du bundle des élèves
 - **Aucun backend.** Toute la progression vit dans `localStorage`. Le défi entre
   amis transporte une *graine* dans le lien : les deux joueurs tirent les mêmes
   questions du même cours, sans serveur ni compte.
+- **L'ordre des réponses est mélangé à l'affichage**, jamais dans les données
+  (`ordreDesChoix`, `lib/challenge.js`) : la bonne réponse y est presque toujours
+  écrite en premier. Dans un duel, l'ordre vient de la graine partagée : les deux
+  téléphones montrent la même chose.
 - **Pas de photo, pas de compte, pas de pistage.** Les avatars sont les
   personnages de l'app ; le partage passe par la feuille de partage du système.
 - **Règle d'illustration** : les mascottes n'ont jamais d'yeux — l'émotion passe

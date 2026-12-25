@@ -3,7 +3,7 @@ import { Avatar, AVATARS } from '../components/Avatar.jsx'
 import { ExerciseChoice } from '../components/ExerciseChoice.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { Scene } from '../components/illustrations/Scenes.jsx'
-import { seededPick, makeSeed } from '../lib/challenge.js'
+import { seededPick, makeSeed, ordreDesChoix } from '../lib/challenge.js'
 import { DUO_TOURS as TOURS } from '../data/economy.js'
 import { playWord } from '../lib/audio.js'
 import { sfx } from '../lib/sfx.js'
@@ -87,7 +87,11 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
 
   function lancer() {
     const pool = course.challengePool()
-    setExercices(seededPick(pool, TOURS, makeSeed()))
+    const graine = makeSeed()
+    // The order of the choices is settled here, once per game: "Rejouer" draws a new one.
+    setExercices(
+      seededPick(pool, TOURS, graine).map((e, i) => ({ ...e, choices: ordreDesChoix(e.choices, `${graine}:choix:${i}`) })),
+    )
     setJoueurs((j) => j.map((p) => ({ ...p, score: 0 })))
     setIndex(0)
     setChoisi(null)
