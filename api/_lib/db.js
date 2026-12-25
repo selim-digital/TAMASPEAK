@@ -55,7 +55,7 @@ export async function assurerSchema() {
     await sql()`SELECT 1 FROM abonnements LIMIT 0`
     await sql()`SELECT 1 FROM famille_membres LIMIT 0`
     await sql()`SELECT publie_le FROM lexique LIMIT 0`
-    await sql()`SELECT 1 FROM lexique_audio LIMIT 0`
+    await sql()`SELECT transforme_voix FROM lexique_audio LIMIT 0`
     schemaVerifie = true
     return
   } catch {

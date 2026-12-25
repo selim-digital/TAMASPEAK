@@ -162,6 +162,22 @@
   .mini[disabled] { opacity: .4; cursor: default; }
   @keyframes pulse { 50% { opacity: .5; } }
   .mini input[type="file"] { display: none; }
+  .mini.ok { background: var(--vert); border-color: var(--vert); color: #fff; }
+  .mini.attente { background: rgba(240,180,41,.2); border-color: rgba(240,180,41,.55); color: #8a6300; }
+
+  /* Le mode séance — un mot à la fois, en grand, pensé pour le téléphone. */
+  .seance { max-width: 640px; margin: 0 auto; }
+  .seance .carte-mot { background: var(--cream); border: 1px solid var(--line); border-radius: 22px;
+                       padding: 26px 20px; text-align: center; margin: 12px 0; }
+  .seance .carte-mot .mot { font-size: 38px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+  .seance .carte-mot .sens { font-size: 16px; color: var(--ink-soft); margin-top: 6px; }
+  .seance .carte-mot .ou { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .seance .gros { display: grid; gap: 8px; }
+  .seance .gros .bouton { font-size: 16px; padding: 14px; border-radius: 14px; text-align: center; }
+  .seance .gros .bouton.rec { background: var(--coral); border-color: var(--coral); color: #fff; animation: pulse 1s infinite; }
+  .seance .rangee { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .seance .rangee .bouton { flex: 1 1 140px; text-align: center; }
+  .seance .etat { text-align: center; font-size: 13px; font-weight: 800; min-height: 22px; margin: 6px 0; }
 
   /* Une entrée à valider — assez grande pour qu'on la lise vraiment. */
   .entree { background: var(--cream); border: 1px solid var(--line); border-radius: 16px;
@@ -679,6 +695,7 @@ function filtres({ champs, refaire, redessiner, apres }) {
         [
           ['', 'Toutes les entrées'],
           ['toute', 'Où il manque une voix'],
+          ['ecoute', 'Prises à écouter et valider'],
           ...VOIX.map((v) => [v.id, `Sans voix ${v.label.toLowerCase()}`]),
         ],
         (v) => ((LEX.manque = v), refaire()),
@@ -766,6 +783,64 @@ async function demarrerPrise() {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Prises : déposer, transformer (voix homme), valider                 */
+/* ------------------------------------------------------------------ */
+
+/** Une adresse qui contourne le cache du navigateur — après une nouvelle prise. */
+const adresseFraiche = (route, params) => adresse(route, { ...params, _: String(Date.now()) })
+
+/** La voix homme attend-elle ElevenLabs (jamais transformée, ou avec une autre voix) ? */
+const aTransformer = (a) =>
+  a?.voix === 'homme' && !!LEX.eleven?.pret &&
+  (!a.transforme || (a.transformeVoix && a.transformeVoix !== LEX.eleven.voix))
+
+/** Dépose une prise et met l'entrée à jour. La voix homme revient transformée. */
+async function deposerPrise(e, voixId, b64, type) {
+  const r = await ecrire('voix', 'POST', { id: e.id, voix: voixId, audio: b64, type, locuteur: LEX.locuteur })
+  const a = {
+    voix: voixId,
+    locuteur: LEX.locuteur,
+    type,
+    at: new Date().toISOString(),
+    valide: false,
+    original: voixId === 'homme',
+    transforme: !!r.transforme,
+    transformeVoix: r.transforme ? LEX.eleven?.voix || null : null,
+    erreur: r.erreur || null,
+  }
+  e.voix = [...(e.voix || []).filter((v) => v.voix !== voixId), a]
+  if (r.erreur) signaler(`Enregistrée, mais pas transformée : ${r.erreur}`)
+  return a
+}
+
+async function transformerUne(e, a) {
+  try {
+    const r = await ecrire('transformer', 'POST', { id: e.id, voix: a.voix })
+    a.erreur = r.erreur || null
+    if (r.transforme) {
+      Object.assign(a, { transforme: true, original: true, transformeVoix: LEX.eleven?.voix || null, valide: false })
+    }
+    if (r.erreur) signaler(r.erreur)
+    return r
+  } catch (err) {
+    signaler(err.message)
+    return { transforme: false, erreur: err.message }
+  }
+}
+
+async function validerPrise(e, a, valide) {
+  try {
+    await ecrire('voix', 'PATCH', { id: e.id, voix: a.voix, valide })
+    a.valide = valide
+    signaler(valide ? `« ${e.terme} » — en ligne.` : `« ${e.terme} » — retirée des élèves.`, valide)
+    return true
+  } catch (err) {
+    signaler(err.message)
+    return false
+  }
+}
+
 /**
  * Une case de voix : soit la prise existe (on l'écoute, on la télécharge, on
  * l'efface), soit elle manque (on enregistre au micro, ou on dépose le vocal
@@ -776,17 +851,7 @@ function celluleVoix(e, voixId, quandChange) {
   const laPrise = () => (e.voix || []).find((v) => v.voix === voixId) || null
 
   const poser = async (b64, type) => {
-    await ecrire('voix', 'POST', {
-      id: e.id,
-      voix: voixId,
-      audio: b64,
-      type,
-      locuteur: LEX.locuteur,
-    })
-    e.voix = [
-      ...(e.voix || []).filter((v) => v.voix !== voixId),
-      { voix: voixId, locuteur: LEX.locuteur, type, at: new Date().toISOString() },
-    ]
+    await deposerPrise(e, voixId, b64, type)
     rendre()
     quandChange?.()
   }
@@ -861,11 +926,41 @@ function celluleVoix(e, voixId, quandChange) {
           'button',
           {
             class: 'mini plein',
-            title: `Écouter — ${a.locuteur || 'locuteur non nommé'}`,
-            onclick: () => jouer(url),
+            title: `Écouter${a.transforme ? ' la voix transformée' : ''} — ${a.locuteur || 'locuteur non nommé'}`,
+            onclick: () => jouer(adresseFraiche('voix', { id: e.id, voix: voixId })),
           },
           '▶',
         ),
+        ...(a.original && a.transforme
+          ? [el('button', {
+              class: 'mini',
+              title: 'Écouter l’enregistrement humain d’origine',
+              onclick: () => jouer(adresseFraiche('voix', { id: e.id, voix: voixId, original: '1' })),
+            }, '▶o')]
+          : []),
+        ...(aTransformer(a)
+          ? [el('button', {
+              class: 'mini attente',
+              title: a.erreur ? `Échec : ${a.erreur} — relancer` : 'Pas encore transformée par ElevenLabs — transformer',
+              onclick: async (ev) => {
+                ev.target.textContent = '…'
+                await transformerUne(e, a)
+                rendre()
+                quandChange?.()
+              },
+            }, a.erreur ? '⚠' : '↻')]
+          : []),
+        el('button', {
+          class: `mini ${a.valide ? 'ok' : 'attente'}`,
+          title: a.valide
+            ? 'En ligne chez les élèves — cliquer pour retirer'
+            : 'À écouter, puis valider : la prise part chez les élèves dans la minute',
+          onclick: async () => {
+            await validerPrise(e, a, !a.valide)
+            rendre()
+            quandChange?.()
+          },
+        }, a.valide ? '✓' : '✓?'),
         el(
           'a',
           {
@@ -919,8 +1014,8 @@ function resumeVoix(e) {
     n.append(
       a
         ? el('button', {
-            class: 'mini plein',
-            title: `${v.label} — ${a.locuteur || 'locuteur non nommé'} · écouter`,
+            class: `mini ${a.valide ? 'plein' : 'attente'}`,
+            title: `${v.label} — ${a.locuteur || 'locuteur non nommé'} · ${a.valide ? 'en ligne' : 'à écouter et valider'} · écouter`,
             onclick: () => jouer(adresse('voix', { id: e.id, voix: v.id })),
           }, v.court)
         : el('span', { class: 'mini', title: `${v.label} — à enregistrer (onglet Enregistrements)` }, v.court),
@@ -962,6 +1057,7 @@ async function vueEnregistrements() {
   // On montre ce qui MANQUE : c'est une liste de travail, pas un catalogue.
   ouvrir('enregistrements', { manque: 'toute' })
   await chargerLexique()
+  await chargerEleven()
 
   const bloc = el('div', {})
   const liste = el('div', {})
@@ -1017,16 +1113,24 @@ async function vueEnregistrements() {
     el('h2', {}, 'Les quatre voix'),
     el('div', { class: 'grille' },
       ...VOIX.map((v) =>
-        carte((r.parVoix || {})[v.id] || 0, `Voix ${v.label.toLowerCase()}`, `sur ${nombre(total)}`)),
-      carte(r.completes || 0, 'Entrées complètes', 'les quatre voix réunies')),
+        carte((r.parVoix || {})[v.id] || 0, `Voix ${v.label.toLowerCase()}`,
+          `sur ${nombre(total)} · ${nombre((r.enLigneParVoix || {})[v.id] || 0)} en ligne`)),
+      carte(r.completes || 0, 'Entrées complètes', 'les quatre voix réunies'),
+      carte(r.aEcouter || 0, 'Prises à écouter', 'pas encore validées')),
+
+    el('div', { class: 'rangee', style: 'display:flex;gap:8px;flex-wrap:wrap;margin:12px 0' },
+      el('button', { class: 'bouton fort', onclick: () => afficher('seance') }, '🎙 Mode séance — un mot à la fois')),
+
+    panneauEleven(refaire),
 
     el('div', { class: 'note', style: 'margin:10px 0 16px' },
       'Un mot n’est pas dit pareil par une grand-mère et par un enfant, et un enfant qui apprend a ' +
-      'besoin d’entendre une voix d’enfant : on collecte les quatre. Enregistre au micro (🎙) ou ' +
-      'dépose le vocal reçu (⬆) — c’est ainsi que sont arrivés les 24 enregistrements kabyles ' +
-      'actuels. Rien n’est reconstitué ni corrigé : la voix est gardée telle quelle, attribuée, ' +
-      'et effaçable. Pour la faire entendre dans l’app, télécharge le fichier (⬇) et range-le ' +
-      'dans public/audio/ — le déploiement suivant la joue.'),
+      'besoin d’entendre une voix d’enfant : on collecte les quatre. Chaque mot n’apparaît qu’une ' +
+      'fois, même s’il revient dans plusieurs leçons. Enregistre au micro (🎙) ou dépose le vocal ' +
+      'reçu (⬆). Femme, fille et garçon sont gardées telles quelles, attribuées et effaçables ; la ' +
+      'voix HOMME est transformée par IA (ElevenLabs) à partir de l’enregistrement humain, qui reste ' +
+      'conservé (▶o pour l’écouter). Une prise n’atteint les élèves que VALIDÉE (✓? → ✓) : elle est ' +
+      'alors jouée dans l’app dans la minute, sans déploiement.'),
 
     el('h2', {}, 'À enregistrer'),
     filtres({
@@ -1041,6 +1145,269 @@ async function vueEnregistrements() {
   dessiner()
   return [bloc]
 }
+
+/* ------------------------------------------------------------------ */
+/* La voix homme — ElevenLabs                                           */
+/* ------------------------------------------------------------------ */
+
+async function chargerEleven() {
+  try {
+    LEX.eleven = await api('transformer', { params: { lang: LEX.lang } })
+  } catch {
+    LEX.eleven = null
+  }
+  return LEX.eleven
+}
+
+/**
+ * L'encart ElevenLabs : est-ce réglé, et que reste-t-il à transformer ?
+ * On commence TOUJOURS par un essai sur trois prises : l'amazigh n'est pas
+ * une langue annoncée par ElevenLabs, on écoute avant de tout lancer.
+ */
+function panneauEleven(refaire) {
+  const st = LEX.eleven
+  if (!st) return null
+  const n = el('div', { class: 'encart' }, el('h2', { style: 'margin-top:0' }, 'Voix homme — ElevenLabs'))
+  if (!st.pret) {
+    n.append(el('div', { class: 'note' },
+      'Pas encore réglé. Dans Vercel → Settings → Environment Variables, ajoute ',
+      el('b', {}, 'ELEVENLABS_API_KEY'), ' (ta clé, secrète) et ',
+      el('b', {}, 'ELEVENLABS_VOICE_HOMME'), ' (l’identifiant de la voix choisie), puis redéploie. ',
+      'En attendant, enregistre normalement : l’original est gardé, et tout sera transformé dès que ce sera réglé.'))
+    return n
+  }
+  const aFaire = st.aFaire || []
+  const etat = el('div', { class: 'note' })
+  const essai = el('button', { class: 'bouton', disabled: !aFaire.length || undefined }, 'Essayer sur 3 prises')
+  const tout = el('button', { class: 'bouton fort', disabled: !aFaire.length || undefined },
+    `Transformer les ${nombre(aFaire.length)} prises en attente`)
+
+  async function lancer(liste, apres) {
+    essai.disabled = tout.disabled = true
+    let ok = 0
+    let ko = 0
+    for (let i = 0; i < liste.length; i++) {
+      const p = liste[i]
+      etat.textContent = `${i + 1} / ${liste.length} — « ${p.terme} »…`
+      try {
+        const r = await ecrire('transformer', 'POST', { id: p.id, voix: p.voix })
+        r.transforme ? ok++ : ko++
+        if (r.erreur) etat.textContent = `« ${p.terme} » : ${r.erreur}`
+      } catch (err) {
+        ko++
+        etat.textContent = `« ${p.terme} » : ${err.message}`
+        // Clé refusée, quota épuisé : inutile d'insister sur les suivantes.
+        if (/configur|refusé|401|quota/i.test(err.message)) break
+      }
+    }
+    signaler(`${ok} transformée(s)${ko ? `, ${ko} en échec` : ''}. ${apres}`, !ko)
+    refaire()
+  }
+  essai.onclick = () => lancer(aFaire.slice(0, 3),
+    'Écoute-les (filtre « Prises à écouter ») avant de lancer le reste.')
+  tout.onclick = () => {
+    if (!confirm(`Transformer ${aFaire.length} prise(s) ? Chacune consomme des crédits ElevenLabs.`)) return
+    lancer(aFaire, 'Écoute-les puis valide-les.')
+  }
+  n.append(
+    el('div', { class: 'note' },
+      `Voix cible : ${st.voix} · modèle ${st.modele}. Chaque nouvelle prise homme est transformée ` +
+      'aussitôt. La transformation change le timbre, PAS l’accent : un mot mal dit reste mal dit.'),
+    el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, essai, tout),
+    etat,
+  )
+  return n
+}
+
+/* ------------------------------------------------------------------ */
+/* Mode séance — un mot à la fois, au clavier ou au pouce               */
+/*                                                                      */
+/* Deux tâches : ENREGISTRER ce qui manque pour une voix, ou ÉCOUTER    */
+/* et valider ce qui attend. Le mot s'affiche en grand, on appuie, on   */
+/* parle, on réécoute, on valide, et le suivant arrive. Au clavier :    */
+/* Espace = enregistrer / arrêter · Entrée = valider et suivant ·       */
+/* → = suivant sans valider · ← = précédent.                            */
+/* ------------------------------------------------------------------ */
+
+const SEANCE = {
+  voix: localStorage.getItem('tama-seance-voix') || 'homme',
+  tache: 'enregistrer',
+  liste: [],
+  i: 0,
+  touches: null, // les actions clavier de la carte affichée
+}
+
+async function vueSeance() {
+  await chargerEleven()
+  const params = { lang: LEX.lang, manque: SEANCE.tache === 'enregistrer' ? SEANCE.voix : 'ecoute' }
+  const data = await api('lexique', { params })
+  SEANCE.liste = (data.entrees || []).filter((e) =>
+    SEANCE.tache === 'enregistrer' ||
+    (e.voix || []).some((v) => v.voix === SEANCE.voix && !v.valide))
+  SEANCE.i = 0
+
+  const bloc = el('div', { class: 'seance' })
+  const carteZone = el('div', {})
+  const recharger = () => afficher('seance')
+
+  const nomLocuteur = el('input', {
+    type: 'text', placeholder: 'Qui prête sa voix', value: LEX.locuteur,
+    oninput: (ev) => {
+      LEX.locuteur = ev.target.value.trim()
+      localStorage.setItem('tama-locuteur', LEX.locuteur)
+    },
+  })
+
+  bloc.append(
+    el('div', { class: 'filtres' },
+      el('button', { class: 'bouton doux', onclick: () => afficher('enregistrements') }, '← Liste'),
+      selecteur(LEX.lang, optionsLangues, (v) => ((LEX.lang = v), recharger())),
+      selecteur(SEANCE.voix, VOIX.map((v) => [v.id, `Voix ${v.label.toLowerCase()}`]), (v) => {
+        SEANCE.voix = v
+        localStorage.setItem('tama-seance-voix', v)
+        recharger()
+      }),
+      selecteur(SEANCE.tache, [['enregistrer', 'Enregistrer ce qui manque'], ['ecouter', 'Écouter et valider']],
+        (v) => ((SEANCE.tache = v), recharger())),
+      nomLocuteur),
+    carteZone,
+  )
+
+  function dessiner() {
+    carteZone.textContent = ''
+    SEANCE.touches = null
+    const total = SEANCE.liste.length
+    if (!total || SEANCE.i >= total) {
+      carteZone.append(el('div', { class: 'carte-mot' },
+        el('div', { class: 'mot' }, total ? 'Séance terminée' : 'Rien à faire ici'),
+        el('div', { class: 'sens' }, total
+          ? 'Change de voix ou passe à « Écouter et valider ».'
+          : `Aucun mot ${SEANCE.tache === 'enregistrer' ? 'sans' : 'à valider pour la'} voix ${SEANCE.voix} dans cette sélection.`)))
+      return
+    }
+    const e = SEANCE.liste[SEANCE.i]
+    const prisePour = () => (e.voix || []).find((v) => v.voix === SEANCE.voix) || null
+    const etat = el('div', { class: 'etat' })
+    const actions = el('div', { class: 'gros' })
+    let enCours = null
+
+    const ecouter = (original) =>
+      jouer(adresseFraiche('voix', { id: e.id, voix: SEANCE.voix, ...(original ? { original: '1' } : {}) }))
+    const suivant = () => {
+      SEANCE.i++
+      dessiner()
+    }
+    const precedent = () => {
+      if (SEANCE.i > 0) SEANCE.i--
+      dessiner()
+    }
+
+    async function micro() {
+      if (enCours) {
+        const p = enCours
+        enCours = null
+        prise = null
+        etat.textContent = SEANCE.voix === 'homme' && LEX.eleven?.pret ? 'Envoi et transformation…' : 'Envoi…'
+        try {
+          const blob = await p.arreter()
+          if (blob.size > TAILLE_MAX) {
+            etat.textContent = 'Prise trop longue — recommence plus court.'
+            return rendreActions()
+          }
+          await deposerPrise(e, SEANCE.voix, await enBase64(blob), p.type)
+          rendreActions()
+          ecouter(false)
+        } catch (err) {
+          etat.textContent = err.message
+          rendreActions()
+        }
+        return
+      }
+      try {
+        if (prise) await prise.arreter().catch(() => {})
+        enCours = await demarrerPrise()
+        prise = enCours
+        etat.textContent = '● Enregistrement… parle, puis appuie à nouveau.'
+        rendreActions()
+      } catch {
+        etat.textContent = 'Micro refusé — autorise-le dans le navigateur.'
+      }
+    }
+
+    async function validerEtSuivant() {
+      const a = prisePour()
+      if (!a) return
+      if (await validerPrise(e, a, true)) suivant()
+    }
+
+    function rendreActions() {
+      actions.textContent = ''
+      const a = prisePour()
+      const b = (txt, cls, fn, off) => el('button', { class: `bouton ${cls}`, disabled: off || undefined, onclick: fn }, txt)
+      if (enCours) {
+        actions.append(b('⏹ Arrêter (Espace)', 'rec', micro))
+      } else if (!a) {
+        actions.append(b('🎙 Enregistrer (Espace)', 'fort', micro, !peutEnregistrer()))
+        if (!etat.textContent) etat.textContent = 'Lis le mot à voix posée, une seule fois.'
+      } else {
+        const bloque = aTransformer(a)
+        etat.textContent = a.erreur
+          ? `Pas transformée : ${a.erreur}`
+          : bloque ? 'Pas encore transformée par ElevenLabs.'
+          : a.valide ? '✓ Déjà en ligne.'
+          : a.transforme ? 'Voix transformée — écoute, puis valide.' : 'Écoute, puis valide.'
+        actions.append(
+          el('div', { class: 'rangee' },
+            b('▶ Réécouter', '', () => ecouter(false)),
+            ...(a.original && a.transforme ? [b('▶ Original', 'doux', () => ecouter(true))] : []),
+            ...(bloque ? [b('↻ Transformer', '', async () => {
+              etat.textContent = 'Transformation…'
+              await transformerUne(e, a)
+              rendreActions()
+              if (a.transforme) ecouter(false)
+            })] : [])),
+          b('✓ Valider et suivant (Entrée)', 'fort', validerEtSuivant, bloque),
+          b('↺ Refaire (Espace)', '', micro, !peutEnregistrer()),
+        )
+      }
+      actions.append(el('div', { class: 'rangee' },
+        b('← Précédent', 'doux', precedent, SEANCE.i === 0),
+        b('Suivant sans valider →', 'doux', suivant)))
+      SEANCE.touches = {
+        espace: micro,
+        entree: () => prisePour() && !aTransformer(prisePour()) && validerEtSuivant(),
+        droite: suivant,
+        gauche: precedent,
+      }
+    }
+
+    carteZone.append(
+      el('div', { class: 'note', style: 'text-align:center' },
+        `Mot ${SEANCE.i + 1} / ${total} · voix ${VOIX.find((v) => v.id === SEANCE.voix)?.label.toLowerCase()}`),
+      el('div', { class: 'carte-mot' },
+        el('div', { class: 'mot kab' }, e.terme),
+        el('div', { class: 'sens' }, e.sens || '—'),
+        el('div', { class: 'ou' }, [LANGUES[e.lang] || e.lang, e.unite, e.lecons].filter(Boolean).join(' · '))),
+      etat,
+      actions,
+    )
+    rendreActions()
+  }
+
+  dessiner()
+  return [bloc]
+}
+
+// Un seul écouteur clavier pour toute la page : il n'agit qu'en mode séance,
+// et jamais pendant une saisie (le nom du locuteur).
+document.addEventListener('keydown', (ev) => {
+  if (vueCourante !== 'seance' || !SEANCE.touches) return
+  if (ev.target.closest?.('input, select, textarea')) return
+  const t = { ' ': 'espace', Enter: 'entree', ArrowRight: 'droite', ArrowLeft: 'gauche' }[ev.key]
+  if (!t) return
+  ev.preventDefault()
+  SEANCE.touches[t]?.()
+})
 
 /* ------------------------------------------------------------------ */
 /* Vue « À valider » — la relecture par un locuteur natif              */
@@ -1543,6 +1910,7 @@ const VUES = {
   abonnements: vueAbonnements,
   retours: vueRetours,
   enregistrements: vueEnregistrements,
+  seance: vueSeance,
   validation: vueValidation,
   dictionnaire: vueDictionnaire,
   contenu: vueContenu,
@@ -1550,6 +1918,7 @@ const VUES = {
 
 /** Les vues de contenu ont besoin de largeur ; les chiffres se lisent serrés. */
 const LARGES = new Set(['enregistrements', 'validation', 'dictionnaire', 'contenu'])
+// Le mode séance n'a pas d'onglet à lui : il s'ouvre depuis « Enregistrements ».
 
 let vueCourante = 'usage'
 

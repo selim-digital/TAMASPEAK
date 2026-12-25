@@ -17,3 +17,14 @@ export function slug(word) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 }
+
+/**
+ * La clé d'un mot pour les voix publiées depuis le backoffice — plus fine
+ * que le slug, à dessein : « Labas » et « Labas ? » partagent un slug (donc
+ * un mp3 historique), mais pas une intonation. La question s'enregistre à
+ * part ; cette clé garde la ponctuation et ne retire que la casse et les
+ * espaces en trop.
+ */
+export function cleMot(word) {
+  return String(word ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
+}

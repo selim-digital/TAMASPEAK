@@ -1,5 +1,13 @@
 # Enregistrements audio (prononciation kabyle)
 
+> **Nouveau circuit (déc. 2026) — plus besoin de déposer des fichiers ici.**
+> On enregistre dans le backoffice (`/admin.html` → Enregistrements → *Mode
+> séance*), quatre voix par mot : femme, homme, fille, garçon. Une prise
+> **validée** est jouée dans l'app dans la minute (`/api/sync?r=voix`), avec la
+> voix du personnage de l'exercice. La voix **homme** est transformée par
+> ElevenLabs à partir de l'enregistrement humain (gardé). Les mp3 de ce dossier
+> ne servent plus que de secours, pour les mots sans prise validée.
+
 Ce dossier reçoit les **enregistrements natifs** de chaque mot/phrase.
 Dès qu'un fichier est présent, l'app le joue automatiquement à la place
 de la voix de synthèse provisoire.
