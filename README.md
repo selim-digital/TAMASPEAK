@@ -513,13 +513,16 @@ scripts/
 ```
 api/
   billing.js         abonnements — caisse, portail, pack famille, webhook Stripe
-  admin.js           tableau de bord (?r=stats|feedbacks|revenus|lexique|voix)
+  admin.js           tableau de bord (?r=stats|films|feedbacks|revenus|lexique|voix)
   distance.js        cercle, défis, demandes de voix (?r=…)
   _lib/stripe.js     client REST Stripe + vérification de signature, sans SDK
   _lib/lexique.js    l'atelier du contenu — ensemencement depuis src/data/
   sync.js            progression (privée) + ?r=dictionnaire (corrections publiées)
+                     + ?r=film (compteur anonyme des vidéos)
 src/
   data/tarifs.js     zones, prix, pays — source de vérité partagée app/serveur
+  data/films.js      les vidéos de promotion et le code de leur lien (`?f=…`)
+  lib/film.js        compte la visite et la première leçon, sans rien stocker
   lib/abonnement.js  client de la caisse + le verrou (`uniteOuverte`)
   lib/dictionnaireLive.js  la couche de corrections, posée sur le bundle
   screens/AbonnementScreen.jsx
@@ -545,6 +548,12 @@ public/admin.html    le backoffice, en HTML nu, hors du bundle des élèves
   téléphones montrent la même chose.
 - **Pas de photo, pas de compte, pas de pistage.** Les avatars sont les
   personnages de l'app ; le partage passe par la feuille de partage du système.
+- **Les vidéos se comptent, pas les personnes.** Le lien d'une vidéo porte un code
+  (`tamaspeak.com/?f=2`) ; le serveur ajoute 1 à un total par film et par jour
+  (`films_compteurs`) : visites, puis premières leçons terminées pendant la
+  visite. Rien n'est écrit sur l'appareil, aucun identifiant n'est envoyé. Le
+  résultat se lit dans l'onglet « Vidéos » du backoffice. Un code publié ne se
+  renomme pas : le lien circule déjà.
 - **Règle d'illustration** : les mascottes n'ont jamais d'yeux — l'émotion passe
   par la posture et les joues. Les ornements sont uniquement géométriques,
   jamais talismaniques.
