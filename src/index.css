@@ -2,9 +2,23 @@
 @import "./fonts/tifinagh.css";
 @import "./fonts/marque.css";
 
-/* `court:` — a short screen (small phones, 640px high or less). The lesson tightens there so that
-   the four answers and the action button stay visible together, without scrolling. */
-@custom-variant court (@media (max-height: 640px));
+/* The shapes of screen the layout answers to, besides Tailwind's own widths (sm, lg).
+
+   `court:`   a short screen, 780px high or less: small phones, and every phone whose browser keeps
+              its toolbars (an iPhone 14 is 844px tall, but Safari leaves 664), and a 1024 by 768 tablet. It stopped at 640px,
+              just under those: after a mistake the last answers were cut off.
+   `couche:`  a phone held sideways.
+   `ample:`   a landscape tablet or a computer.
+   `cote:`    the two of them: wider than tall, so things go side by side instead of stacking.
+              Declared before the other two, so that either can refine what it sets. */
+@custom-variant court (@media (max-height: 780px));
+@custom-variant cote {
+  @media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (min-width: 900px) {
+    @slot;
+  }
+}
+@custom-variant couche (@media (orientation: landscape) and (max-height: 500px));
+@custom-variant ample (@media (orientation: landscape) and (min-width: 900px) and (min-height: 501px));
 
 /* ============================================================
    Tama Speak — Design System (brand tokens)
@@ -514,6 +528,44 @@
 @media (min-width: 800px) and (min-height: 1100px) {
   html {
     font-size: 137.5%;
+  }
+}
+
+/* Short screens.
+   Two dials tighten the whole interface at once, and neither touches the text, which keeps its
+   12px floor:
+     --spacing  the unit behind every Tailwind margin, padding, gap and height (0.25rem by default);
+     --dessin   the scale of the large drawings — mascots, medallions, dishes (see lib/rem.js). */
+@media (max-height: 780px) {
+  :root {
+    --spacing: 0.22rem;
+    --dessin: 0.78;
+  }
+}
+@media (max-height: 600px) {
+  :root {
+    --spacing: 0.19rem;
+    --dessin: 0.6;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --spacing: 0.17rem;
+    --dessin: 0.55;
+  }
+}
+/* What a finger has to hit does not shrink with the spacing: 44px stays 44px. */
+@media (max-height: 780px) {
+  .h-11 {
+    height: 2.75rem;
+  }
+  .w-11 {
+    width: 2.75rem;
+  }
+  .min-h-11,
+  .min-h-12,
+  .min-h-14 {
+    min-height: 2.75rem;
   }
 }
 

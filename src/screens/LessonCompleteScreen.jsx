@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button.jsx'
+import { Volet, VOLETS } from '../components/Volets.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { cheerFor } from '../components/mascots/Family.jsx'
 import { Confetti } from '../components/Confetti.jsx'
@@ -79,9 +80,10 @@ export function LessonCompleteScreen({
   }, [])
 
   return (
-    <div className="animate-enter relative flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center bg-[radial-gradient(120%_70%_at_50%_10%,rgba(16,196,168,0.2),var(--color-cream)_62%)]">
+    <div className={`animate-enter relative flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center court:pt-4 court:pb-4 bg-[radial-gradient(120%_70%_at_50%_10%,rgba(16,196,168,0.2),var(--color-cream)_62%)] ${VOLETS}`}>
       <Confetti count={34} />
 
+      <Volet>
       <div className="animate-pop">
         <Akermus height={150} state="celebrate" />
       </div>
@@ -94,7 +96,10 @@ export function LessonCompleteScreen({
         <br />« Igerrez » veut dire « c'est excellent » en kabyle.
       </p>
 
-      <div className="mt-5 flex w-full gap-3">
+      </Volet>
+
+      <Volet>
+      <div className="mt-5 flex w-full gap-3 court:mt-3 couche:mt-0">
         <Reward value={`+${xpShown}`} label="XP gagnés" delay={80} />
         <Reward value={streak} label="Série de jours" tone="coral" delay={200} />
         <Reward value={`${correct}/${total}`} label="Bonnes réponses" delay={320} />
@@ -119,7 +124,7 @@ export function LessonCompleteScreen({
         </p>
       )}
 
-      <div className="flex-1" />
+      <div className="min-h-3 flex-1 couche:flex-none" />
 
       {flash && <p className="animate-rise mb-2 text-caption font-bold text-turquoise-deep">{flash}</p>}
 
@@ -141,6 +146,7 @@ export function LessonCompleteScreen({
           </svg>
         </button>
       </div>
+      </Volet>
     </div>
   )
 }

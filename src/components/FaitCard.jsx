@@ -23,7 +23,7 @@ export function FaitCard({ fait, onClose, onQuiz }) {
   const CATS = { langue: 'Langue', histoire: 'Histoire', culture: 'Culture' }
 
   return (
-    <div className="animate-rise pointer-events-auto absolute inset-x-3 bottom-3 z-40">
+    <div className="animate-rise pointer-events-auto absolute inset-x-3 bottom-3 z-40 cote:left-auto cote:w-[24rem]">
       <div className="rounded-2xl border border-turquoise/40 bg-white/95 p-3 shadow-[0_10px_28px_-12px_rgba(10,122,105,.5)] backdrop-blur-sm">
         <div className="flex items-start gap-2.5">
           <span className="grid h-9 w-9 flex-none place-items-center rounded-xl bg-gradient-to-br from-turquoise to-turquoise-dark text-white">

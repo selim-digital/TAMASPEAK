@@ -1,4 +1,4 @@
-import { rem } from '../../lib/rem.js'
+import { dessin } from '../../lib/rem.js'
 /**
  * Plats berbères (v3.1) — récompenses gourmandes des coffres.
  * Style plat, palette de la marque, objets uniquement (règle maison).
@@ -8,7 +8,7 @@ import { rem } from '../../lib/rem.js'
 
 function Seksu({ width = 150 }) {
   return (
-    <svg width={width} height={Math.round((width * 96) / 130)} style={{ width: rem(width), height: rem(Math.round((width * 96) / 130)) }} viewBox="0 0 130 96" aria-hidden="true">
+    <svg width={width} height={Math.round((width * 96) / 130)} style={{ width: dessin(width), height: dessin(Math.round((width * 96) / 130)) }} viewBox="0 0 130 96" aria-hidden="true">
       <ellipse cx="65" cy="88" rx="42" ry="4.5" fill="rgba(0,0,0,.08)" />
       <path d="M50 20q3-6 0-12M65 16q3-6 0-12M80 20q3-6 0-12" stroke="#BFC7CF" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity=".65" />
       <path d="M31 54c0-16 15-26 34-26s34 10 34 26z" fill="#FFC93C" />
@@ -36,7 +36,7 @@ function Seksu({ width = 150 }) {
 
 function Aghrum({ width = 150 }) {
   return (
-    <svg width={width} height={Math.round((width * 96) / 130)} style={{ width: rem(width), height: rem(Math.round((width * 96) / 130)) }} viewBox="0 0 130 96" aria-hidden="true">
+    <svg width={width} height={Math.round((width * 96) / 130)} style={{ width: dessin(width), height: dessin(Math.round((width * 96) / 130)) }} viewBox="0 0 130 96" aria-hidden="true">
       <ellipse cx="65" cy="88" rx="44" ry="4.5" fill="rgba(0,0,0,.08)" />
       <ellipse cx="65" cy="62" rx="47" ry="17" fill="#EFE3CF" />
       <ellipse cx="65" cy="60" rx="47" ry="15.5" fill="#F6EEE0" />
@@ -59,7 +59,7 @@ function Aghrum({ width = 150 }) {
 
 function Atay({ width = 150 }) {
   return (
-    <svg width={width} height={Math.round((width * 96) / 130)} style={{ width: rem(width), height: rem(Math.round((width * 96) / 130)) }} viewBox="0 0 130 96" aria-hidden="true">
+    <svg width={width} height={Math.round((width * 96) / 130)} style={{ width: dessin(width), height: dessin(Math.round((width * 96) / 130)) }} viewBox="0 0 130 96" aria-hidden="true">
       <ellipse cx="65" cy="89" rx="44" ry="4.5" fill="rgba(0,0,0,.08)" />
       <path d="M30 62c0-11 8-19 19-19s19 8 19 19c0 8-4 13-9 16H39c-5-3-9-8-9-16z" fill="#BFC7CF" />
       <path d="M32 55q-9-2-12-10" stroke="#BFC7CF" strokeWidth="4" fill="none" strokeLinecap="round" />
@@ -80,7 +80,7 @@ function Atay({ width = 150 }) {
 
 function Tighrifin({ width = 150 }) {
   return (
-    <svg width={width} height={Math.round((width * 96) / 130)} style={{ width: rem(width), height: rem(Math.round((width * 96) / 130)) }} viewBox="0 0 130 96" aria-hidden="true">
+    <svg width={width} height={Math.round((width * 96) / 130)} style={{ width: dessin(width), height: dessin(Math.round((width * 96) / 130)) }} viewBox="0 0 130 96" aria-hidden="true">
       <ellipse cx="65" cy="88" rx="42" ry="4.5" fill="rgba(0,0,0,.08)" />
       <ellipse cx="65" cy="80" rx="44" ry="8" fill="#EFE3CF" />
       <ellipse cx="65" cy="72" rx="36" ry="9" fill="#C08A10" />

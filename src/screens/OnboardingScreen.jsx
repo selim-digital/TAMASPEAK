@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../components/Button.jsx'
+import { Volet, VOLETS } from '../components/Volets.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { FamilyCarousel } from '../components/mascots/FamilyCarousel.jsx'
 // LANGUES_STABLES et non LANGUAGES : les parcours bêta ne s'offrent pas à
@@ -95,7 +96,7 @@ function LangStep({ selected, onSelect }) {
             type="button"
             disabled={!ready}
             onClick={() => ready && onSelect(lang.id)}
-            className={`relative h-[62px] overflow-hidden rounded-2xl border-2 text-left transition court:h-[3.25rem] ${
+            className={`relative min-h-[62px] flex-none overflow-hidden rounded-2xl border-2 text-left transition court:min-h-[3.25rem] ${
               active ? 'border-turquoise' : 'border-line'
             } ${ready ? '' : 'opacity-60'}`}
           >
@@ -104,10 +105,10 @@ function LangStep({ selected, onSelect }) {
               className="absolute inset-0"
               style={{ background: `linear-gradient(100deg, ${lang.accentDeep}e6, ${lang.accentDeep}70 65%, rgba(30,37,48,.12))` }}
             />
-            <div className="relative flex h-full items-center justify-between px-3.5 text-white">
+            <div className="relative flex h-full items-center justify-between px-3.5 py-1 text-white">
               <div>
                 <div className="text-body font-extrabold leading-tight drop-shadow-sm">{lang.name}</div>
-                <div className="text-caption font-bold opacity-90">
+                <div className="text-caption font-bold leading-tight opacity-90">
                   {lang.autonym} · {lang.region}
                 </div>
               </div>
@@ -259,18 +260,22 @@ export function Presentation({ onDone }) {
   const d = DIAPOS[i]
   const derniere = i === DIAPOS.length - 1
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-10 pb-5 text-center bg-[radial-gradient(130%_80%_at_50%_6%,rgba(16,196,168,0.15),var(--color-cream)_60%)]">
+    <div className={`animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-10 pb-5 text-center court:pt-6 bg-[radial-gradient(130%_80%_at_50%_6%,rgba(16,196,168,0.15),var(--color-cream)_60%)] ${VOLETS}`}>
+      <Volet>
       {/* Chaque diapo MONTRE ce qu'elle raconte (demande de Selim) —
           composé avec les pièces déjà dessinées de l'app. */}
-      <div key={d.id} className="animate-pop-in mx-auto flex min-h-[120px] items-center">
+      <div key={d.id} className="animate-pop-in mx-auto flex min-h-[120px] items-center couche:min-h-0">
         <VisuelDiapo id={d.id} />
       </div>
       <h2 key={`t-${d.id}`} className="animate-rise mt-4 text-title font-extrabold leading-tight">{d.titre}</h2>
       <p key={`p-${d.id}`} className="animate-rise mx-auto mt-2 max-w-[300px] text-small leading-snug text-ink-soft">
         {d.texte}
       </p>
+      </Volet>
 
-      <div className="min-h-4 flex-1" />
+      <div className="min-h-4 flex-1 couche:hidden" />
+
+      <Volet>
 
       {/* Les points de position, tapables pour naviguer librement. */}
       <div className="mb-3 flex justify-center gap-1.5">
@@ -299,6 +304,7 @@ export function Presentation({ onDone }) {
           Passer la présentation
         </button>
       )}
+      </Volet>
     </div>
   )
 }
@@ -377,14 +383,14 @@ export function OnboardingScreen({ phase = 'avant', presetLang = null, avecConta
   }
 
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-9 pb-5 court:pt-4 court:pb-3">
-      <div className="flex gap-1.5">
+    <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-9 pb-5 court:pt-4 court:pb-3 couche:grid couche:grid-cols-[2fr_3fr] couche:grid-rows-[auto_minmax(0,1fr)_auto] couche:gap-x-6 couche:pt-3">
+      <div className="flex flex-none gap-1.5 couche:col-span-2">
         {steps.map((s, i) => (
           <div key={s.id} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? 'bg-turquoise' : 'bg-sand-2'}`} />
         ))}
       </div>
 
-      <div className="mt-5 flex items-start gap-3">
+      <div className="mt-5 flex items-start gap-3 court:mt-3 couche:min-h-0 couche:overflow-y-auto">
         <div className="flex-none">
           <Akermus height={96} state={step === 0 ? 'curious' : 'idle'} float={step > 0} />
         </div>
@@ -393,6 +399,7 @@ export function OnboardingScreen({ phase = 'avant', presetLang = null, avecConta
         </div>
       </div>
 
+      <div className="contents couche:col-start-2 couche:row-span-2 couche:row-start-2 couche:block couche:min-h-0 couche:overflow-y-auto">
       {current.id === 'lang' ? (
         <LangStep selected={selected} onSelect={setSelected} />
       ) : (
@@ -417,9 +424,10 @@ export function OnboardingScreen({ phase = 'avant', presetLang = null, avecConta
           ))}
         </div>
       )}
+      </div>
 
-      <div className="min-h-3 flex-1" />
-      <Button variant="primary" disabled={selected == null} onClick={next}>
+      <div className="min-h-3 flex-1 couche:hidden" />
+      <Button variant="primary" className="couche:col-start-1 couche:row-start-3" disabled={selected == null} onClick={next}>
         Continuer
       </Button>
     </div>

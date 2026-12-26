@@ -288,7 +288,7 @@ export function AccountScreen({
         </h2>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 court:pb-3">
         {etat === 'chargement' && (
           <p className="mt-6 text-center text-caption text-ink-soft">Un instant…</p>
         )}
@@ -308,7 +308,7 @@ export function AccountScreen({
 
         {/* ---------- Pas connecté ---------------------------------------- */}
         {etat === 'deconnecte' && (
-          <>
+          <div className="couche:grid couche:grid-cols-[2fr_3fr] couche:items-start couche:gap-x-6">
             <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
               <Akermus height={64} state="curious" className="flex-none" />
               <p className="text-caption leading-snug text-ink">
@@ -339,6 +339,7 @@ export function AccountScreen({
               </p>
             </div>
 
+            <div className="min-w-0">
             {envoi === 'envoye' || envoi === 'verif' ? (
               /* --- Saisie du code : on ne quitte jamais cet écran --- */
               <div className="animate-rise mt-5 rounded-2xl border-2 border-turquoise bg-turquoise/5 px-4 py-4 text-center">
@@ -378,7 +379,7 @@ export function AccountScreen({
               </div>
             ) : (
               <>
-                <label htmlFor="email" className="mt-5 block text-caption font-extrabold uppercase tracking-wide text-ink-soft">
+                <label htmlFor="email" className="mt-5 block court:mt-3 couche:mt-1 text-caption font-extrabold uppercase tracking-wide text-ink-soft">
                   Ton adresse email
                 </label>
                 <input
@@ -405,7 +406,7 @@ export function AccountScreen({
                   </p>
                 )}
 
-                <div className="my-4 flex items-center gap-3">
+                <div className="my-4 flex items-center gap-3 court:my-2">
                   <span className="h-px flex-1 bg-line" />
                   <span className="text-caption font-extrabold uppercase text-ink-soft">ou</span>
                   <span className="h-px flex-1 bg-line" />
@@ -435,12 +436,13 @@ export function AccountScreen({
                 </p>
               </>
             )}
-          </>
+            </div>
+          </div>
         )}
 
         {/* ---------- Connecté ------------------------------------------- */}
         {etat === 'connecte' && user && (
-          <>
+          <div className="couche:grid couche:grid-cols-2 couche:items-start couche:gap-x-6">
             <div className="mt-2 rounded-2xl border-2 border-turquoise/40 bg-turquoise/5 px-4 py-3.5">
               <div className="text-caption font-extrabold uppercase tracking-wide text-turquoise-deep">
                 Connecté
@@ -560,7 +562,7 @@ export function AccountScreen({
             )}
 
             {!obligatoire && (
-              <div className="mt-8 rounded-2xl border border-line bg-sand px-4 py-3">
+              <div className="mt-8 rounded-2xl border border-line bg-sand px-4 py-3 court:mt-4">
                 <div className="text-caption font-extrabold">Supprimer mon compte</div>
                 <p className="mt-1 text-caption leading-snug text-ink-soft">
                   Efface définitivement ton compte, ta progression et tout ce que le serveur sait
@@ -594,7 +596,7 @@ export function AccountScreen({
                 )}
               </div>
             )}
-          </>
+          </div>
         )}
 
         {flash && (

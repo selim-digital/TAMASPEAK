@@ -155,6 +155,42 @@ const SANS_RETOUR = new Set([
   ECRANS.MEMORY_LIVE, ECRANS.COMPTE, ECRANS.PRESENTATION,
 ])
 
+/**
+ * How much room each screen takes on a wide display (see AppShell). Anything not listed reads as a
+ * column. A duel is a lesson or a game depending on what is being played.
+ */
+const CADRE_PAR_ECRAN = {
+  [ECRANS.ACCUEIL]: 'carte',
+  [ECRANS.PRESENTATION]: 'carte',
+  [ECRANS.ONBOARDING]: 'carte',
+  [ECRANS.COMPTE]: 'carte',
+  [ECRANS.LECON_FINIE]: 'carte',
+  [ECRANS.COFFRE]: 'carte',
+  [ECRANS.UNITE_FINIE]: 'carte',
+  [ECRANS.DEFI_FINI]: 'carte',
+  [ECRANS.DUEL_INTRO]: 'carte',
+  [ECRANS.DUEL_RESULTAT]: 'carte',
+  [ECRANS.ENREGISTRER]: 'carte',
+  [ECRANS.LECON]: 'carte-large',
+  [ECRANS.DEFI]: 'carte-large',
+  [ECRANS.DUO]: 'carte-large',
+  [ECRANS.AUJOURDHUI]: 'large',
+  [ECRANS.JEUX]: 'large',
+  [ECRANS.PROFIL]: 'large',
+  [ECRANS.CERCLE]: 'large',
+  [ECRANS.TROPHEES]: 'large',
+  [ECRANS.LANGUES]: 'large',
+  [ECRANS.ABONNEMENT]: 'large',
+  [ECRANS.FEEDBACK]: 'large',
+  [ECRANS.TIFINAGH]: 'large',
+  [ECRANS.MEMORY]: 'large',
+  [ECRANS.MEMORY_LIVE]: 'large',
+  [ECRANS.MOTS]: 'large',
+  [ECRANS.QUIZ]: 'large',
+}
+const cadreDe = (ecran, duel) =>
+  ecran === ECRANS.DUEL ? (duel?.jeu === 'memory' || duel?.jeu === 'mots' ? 'large' : 'carte-large') : CADRE_PAR_ECRAN[ecran] || 'colonne'
+
 export default function App() {
   const [screen, setScreen] = useState(ECRANS.ACCUEIL)
   const [store, setStore] = useState(loadStore)
@@ -980,6 +1016,7 @@ export default function App() {
     <div className="h-dvh bg-sand text-ink">
       <JewelDefs />
       <AppShell
+        cadre={cadreDe(screen, duel)}
         // The tab bar: five families under the thumb, hidden during immersive flows (lesson, duel,
         // microphone…). On a wide screen it becomes a rail on the left.
         barre={!SANS_BARRE.has(screen) && <TabBar ecran={screen} onGo={setScreen} />}

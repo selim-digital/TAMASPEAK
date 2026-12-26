@@ -62,15 +62,15 @@ export function JeuxScreen({
         <span className="ml-auto text-caption font-bold text-ink-soft">{course.name}</span>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
-        <p className="mt-1 text-caption leading-snug text-ink-soft">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 court:pb-3 cote:grid cote:auto-rows-min cote:grid-cols-2 cote:gap-3 ample:gap-4">
+        <p className="mt-1 text-caption leading-snug text-ink-soft cote:col-span-2 cote:mt-0">
           Les mots des leçons, par un autre chemin — joue autant que tu veux.
         </p>
 
         {/* Mémory — the game and, in the same card, the challenge that goes with it. They used to be
             two cards each (seven on this screen); a challenge is a way of playing a game, not a
             game of its own. */}
-        <div className="mt-3 rounded-2xl border-2 border-turquoise/40 bg-turquoise/5">
+        <div className="mt-3 rounded-2xl border-2 border-turquoise/40 bg-turquoise/5 cote:mt-0">
         <button
           type="button"
           onClick={onMemory}
@@ -119,7 +119,7 @@ export function JeuxScreen({
         </div>
 
         {/* Mots croisés */}
-        <div className="relative mt-2.5 rounded-2xl border-2 border-coral/40 bg-coral/5">
+        <div className="relative mt-2.5 rounded-2xl border-2 border-coral/40 bg-coral/5 cote:mt-0">
         {verrouille && <Cadenas />}
         <button
           type="button"
@@ -175,7 +175,7 @@ export function JeuxScreen({
         <button
           type="button"
           onClick={onCercle}
-          className="mt-2.5 flex w-full items-center gap-3 rounded-2xl border-2 border-gold/50 bg-yellow-vif/10 px-3.5 py-3.5 text-left transition active:scale-[0.99]"
+          className="mt-2.5 cote:mt-0 flex w-full items-center gap-3 rounded-2xl border-2 border-gold/50 bg-yellow-vif/10 px-3.5 py-3.5 text-left transition active:scale-[0.99]"
         >
           <span className="grid h-12 w-12 flex-none place-items-center rounded-xl bg-gold text-white" aria-hidden="true">
             {/* Trois anneaux entrelacés : le cercle */}
@@ -199,7 +199,7 @@ export function JeuxScreen({
         <button
           type="button"
           onClick={ouvrir(onDuo)}
-          className="relative mt-2.5 flex w-full items-center gap-3 rounded-2xl border-2 border-line bg-cream px-3.5 py-3.5 text-left transition active:scale-[0.99]"
+          className="relative mt-2.5 cote:mt-0 flex w-full items-center gap-3 rounded-2xl border-2 border-line bg-cream px-3.5 py-3.5 text-left transition active:scale-[0.99]"
         >
           {verrouille && <Cadenas />}
           <span className="grid h-12 w-12 flex-none place-items-center rounded-xl bg-ink text-white" aria-hidden="true">
@@ -221,7 +221,7 @@ export function JeuxScreen({
         <button
           type="button"
           onClick={onQuiz}
-          className="mt-2.5 flex w-full items-center gap-3 rounded-2xl border-2 border-turquoise-deep/40 bg-cream px-3.5 py-3.5 text-left transition active:scale-[0.99]"
+          className="mt-2.5 cote:mt-0 flex w-full items-center gap-3 rounded-2xl border-2 border-turquoise-deep/40 bg-cream px-3.5 py-3.5 text-left transition active:scale-[0.99]"
         >
           <span className="grid h-12 w-12 flex-none place-items-center rounded-xl bg-turquoise-deep text-white text-title font-extrabold tifinagh" aria-hidden="true">
             ⵣ
@@ -240,7 +240,7 @@ export function JeuxScreen({
           </span>
         </button>
 
-        <div className="mt-4 rounded-2xl border border-line bg-sand px-3 py-3 text-caption leading-snug text-ink-soft">
+        <div className="mt-4 rounded-2xl border border-line bg-sand px-3 py-3 text-caption cote:mt-0 leading-snug text-ink-soft">
           Chaque partie de Mémory rapporte <b>{JEUX.memory.xpGain} XP</b>. Un niveau de mots croisés terminé
           rapporte <b>{JEUX.mots.xpGain} XP</b> et <b>{JEUX.mots.gems} gemmes</b> la première fois — et les
           gemmes servent aux indices. Au cercle, <b>chaque effort compte</b> : XP, parties et duels

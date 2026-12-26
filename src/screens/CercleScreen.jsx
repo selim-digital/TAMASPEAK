@@ -286,7 +286,8 @@ export function CercleScreen({
         <h2 className="text-subtitle font-extrabold">Mon cercle</h2>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 cote:grid cote:grid-cols-2 cote:items-start cote:gap-x-6">
+        <div className="min-w-0">
         <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
           <Akermus height={64} state="curious" className="flex-none" />
           <p className="text-caption leading-snug text-ink">
@@ -419,6 +420,9 @@ export function CercleScreen({
           </div>
         )}
 
+        </div>
+
+        <div className="min-w-0">
         {/* ------------- Mémory en direct ------------- */}
         {partiesMemory.length > 0 && (
           <>
@@ -613,6 +617,7 @@ export function CercleScreen({
           Les voix enregistrées sont partagées uniquement entre vous deux, jamais corrigées,
           et supprimables à tout moment.
         </p>
+        </div>
       </div>
     </div>
   )

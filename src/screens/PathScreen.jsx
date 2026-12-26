@@ -330,7 +330,8 @@ export function PathScreen({
       )}
 
       <div ref={scrollerRef} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 pb-16">
-        <div className="relative">
+        {/* The path is a map one travels through: its stops keep their size on a short screen. */}
+        <div className="relative" style={{ '--dessin': 1 }}>
           <Filigree />
           {units.map((unit, unitIndex) => {
             const land = landOf(unitIndex, course?.land)

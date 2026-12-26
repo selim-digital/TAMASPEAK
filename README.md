@@ -498,8 +498,10 @@ src/
     vibrations.js    vibrations aux bonnes réponses et aux gains (Android seulement)
     production.js    exercices fabriqués depuis la leçon : ordre, compléter, écrire
     rem.js           tailles des dessins en rem, pour suivre la taille du texte
+    ajuste.js        jeux ajustés à la place réelle : tout le tapis reste visible, sans défiler
   components/        design system, mascottes, bijoux
-    AppShell.jsx     le cadre : téléphone, tablette (colonne), grand écran (rail)
+    AppShell.jsx     le cadre : téléphone debout ou couché, tablette, grand écran (4 largeurs)
+    Volets.jsx       les deux moitiés d'un écran, côte à côte sur un téléphone couché
     Icon.jsx         la famille d'icônes au trait
     Ligne.jsx        une ligne de liste (Aujourd'hui, Moi)
     AideOnglet.jsx   l'onboarding dans l'app : une phrase à la première visite d'un onglet

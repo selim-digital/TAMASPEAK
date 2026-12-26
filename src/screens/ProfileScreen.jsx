@@ -14,11 +14,11 @@ import { rem } from '../lib/rem.js'
 
 function Tile({ icon, value, label }) {
   return (
-    <div className="flex-1 rounded-2xl border border-line bg-cream px-2 py-3 text-center">
+    <div className="min-w-0 flex-1 rounded-2xl border border-line bg-cream px-1 py-3 text-center">
       <div className="flex items-center justify-center gap-1 text-subtitle font-extrabold tabular-nums text-turquoise-deep">
         {icon} {value}
       </div>
-      <div className="mt-0.5 text-caption font-extrabold uppercase tracking-wide text-ink-soft">{label}</div>
+      <div className="mt-0.5 break-words text-caption font-extrabold uppercase text-ink-soft">{label}</div>
     </div>
   )
 }
@@ -84,7 +84,7 @@ function EmailPrefs() {
 
   return (
     <>
-      <div className="mt-6 mb-2 text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+      <div className="mt-6 mb-2 text-caption court:mt-3 font-extrabold uppercase tracking-[0.14em] text-ink-soft">
         Rappels par email
       </div>
       <div className="flex flex-col gap-2">
@@ -134,7 +134,7 @@ function LigneAbonnement({ etat, onOuvrir }) {
         sfx.click()
         onOuvrir()
       }}
-      className={`mt-6 flex w-full items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left ${
+      className={`mt-6 flex w-full items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left court:mt-3 ${
         abonne ? 'border-line bg-cream' : 'border-turquoise/40 bg-turquoise/5'
       }`}
     >
@@ -260,7 +260,8 @@ export function ProfileScreen({
         <h2 className="text-subtitle font-extrabold">Mon profil</h2>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 court:pb-3 sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-4 sm:pb-4 cote:gap-x-6">
+        <div className="min-w-0">
         {/* Identité */}
         <div className="mt-2 flex items-center gap-3">
           <button type="button" onClick={() => setPicking((v) => !v)} aria-label="Changer d'avatar" className="relative">
@@ -316,7 +317,7 @@ export function ProfileScreen({
         )}
 
         {/* Bilan toutes langues */}
-        <div className="mt-5 flex gap-2.5">
+        <div className="mt-5 flex gap-2.5 court:mt-3">
           <Tile icon={<StarIcon size={20} />} value={stats.xp} label="XP total" />
           <Tile icon={<FlameIcon size={20} />} value={stats.bestStreak} label="Meilleure série" />
           <Tile icon={<GemIcon size={20} />} value={stats.gems} label="Gemmes" />
@@ -344,6 +345,9 @@ export function ProfileScreen({
         </div>
 
         <EmailPrefs />
+        </div>
+
+        <div className="min-w-0">
 
         {/* Game sounds and vibrations: two labelled switches. The sound one used to be a bare speaker
             icon, which said neither what it muted nor that the pronunciation was not concerned. */}
@@ -381,6 +385,7 @@ export function ProfileScreen({
           Ton profil vit sur cet appareil. Il n’est envoyé en ligne que si tu crées un compte —
           et uniquement pour te suivre d’un appareil à l’autre.
         </p>
+        </div>
       </div>
     </div>
   )

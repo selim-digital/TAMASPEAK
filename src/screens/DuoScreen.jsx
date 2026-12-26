@@ -20,7 +20,7 @@ const COULEURS = [
 
 function ChoixAvatar({ valeur, onChange, exclu }) {
   return (
-    <div className="mt-1 flex gap-1.5 overflow-x-auto pb-1">
+    <div className="mt-1 flex justify-between gap-1">
       {AVATARS.filter((a) => a.id !== exclu).map((a) => (
         <button
           key={a.id}
@@ -30,11 +30,11 @@ function ChoixAvatar({ valeur, onChange, exclu }) {
             sfx.click()
           }}
           aria-label={a.name}
-          className={`flex-none rounded-full border-2 transition ${
+          className={`min-w-0 rounded-full border-2 transition ${
             valeur === a.id ? 'border-turquoise' : 'border-transparent'
           }`}
         >
-          <Avatar id={a.id} size={40} className="border-0" />
+          <Avatar id={a.id} size={36} className="border-0" />
         </button>
       ))}
     </div>
@@ -146,7 +146,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           <h2 className="text-subtitle font-extrabold">À deux</h2>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 court:pb-3">
           <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
             <Akermus height={64} state="curious" className="flex-none" />
             <p className="text-caption leading-snug text-ink">
@@ -158,10 +158,11 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
             </p>
           </div>
 
+          <div className="cote:grid cote:grid-cols-2 cote:gap-4">
           {joueurs.map((p, i) => (
             <div
               key={i}
-              className="mt-4 rounded-2xl border-2 px-3.5 py-3"
+              className="mt-4 min-w-0 rounded-2xl court:mt-2.5 court:py-2 border-2 px-3.5 py-3"
               style={{ borderColor: COULEURS[i].bg }}
             >
               <div className="flex items-center gap-2.5">
@@ -190,15 +191,16 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
               />
             </div>
           ))}
+          </div>
 
           <button
             type="button"
             onClick={lancer}
-            className="mt-5 w-full rounded-2xl bg-action py-3 text-body font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)]"
+            className="mt-5 w-full court:mt-3 rounded-2xl bg-action py-3 text-body font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)]"
           >
             Commencer
           </button>
-          <p className="mt-3 text-center text-caption leading-snug text-ink-soft">
+          <p className="mt-3 text-center text-caption leading-snug text-ink-soft court:mt-2">
             Rien n’est envoyé : la partie se joue entièrement sur cet appareil.
           </p>
         </div>
@@ -214,7 +216,8 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
     const egalite = a.score === b.score
     const gagnant = a.score > b.score ? 0 : 1
     return (
-      <div className="animate-enter flex min-h-0 flex-1 flex-col items-center justify-center bg-cream px-5 text-center">
+      <div className="animate-enter flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto bg-cream px-5 text-center couche:flex-row couche:gap-8">
+        <div className="contents couche:my-auto couche:flex couche:flex-1 couche:flex-col couche:items-center">
         <Akermus height={110} state="celebrate" float />
         <h2 className="mt-3 text-title font-extrabold">
           {egalite ? 'Égalité !' : `Bravo ${nomDe(gagnant)} !`}
@@ -222,8 +225,11 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
         <p className="mt-1 text-caption text-ink-soft">
           {egalite ? 'Vous avez fait le même score.' : 'Mais l’important, c’est d’avoir joué ensemble.'}
         </p>
+        </div>
 
-        <div className="mt-6 flex w-full gap-3">
+        <div className="contents couche:my-auto couche:block couche:flex-1">
+
+        <div className="mt-6 flex w-full gap-3 couche:mt-0">
           {joueurs.map((p, i) => (
             <div
               key={i}
@@ -242,7 +248,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           ))}
         </div>
 
-        <div className="mt-7 flex w-full flex-col gap-2">
+        <div className="mt-7 flex w-full flex-col gap-2 court:mt-4">
           <button
             type="button"
             onClick={lancer}
@@ -258,6 +264,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
             Terminer
           </button>
         </div>
+        </div>
       </div>
     )
   }
@@ -265,12 +272,13 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
   /* ---------------------------------------------------------------- */
   /* Partie                                                            */
   /* ---------------------------------------------------------------- */
+  // Same two arrangements as a lesson: stacked, or question left and answers right (`cote:`).
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
+    <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream cote:grid cote:grid-cols-2 cote:grid-rows-[auto_minmax(0,1fr)_auto]">
       {/* Bandeau du joueur dont c'est le tour — la couleur change à chaque
           question, c'est le signal le plus lisible quand on se passe le
           téléphone. */}
-      <div className="flex items-center gap-2.5 px-4 pt-7 pb-2 transition-colors" style={{ background: `${couleur.bg}18` }}>
+      <div className="flex items-center gap-2.5 px-4 pt-7 pb-2 transition-colors court:pt-4 cote:col-span-2 cote:pt-3" style={{ background: `${couleur.bg}18` }}>
         <button type="button" onClick={onBack} aria-label="Quitter" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-subtitle font-extrabold text-ink-soft">
           <Icon name="close" size={24} stroke={2.4} />
         </button>
@@ -290,11 +298,12 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
-        <h3 className="mt-4 text-subtitle font-extrabold tracking-tight">{ex.prompt}</h3>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4 cote:contents">
+        <div className="contents cote:col-start-1 cote:row-start-2 cote:flex cote:min-h-0 cote:flex-col cote:overflow-y-auto cote:px-5 ample:[justify-content:safe_center]">
+        <h3 className="mt-4 court:mt-2 text-subtitle font-extrabold tracking-tight">{ex.prompt}</h3>
 
         {ex.scene && (
-          <div className="animate-pop-in relative mx-auto mt-3 w-full max-w-[210px] overflow-hidden rounded-2xl border-2 border-line">
+          <div className="animate-pop-in relative mx-auto mt-3 w-full max-w-[calc(13rem*var(--dessin,1))] flex-none overflow-hidden rounded-2xl border-2 border-line">
             <Scene id={ex.scene} />
           </div>
         )}
@@ -320,7 +329,9 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
           </button>
         )}
 
-        <div className="mt-4 flex flex-col gap-2.5">
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2.5 court:mt-2.5 court:gap-1.5 cote:col-start-2 cote:row-start-2 cote:mt-0 cote:min-h-0 cote:overflow-y-auto cote:px-5 cote:py-2 couche:row-span-2 ample:[justify-content:safe_center]">
           {ex.choices.map((c, i) => (
             <ExerciseChoice
               key={c}
@@ -337,7 +348,7 @@ export function DuoScreen({ course, joueurParDefaut, onBack }) {
         </div>
       </div>
 
-      <div className="flex-none border-t border-line bg-cream px-5 py-3">
+      <div className="flex-none border-t border-line bg-cream px-5 py-3 cote:row-start-3 cote:border-t-0 couche:col-start-1 ample:col-span-2 ample:border-t">
         {repondu && (
           <p
             className="mb-2 text-center text-caption font-extrabold"

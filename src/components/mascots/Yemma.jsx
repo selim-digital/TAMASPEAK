@@ -1,4 +1,4 @@
-import { rem } from '../../lib/rem.js'
+import { dessin } from '../../lib/rem.js'
 /**
  * Yemma (la maman) — Tama Speak mascot.
  * House style: no face, no eyes. Personality via posture, dress
@@ -10,7 +10,7 @@ export function Yemma({ height = 160, className = '' }) {
       viewBox="0 0 140 170"
       height={height}
       width={(height * 140) / 170}
-      style={{ height: rem(height), width: rem((height * 140) / 170) }}
+      style={{ height: dessin(height), width: dessin((height * 140) / 170) }}
       className={className}
       role="img"
       aria-label="Yemma, la maman"
