@@ -1,11 +1,13 @@
 /**
- * Génère les icônes PWA (PNG) du logo yaz — sans aucune dépendance.
- * Rasterizer maison : formes du logo échantillonnées sur un buffer RGBA
- * rendu en 2x puis réduit (anti-aliasing par supersampling), encodé PNG
- * via zlib (natif Node).
+ * Generates the PWA icons (PNG) of the yaz logo, without any dependency.
+ * Home-made rasterizer: the shapes are painted on an RGBA buffer four times
+ * too large, averaged down (anti-aliasing by supersampling), then encoded as
+ * PNG through zlib (built into Node).
  *
- *   node scripts/gen-icons.mjs   →  public/icons/icon-192.png,
- *                                   icon-512.png, icon-maskable-512.png
+ *   node scripts/gen-icons.mjs   →  public/icons/icon-192.png, icon-512.png,
+ *                                   icon-maskable-512.png, apple-touch-icon.png
+ *
+ * icon-512.png is also the preview image of shared links (og:image, index.html).
  */
 import { deflateSync } from 'node:zlib'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -59,6 +61,7 @@ function encodePng(size, rgba) {
 // ---------- rasterizer ----------
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
 const TURQUOISE = hex('#10C4A8')
+const TURQUOISE_DARK = hex('#04A88F')
 const CORAL = hex('#FF6F61')
 const WHITE = [255, 255, 255]
 
@@ -72,21 +75,24 @@ function makeCanvas(size) {
     px[i + 2] = b
     px[i + 3] = 255
   }
-  const fillRoundedRect = (x0, y0, w, h, rad, col) => {
+  /** `colorAt(x, y)` gives the colour of each pixel, so the tile can carry a gradient. */
+  const fillRoundedRect = (x0, y0, w, h, rad, colorAt) => {
     for (let y = Math.floor(y0); y < y0 + h; y++)
       for (let x = Math.floor(x0); x < x0 + w; x++) {
         const dx = Math.max(x0 + rad - x, x - (x0 + w - 1 - rad), 0)
         const dy = Math.max(y0 + rad - y, y - (y0 + h - 1 - rad), 0)
-        if (dx * dx + dy * dy <= rad * rad) set(x, y, col)
+        if (dx * dx + dy * dy <= rad * rad) set(x, y, colorAt(x, y))
       }
   }
+  // Pixels are tested at their centre (+0.5): tested at their corner, every shape would sit
+  // half a pixel off.
   const fillCircle = (cx, cy, r, col) => {
-    for (let y = Math.ceil(cy - r); y <= cy + r; y++)
-      for (let x = Math.ceil(cx - r); x <= cx + r; x++) {
-        if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) set(x, y, col)
+    for (let y = Math.floor(cy - r); y <= cy + r; y++)
+      for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+        if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) set(x, y, col)
       }
   }
-  /** Trait à bouts ronds : cercles estampés le long de points échantillonnés. */
+  /** Round-ended stroke: circles stamped along sampled points. */
   const stroke = (points, widthPx, col) => {
     const r = widthPx / 2
     for (const [x, y] of points) fillCircle(x, y, r, col)
@@ -103,44 +109,61 @@ const cubic = (p0, p1, p2, p3, t) => {
 const linePts = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => [lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)])
 const cubicPts = (p0, p1, p2, p3, n) => Array.from({ length: n + 1 }, (_, i) => cubic(p0, p1, p2, p3, i / n))
 
-/** Dessine le logo (viewBox 42x46 du favicon) dans un carré `size`, glyphes à
- *  l'échelle `inner`. `rad` = arrondi du fond (0 = plein cadre, requis pour
- *  les icônes maskable/apple qui doivent être opaques bord à bord). */
-function drawIcon(size, inner, rad = (size * 9) / 42) {
+/** The tile background: CSS `linear-gradient(145deg, #10C4A8, #04A88F)`.
+ *  At that angle the CSS gradient line starts and ends outside the square; these are its two
+ *  ends on a unit square, also used by the favicon in index.html. */
+const GRAD_FROM = [0.1006, -0.0705]
+const GRAD_TO = [0.8994, 1.0705]
+function tileGradient(size) {
+  const [dx, dy] = [GRAD_TO[0] - GRAD_FROM[0], GRAD_TO[1] - GRAD_FROM[1]]
+  const len2 = dx * dx + dy * dy
+  return (x, y) => {
+    const u = (x + 0.5) / size - GRAD_FROM[0]
+    const v = (y + 0.5) / size - GRAD_FROM[1]
+    const t = (u * dx + v * dy) / len2
+    return TURQUOISE.map((c, i) => Math.round(lerp(c, TURQUOISE_DARK[i], t)))
+  }
+}
+
+/** Share of the icon width taken by the 42 units of the mark. One scale for every icon: it
+ *  already fits the maskable safe zone (a centred circle of 80% of the width). */
+const MARK_WIDTH = 0.646
+
+/** Draws the logo in a `size` square. The shapes are those of `YazMark`
+ *  (src/components/Logo.jsx, 42x46 box): keep the two in step. `rad` = corner radius of the
+ *  tile (0 = full bleed, for the maskable and apple icons, which must be opaque edge to edge). */
+function drawIcon(size, rad) {
   const c = makeCanvas(size)
-  c.fillRoundedRect(0, 0, size, size, rad, TURQUOISE)
-  // repère : viewBox 42x46 centré, mis à l'échelle `inner`
-  const s = (size / 46) * inner
-  const ox = (size - 42 * s) / 2
-  const oy = (size - 46 * s) / 2
-  const P = (x, y) => [ox + x * s, oy + y * s]
-  const sw = 5 * s
-  c.stroke(linePts(P(21, 14), P(21, 40), Math.ceil(30 * s)), sw, WHITE) // fût
-  c.stroke(cubicPts(P(9, 9), P(9, 18), P(33, 18), P(33, 9), Math.ceil(60 * s)), sw, WHITE) // bras
-  c.stroke(linePts(P(13, 40), P(29, 40), Math.ceil(20 * s)), sw, WHITE) // base
-  c.fillCircle(...P(21, 9), 4 * s, CORAL) // point de tête corail
+  c.fillRoundedRect(0, 0, size, size, rad, tileGradient(size))
+  const s = (size * MARK_WIDTH) / 42
+  // (21, 22.5) is the middle of the painted mark (head top 2.3, base bottom 42.6). The middle of
+  // the 42x46 box is (21, 23): centring that would leave the mark slightly high.
+  const P = (x, y) => [size / 2 + (x - 21) * s, size / 2 + (y - 22.5) * s]
+  const sw = 5.2 * s
+  c.stroke(linePts(P(21, 12), P(21, 40), Math.ceil(30 * s)), sw, WHITE) // stem
+  c.stroke(cubicPts(P(8, 6), P(8, 16), P(34, 16), P(34, 6), Math.ceil(60 * s)), sw, WHITE) // arms
+  c.stroke(linePts(P(12, 40), P(30, 40), Math.ceil(20 * s)), sw, WHITE) // base
+  c.fillCircle(...P(21, 7), 4.7 * s, CORAL) // coral head
   return c.px
 }
 
-/** Réduction 2x par moyenne en alpha PRÉMULTIPLIÉ (évite le liseré sombre
- *  le long des bords transparents). */
-function downsample(px, size) {
-  const out = Buffer.alloc((size / 2) * (size / 2) * 4)
-  const at = (x, y, ch) => px[(y * size + x) * 4 + ch]
-  for (let y = 0; y < size / 2; y++)
-    for (let x = 0; x < size / 2; x++) {
-      const xs = [2 * x, 2 * x + 1]
-      const ys = [2 * y, 2 * y + 1]
+/** Averages k x k blocks with PREMULTIPLIED alpha (no dark fringe along the transparent
+ *  corners). */
+function downsample(px, size, k) {
+  const n = size / k
+  const out = Buffer.alloc(n * n * 4)
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
       let aSum = 0
       const rgb = [0, 0, 0]
-      for (const yy of ys)
-        for (const xx of xs) {
-          const a = at(xx, yy, 3)
-          aSum += a
-          for (let ch = 0; ch < 3; ch++) rgb[ch] += at(xx, yy, ch) * a
+      for (let yy = y * k; yy < (y + 1) * k; yy++)
+        for (let xx = x * k; xx < (x + 1) * k; xx++) {
+          const i = (yy * size + xx) * 4
+          aSum += px[i + 3]
+          for (let ch = 0; ch < 3; ch++) rgb[ch] += px[i + ch] * px[i + 3]
         }
-      const o = (y * (size / 2) + x) * 4
-      out[o + 3] = aSum >> 2
+      const o = (y * n + x) * 4
+      out[o + 3] = Math.round(aSum / (k * k))
       for (let ch = 0; ch < 3; ch++) out[o + ch] = aSum ? Math.round(rgb[ch] / aSum) : 0
     }
   return out
@@ -148,14 +171,16 @@ function downsample(px, size) {
 
 const OUT = join(ROOT, 'public', 'icons')
 mkdirSync(OUT, { recursive: true })
-const make = (name, finalSize, inner, rad) => {
-  const big = drawIcon(finalSize * 2, inner, rad === undefined ? undefined : rad)
-  writeFileSync(join(OUT, name), encodePng(finalSize, downsample(big, finalSize * 2)))
+const SUPERSAMPLING = 4
+/** `corner` = corner radius as a share of the side. */
+const make = (name, finalSize, corner) => {
+  const size = finalSize * SUPERSAMPLING
+  const big = drawIcon(size, size * corner)
+  writeFileSync(join(OUT, name), encodePng(finalSize, downsample(big, size, SUPERSAMPLING)))
   console.log('✓', name)
 }
-make('icon-192.png', 192, 0.92)
-make('icon-512.png', 512, 0.92)
-// maskable/apple : fond PLEIN CADRE (opaque bord à bord, le lanceur applique
-// son propre masque) ; glyphes dans la zone sûre (80 % central).
-make('icon-maskable-512.png', 512, 0.62, 0)
-make('apple-touch-icon.png', 180, 0.8, 0)
+make('icon-192.png', 192, 9 / 42)
+make('icon-512.png', 512, 9 / 42)
+// maskable/apple: FULL-BLEED background (opaque edge to edge, the launcher applies its own mask).
+make('icon-maskable-512.png', 512, 0)
+make('apple-touch-icon.png', 180, 0)
