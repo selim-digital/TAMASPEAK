@@ -13,6 +13,7 @@ import { memeMot } from '../lib/production.js'
 import { hasVoice } from '../lib/speakerVoice.js'
 import { trouverEmprunt } from '../data/emprunts.js'
 import { dejaVu, marquerVu } from '../lib/emprunts.js'
+import { makeSeed, ordreDesChoix } from '../lib/challenge.js'
 import { sfx } from '../lib/sfx.js'
 import { Icon } from '../components/Icon.jsx'
 
@@ -91,9 +92,13 @@ function AudioBadge({ mode }) {
  *
  * `demandeSortie` is a counter the app bumps when the system "back" button is pressed during a
  * lesson: the lesson then asks before leaving, exactly as the close button does.
+ *
+ * `graine` fixes the order of the choices. A duel passes its own, shared by both phones; without
+ * one, each game draws its own when it opens.
  */
-export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie = 0 }) {
+export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie = 0, graine }) {
   const total = exercises.length
+  const [grainePartie] = useState(() => graine ?? makeSeed())
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState(null)
   const [answered, setAnswered] = useState(false)
@@ -122,6 +127,9 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
   const isOrdre = ex.type === 'ordre'
   const isEcrire = ex.type === 'ecrire'
   const isProduction = isOrdre || isEcrire || ex.type === 'complete'
+  // "Complete" comes already shuffled from lib/production.js; matching, ordering and writing have
+  // no choices at all.
+  const choix = !ex.choices || isProduction ? ex.choices : ordreDesChoix(ex.choices, `${grainePartie}:choix:${index}`)
   // Right or wrong. A written word is right whatever its accents; everything else is compared
   // as it is.
   const juste = (v) => (isEcrire ? memeMot(v, ex.answer) : v === ex.answer)
@@ -405,7 +413,7 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
               </div>
             ) : (
             <div className="mt-auto flex flex-col gap-2.5 pb-2 pt-4 court:gap-1.5 court:pt-2 sm:grid sm:grid-cols-2 sm:gap-3">
-              {ex.choices.map((choice, i) => (
+              {choix.map((choice, i) => (
                 <div key={`${index}-${i}`} className={choiceState(choice) === 'correct' ? 'animate-spring-pick' : ''}>
                   <ExerciseChoice
                     letter={LETTERS[i]}

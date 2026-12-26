@@ -70,6 +70,27 @@ export function seededPick(pool, n, seed) {
   return a.slice(0, Math.min(n, a.length))
 }
 
+/**
+ * The order in which the choices of a question are displayed.
+ *
+ * The course data lists the right answer first almost everywhere: shown as authored, "always
+ * answer A" wins. The data is left alone, the order is decided here, at display time.
+ *
+ * Same seed, same order. That gives two guarantees at once: nothing moves while a question is on
+ * screen, however often it renders, and both phones of a duel show the same order. Callers pass
+ * the seed of the game plus the rank of the question (`${seed}:choix:${index}`), which leaves the
+ * draw of the questions itself, and therefore the links already sent, unchanged.
+ *
+ * Answers must always be compared by value, never by position.
+ */
+export function ordreDesChoix(choices, graine) {
+  // "Les deux" and "Aucun" refer to the choices above them, so they stay last. Without "Les deux",
+  // "Aucun" is an ordinary answer (a number, in one of the history questions).
+  const renvois = choices.includes('Les deux') ? choices.filter((c) => c === 'Les deux' || /^Aucun\b/.test(c)) : []
+  const libres = choices.filter((c) => !renvois.includes(c))
+  return [...seededPick(libres, libres.length, graine), ...renvois]
+}
+
 /* ---------------- empreinte du contenu et garde ---------------- */
 
 /**
