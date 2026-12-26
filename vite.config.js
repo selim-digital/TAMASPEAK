@@ -27,6 +27,10 @@ const pwa = VitePWA({
     orientation: 'portrait',
     theme_color: '#10C4A8',
     background_color: '#FFFAF1',
+    // The app names itself, so that the site opened in Android's browser can tell it is already
+    // installed (getInstalledRelatedApps, lib/installation.js) and stop offering it.
+    // Never add `prefer_related_applications: true`: Chrome would stop offering to install.
+    related_applications: [{ platform: 'webapp', url: 'https://tamaspeak.com/manifest.webmanifest' }],
     icons: [
       { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

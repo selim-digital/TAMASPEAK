@@ -6,6 +6,7 @@ import { globalStats, setIdentity } from '../lib/progress.js'
 import { shareText, profileShare } from '../lib/share.js'
 import { getEmailPrefs, setEmailPrefs } from '../lib/api.js'
 import { abonnementReel } from '../lib/abonnement.js'
+import { useInstallation } from '../lib/installation.js'
 import { sfx, isSfxOn, setSfxOn } from '../lib/sfx.js'
 import { vibrationsPossibles, isVibrationsOn, setVibrationsOn, vibrer, MOTIFS } from '../lib/vibrations.js'
 import { Icon } from '../components/Icon.jsx'
@@ -206,6 +207,7 @@ export function ProfileScreen({
   onLanguages,
   onTrophees,
   onFamille,
+  onInstaller,
   onBack,
 }) {
   const profile = store.profile || {}
@@ -233,6 +235,9 @@ export function ProfileScreen({
     setVibOn(next)
     if (next) vibrer(MOTIFS.correct)
   }
+
+  // Always reachable from here, even after "Plus tard"; gone once the app is installed.
+  const { mode: installable } = useInstallation()
 
   const stats = globalStats(store, COURSES)
   const dirty = name !== (profile.name || '') || avatar !== (profile.avatar || 'akermus')
@@ -365,6 +370,7 @@ export function ProfileScreen({
         )}
 
         <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-cream">
+          {installable && <Ligne icone="download" titre="Installer l’app" detail="Sur ton écran d’accueil" onClick={onInstaller} />}
           <Ligne icone="trophy" titre="Trophées et médaillons" onClick={onTrophees} />
           <Ligne icone="users" titre="La famille" onClick={onFamille} />
           <Ligne icone="target" titre="Défier un ami" onClick={onDuel} />

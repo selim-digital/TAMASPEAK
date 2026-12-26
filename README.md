@@ -175,6 +175,28 @@ d'où cette explication ici) :
 Une fois en ligne, les **liens de défi entre amis** deviennent réellement
 utilisables (ils ne fonctionnent pas depuis un fichier local).
 
+## Installer l'app sur l'écran d'accueil
+
+L'app s'installe depuis le navigateur, sans magasin d'applications. Les règles
+vivent dans `src/lib/installation.js`, l'écran dans `screens/InstallerScreen.jsx`.
+
+| Situation | Ce qui est proposé |
+|---|---|
+| Le navigateur sait installer (`beforeinstallprompt`) | un bouton |
+| iPhone, iPad | les étapes : Partager → Sur l'écran d'accueil |
+| Android sans signal du navigateur | les étapes, par le menu du navigateur |
+| Page ouverte à l'intérieur d'une autre application | ouvrir d'abord le vrai navigateur |
+| App déjà installée, ou ordinateur sans signal | rien |
+
+- **Quand** : un écran complet à partir de la **deuxième ouverture**, avant
+  « Aujourd'hui », et seulement pour quelqu'un de connecté (sur iPhone, l'app
+  installée démarre vide : c'est le compte qui apporte la progression).
+  Recharger la page ne compte pas ; revenir après 30 minutes compte.
+- **Après « Plus tard »** : un seul rappel, sept jours après, puis plus rien.
+- **En permanence** : la ligne « Installer l'app » dans Moi et, quand le
+  navigateur sait installer, une carte sous la leçon du jour.
+- Cette mémoire est celle de **l'appareil** : elle n'est jamais synchronisée.
+
 ## Abonnements
 
 Deux zones tarifaires, deux formules — décision produit inscrite dans
@@ -496,6 +518,7 @@ src/
     share.js         cartes de partage, Web Share + presse-papiers
     sfx.js           sons de jeu synthétisés (WebAudio, aucun fichier)
     vibrations.js    vibrations aux bonnes réponses et aux gains (Android seulement)
+    installation.js  installer l'app : l'appareil le peut-il, comment, et quand le proposer
     production.js    exercices fabriqués depuis la leçon : ordre, compléter, écrire
     rem.js           tailles des dessins en rem, pour suivre la taille du texte
   components/        design system, mascottes, bijoux

@@ -46,4 +46,5 @@ export const ECRANS = Object.freeze({
   MEMORY_LIVE: 'memorylive',
   ABONNEMENT: 'abonnement',
   DICTIONNAIRE: 'dictionnaire',
+  INSTALLER: 'installer',
 })

@@ -40,6 +40,8 @@ const PATHS = {
       <path d="M15.5 8.5l-2 5-5 2 2-5z" />
     </>
   ),
+  dots: <path d="M12 5.5v.01M12 12v.01M12 18.5v.01" strokeWidth="3.4" />,
+  download: <path d="M12 3.5v12M7 10.5l5 5 5-5M4.5 20h15" />,
   flame: <path d="M12 3.5c3.1 3.7 5.6 6.1 5.6 9.8A5.6 5.6 0 0 1 12 19.2a5.6 5.6 0 0 1-5.6-5.9c0-2.4 1.1-4.1 2.6-5.9.5 1.1 1.2 1.8 2 2.3-.3-2.1.1-4.1 1-6.2z" />,
   globe: (
     <>
@@ -72,6 +74,12 @@ const PATHS = {
     </>
   ),
   pencil: <path d="M5 19l1-4.2L16.4 4.4l3.2 3.2L9.2 18zM14.4 6.4l3.2 3.2" />,
+  plusSquare: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3.6" />
+      <path d="M12 8.5v7M8.5 12h7" />
+    </>
+  ),
   search: (
     <>
       <circle cx="10.5" cy="10.5" r="6.2" />
@@ -86,6 +94,8 @@ const PATHS = {
       <path d="M8.6 10.8l6.3-3.6M8.6 13.2l6.3 3.6" />
     </>
   ),
+  // Apple's own "share" sign: iPhone owners look for this drawing, not for the three dots above.
+  shareUp: <path d="M12 14.5v-11M8 7l4-4 4 4M8.5 10H6.5A1.5 1.5 0 0 0 5 11.5v7A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2" />,
   sound: <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11" />,
   soundOff: <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5" />,
   refresh: <path d="M4.5 11a7.6 7.6 0 0 1 13.2-4.3L20 9M20 4.5V9h-4.5M19.5 13a7.6 7.6 0 0 1-13.2 4.3L4 15M4 19.5V15h4.5" />,
