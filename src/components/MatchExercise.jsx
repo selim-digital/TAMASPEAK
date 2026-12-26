@@ -12,7 +12,7 @@ function shuffle(arr) {
 const STATE_CLS = {
   idle: 'border-line bg-white text-ink border-b-4',
   sel: 'border-turquoise bg-turquoise/10 text-turquoise-deep border-b-4',
-  wrong: 'border-coral bg-coral/12 text-coral-dark border-b-4 animate-shake',
+  wrong: 'border-coral bg-coral/12 text-danger-text border-b-4 animate-shake',
   done: 'border-transparent bg-turquoise/15 text-turquoise-deep/40 border-b-2',
 }
 
