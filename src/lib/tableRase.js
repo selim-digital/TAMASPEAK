@@ -22,6 +22,7 @@ import { resetStore } from './progress.js'
 import { oublierSession } from './api.js'
 import { oublierAbonnement } from './abonnement.js'
 import { oublierEmprunts } from './emprunts.js'
+import { oublierInstallation } from './installation.js'
 import { lire, ecrire, effacer } from './storage.js'
 
 const CLE_SUPPR = 'tama-speak:suppression-demandee'
@@ -47,5 +48,6 @@ export function tableRase() {
   // Sans langue : toutes. Les modales d'emprunt ne s'affichent qu'une fois
   // par mot — les laisser vues priverait le suivant de ce qu'elles disent.
   oublierEmprunts(null)
+  oublierInstallation()
   effacer(CLE_SUPPR)
 }

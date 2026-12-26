@@ -1,20 +1,11 @@
+// First on purpose: it listens for the browser's install signal, sent very early and only once.
+import './lib/installation.js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 import { warmAudioCache } from './lib/audio.js'
 import { chargerVoixServeur, rechaufferVoixServeur } from './lib/voixServeur.js'
-
-// Installation PWA (Android/Chrome) : l'événement part TRÈS tôt, souvent
-// avant que React ne soit monté — on le capture ici et l'app le rejouera
-// quand elle voudra proposer « Installer l'app ». Sans cette capture, le
-// navigateur ne re-propose jamais et l'utilisateur ne voit AUCUN moyen
-// d'installer.
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault()
-  window.__installPrompt = e
-  window.dispatchEvent(new CustomEvent('tama-installable'))
-})
 
 // Les voix validées au backoffice : la liste part tôt, pour que le premier
 // mot écouté ait déjà la bonne voix. Sans serveur (dev, singlefile), inerte.

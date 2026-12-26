@@ -288,6 +288,9 @@ export function loadStore() {
 
 export const saveStore = (store) => ecrireJson(KEY, store)
 
+/** Has the app already been opened on this device? (The store is written at the first opening.) */
+export const storeExiste = () => !!(lireJson(KEY) || lireJson(LEGACY_KEY))
+
 export function resetStore() {
   effacer(KEY)
   effacer(LEGACY_KEY)

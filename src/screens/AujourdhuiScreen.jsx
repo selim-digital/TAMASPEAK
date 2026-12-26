@@ -3,7 +3,7 @@ import { Akermus } from '../components/mascots/Akermus.jsx'
 import { YazMark } from '../components/Logo.jsx'
 import { RECITS } from '../data/history.js'
 import { verrouActif } from '../lib/abonnement.js'
-import { useEffect, useState } from 'react'
+import { useInstallation } from '../lib/installation.js'
 import { sfx } from '../lib/sfx.js'
 import { FlameIcon } from '../components/jewels/StatIcons.jsx'
 import { rem } from '../lib/rem.js'
@@ -130,37 +130,28 @@ function SuiteDuChemin({ unite, etapes = [], onChemin }) {
   )
 }
 
-/** Proposition d'installation (voir PathScreen d'origine — déplacée ici). */
-function InstallCard() {
-  const [dispo, setDispo] = useState(() => !!window.__installPrompt)
-  useEffect(() => {
-    const f = () => setDispo(true)
-    window.addEventListener('tama-installable', f)
-    return () => window.removeEventListener('tama-installable', f)
-  }, [])
-  if (!dispo) return null
+/**
+ * The install card, for when the browser can install in one tap. It sits right under the lesson
+ * of the day: at the bottom of the screen, where it used to be, the tab bar hid it. Everywhere
+ * else (iPhone…) the way in is the screen shown at the second opening, then the row in "Moi".
+ */
+function InstallCard({ onInstaller }) {
+  const { mode } = useInstallation()
+  if (mode !== 'direct') return null
   return (
     <button
       type="button"
-      onClick={async () => {
-        const p = window.__installPrompt
-        if (!p) return
-        p.prompt()
-        await p.userChoice.catch(() => {})
-        window.__installPrompt = null
-        setDispo(false)
-      }}
-      className="mt-2.5 flex w-full items-center gap-2.5 rounded-2xl border-2 border-turquoise/40 bg-turquoise/5 px-3 py-2 text-left"
+      onClick={onInstaller}
+      className="mt-3 flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-turquoise/40 bg-turquoise/5 px-3.5 py-2 text-left transition-transform active:scale-[0.98]"
     >
-      <span className="grid h-8 w-8 flex-none place-items-center rounded-lg bg-turquoise text-white" aria-hidden="true">
-        <svg width="16" height="16" style={{ width: rem(16), height: rem(16) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 3v12M7 10l5 5 5-5M4 19h16" />
-        </svg>
+      <span className="grid h-9 w-9 flex-none place-items-center rounded-xl bg-turquoise-deep text-white" aria-hidden="true">
+        <Icon name="download" size={20} />
       </span>
-      <span className="min-w-0">
-        <span className="block text-caption font-extrabold">Installer Tama Speak</span>
-        <span className="block text-caption leading-snug text-ink-soft">Sur ton écran d'accueil, comme une vraie app.</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-body font-bold leading-snug">Installer Tama Speak</span>
+        <span className="block text-small font-semibold text-ink-soft">Sur ton écran d’accueil</span>
       </span>
+      <Icon name="chevron" size={18} className="text-ink-soft" />
     </button>
   )
 }
@@ -194,6 +185,7 @@ export function AujourdhuiScreen({
   onLanguages,
   onAbonnement,
   onOuvrirNotif,
+  onInstaller,
 }) {
   // The lesson of the day within its unit — nothing for a chest, which is not a lesson.
   const lecons = (leconCourante?.unit?.lessons || []).filter((l) => l.type !== 'chest')
@@ -251,6 +243,8 @@ export function AujourdhuiScreen({
             </span>
           )}
         </button>
+
+        <InstallCard onInstaller={onInstaller} />
 
         {/* On a wide screen the challenge and the fact stand beside the list of doors. */}
         <div className="sm:grid sm:grid-cols-2 sm:items-start sm:gap-3">
@@ -344,8 +338,6 @@ export function AujourdhuiScreen({
             <span className="flex-none text-caption font-extrabold text-turquoise-deep">→</span>
           </button>
         )}
-
-        <InstallCard />
       </div>
     </div>
   )

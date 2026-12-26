@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { AppShell } from './components/AppShell.jsx'
 import { WelcomeScreen } from './screens/WelcomeScreen.jsx'
 import { OnboardingScreen, Presentation } from './screens/OnboardingScreen.jsx'
@@ -23,6 +23,7 @@ import { MemoryScreen } from './screens/MemoryScreen.jsx'
 import { MotsCroisesScreen } from './screens/MotsCroisesScreen.jsx'
 import { QuizScreen } from './screens/QuizScreen.jsx'
 import { AujourdhuiScreen } from './screens/AujourdhuiScreen.jsx'
+import { InstallerScreen } from './screens/InstallerScreen.jsx'
 import { TabBar } from './components/TabBar.jsx'
 import { FaitCard } from './components/FaitCard.jsx'
 import { faitPour } from './data/faits.js'
@@ -43,6 +44,7 @@ import {
   setEmailPrefs,
   signOut,
 } from './lib/api.js'
+import { useInstallation, propositionDue, noterProposition } from './lib/installation.js'
 import { tableRase, suppressionDemandee } from './lib/tableRase.js'
 import { sfxChoisi, setSfxOn } from './lib/sfx.js'
 import { notifsServeur, rejoindreCercle, lireDefi, creerDefi, scorerDefi, mesDemandes, partieMemory } from './lib/distance.js'
@@ -152,7 +154,7 @@ function pickRandom(arr, n) {
 const SANS_RETOUR = new Set([
   ECRANS.ONBOARDING, ECRANS.LECON, ECRANS.LECON_FINIE, ECRANS.COFFRE, ECRANS.UNITE_FINIE, ECRANS.DEFI,
   ECRANS.DEFI_FINI, ECRANS.DUEL_INTRO, ECRANS.DUEL, ECRANS.DUEL_RESULTAT, ECRANS.DUO, ECRANS.ENREGISTRER,
-  ECRANS.MEMORY_LIVE, ECRANS.COMPTE, ECRANS.PRESENTATION,
+  ECRANS.MEMORY_LIVE, ECRANS.COMPTE, ECRANS.PRESENTATION, ECRANS.INSTALLER,
 ])
 
 export default function App() {
@@ -542,6 +544,24 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handle)
   }, [])
 
+  /**
+   * The install screen, offered on its own from the second opening (rules: lib/installation.js).
+   *
+   * Decided on ARRIVING at "Today" or on coming back to it, never while someone is reading it: the
+   * browser's signal can arrive at any moment, so it is deliberately not a dependency. A layout
+   * effect, so that "Today" is not seen flashing by; it still gets its history entry, which makes
+   * the system "back" button lead there, exactly like "Plus tard".
+   *
+   * Signed in only: on iPhone the installed app starts empty, and only an account fills it.
+   */
+  const { ouvertures } = useInstallation()
+  const aUnCompte = sessionEtat === 'connecte' || sessionEtat === 'optimiste'
+  useLayoutEffect(() => {
+    if (screen !== ECRANS.AUJOURDHUI || !aUnCompte || !propositionDue()) return
+    noterProposition()
+    setScreen(ECRANS.INSTALLER)
+  }, [screen, aUnCompte, ouvertures])
+
   // The in-app onboarding (components/AideOnglet.jsx): one sentence at the first visit of a tab.
   // Seen once — closed by the learner, or simply left behind when they go elsewhere.
   const aideIci = Array.isArray(store.aidesVues) && AIDES[screen] && !store.aidesVues.includes(screen) ? AIDES[screen] : null
@@ -612,7 +632,7 @@ export default function App() {
     ECRANS.ACCUEIL, ECRANS.ONBOARDING, ECRANS.COMPTE, ECRANS.LECON,
     ECRANS.LECON_FINIE, ECRANS.COFFRE, ECRANS.UNITE_FINIE, ECRANS.DEFI,
     ECRANS.DEFI_FINI, ECRANS.DUEL_INTRO, ECRANS.DUEL, ECRANS.DUEL_RESULTAT,
-    ECRANS.DUO, ECRANS.ENREGISTRER, ECRANS.PRESENTATION,
+    ECRANS.DUO, ECRANS.ENREGISTRER, ECRANS.PRESENTATION, ECRANS.INSTALLER,
   ])
 
   // Read from callbacks that may have been created a render earlier (the account screen moves on
@@ -1025,6 +1045,10 @@ export default function App() {
             />
           )}
 
+          {screen === ECRANS.INSTALLER && (
+            <InstallerScreen connecte={aUnCompte} onDone={() => reculer(ECRANS.AUJOURDHUI)} />
+          )}
+
           {screen === ECRANS.PRESENTATION && <Presentation onDone={() => setScreen(ECRANS.PROFIL)} />}
 
           {screen === ECRANS.ONBOARDING && (
@@ -1067,6 +1091,7 @@ export default function App() {
               onLanguages={() => setScreen(ECRANS.LANGUES)}
               onAbonnement={() => setScreen(ECRANS.ABONNEMENT)}
               onOuvrirNotif={ouvrirNotifServeur}
+              onInstaller={() => setScreen(ECRANS.INSTALLER)}
             />
           )}
 
@@ -1109,6 +1134,7 @@ export default function App() {
               onFeedback={() => setScreen(ECRANS.FEEDBACK)}
               onTrophees={() => setScreen(ECRANS.TROPHEES)}
               onFamille={() => setScreen(ECRANS.FAMILLE)}
+              onInstaller={() => setScreen(ECRANS.INSTALLER)}
               onPresentation={() => setScreen(ECRANS.PRESENTATION)}
               onLanguages={() => setScreen(ECRANS.LANGUES)}
               onBack={() => setScreen(ECRANS.AUJOURDHUI)}
