@@ -4,6 +4,7 @@
  *   ?r=stats      GET    les chiffres d'usage
  *   ?r=feedbacks  GET    les retours (paginés) · PATCH  changer leur statut
  *   ?r=revenus    GET    l'abonnement — combien, où, et qui s'en va
+ *   ?r=films      GET    ce que chaque vidéo amène : visites, premières leçons
  *   ?r=lexique    GET    le contenu à valider / à enregistrer (+ export CSV)
  *                 POST   ajouter une entrée · PATCH corriger · DELETE retirer
  *   ?r=voix       GET    relire un enregistrement · POST déposer · DELETE effacer
@@ -40,6 +41,7 @@ import {
   slug,
 } from './_lib/lexique.js'
 import { LANGUAGES } from '../src/data/languages.js'
+import { FILMS, lienFilm } from '../src/data/films.js'
 import { VOIX_TRANSFORMEES, configEleven, transformer } from './_lib/elevenlabs.js'
 
 /**
@@ -784,6 +786,21 @@ async function transformerRoute(req, res) {
 
 /* ------------------------------------------------------------------ */
 
+/* ?r=films: every known video is listed, even at zero, with its link. */
+async function films(res) {
+  const lignes = await sql()`
+    SELECT film,
+      SUM(visites)::int AS visites,
+      SUM(lecons)::int AS lecons,
+      COALESCE(SUM(visites) FILTER (WHERE jour > CURRENT_DATE - 7), 0)::int AS visites_j7,
+      COALESCE(SUM(lecons) FILTER (WHERE jour > CURRENT_DATE - 7), 0)::int AS lecons_j7
+    FROM films_compteurs GROUP BY film`
+  const vide = { visites: 0, lecons: 0, visites_j7: 0, lecons_j7: 0 }
+  return res.status(200).json({
+    films: FILMS.map((f) => ({ ...f, lien: lienFilm(f.code), ...vide, ...lignes.find((l) => l.film === f.code) })),
+  })
+}
+
 export default async function handler(req, res) {
   if (!serverReady()) return notConfigured(res)
   const session = await sessionOf(req)
@@ -801,6 +818,11 @@ export default async function handler(req, res) {
     // installée avant la monétisation, elles n'existent pas encore.
     await assurerSchema()
     return revenus(res)
+  }
+  if (r === 'films') {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'méthode non autorisée' })
+    await assurerSchema()
+    return films(res)
   }
   if (r === 'feedbacks') return feedbacks(req, res)
   if (r === 'contenu') {

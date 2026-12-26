@@ -5,6 +5,7 @@
  *   ?r=dictionnaire  GET              les corrections publiées — PUBLIQUES
  *   ?r=voix          GET              la liste des voix validées — PUBLIQUE
  *   ?r=son           GET              une voix validée, en binaire — PUBLIQUE
+ *   ?r=film          POST             +1 au compteur d'une vidéo — ANONYME
  *
  * Synchronisation de la progression : le serveur GARDE l'instantané, il ne le
  * comprend pas. La fusion max/union se fait côté client (src/lib/progress.js,
@@ -21,6 +22,7 @@
 import { serverReady, notConfigured, sql, assurerSchema } from './_lib/db.js'
 import { sessionOf } from './_lib/auth.js'
 import { cleMot } from '../src/lib/slug.js'
+import { CODES_FILMS } from '../src/data/films.js'
 
 const MAX_STORE_BYTES = 256 * 1024 // un store réel fait ~10 Ko ; 256 Ko = déjà suspect
 
@@ -176,7 +178,54 @@ async function son(req, res) {
   return res.status(200).send(corps)
 }
 
+/* ------------------------------------------------------------------ */
+/* ?r=film: one more visit, or one more first lesson, for a promo video. */
+/*                                                                      */
+/* Public and anonymous: neither the session nor the address is read    */
+/* into the database, only a daily total goes up. The limit per address */
+/* lives in the instance's memory (same weak, accepted guard as         */
+/* api/feedback.js) and is wide, because a whole mobile network can     */
+/* share one address. These are orders of magnitude, not an audit.      */
+/* ------------------------------------------------------------------ */
+
+const FILM_MAX_PAR_HEURE = 300
+let filmHeure = 0
+const filmVus = new Map() // address -> count in the current hour
+
+function tropDeFilms(req) {
+  const heure = Math.floor(Date.now() / 3600_000)
+  if (heure !== filmHeure) {
+    filmHeure = heure
+    filmVus.clear()
+  }
+  const ip = req.headers?.['x-forwarded-for']?.split(',')[0]?.trim() || 'inconnu'
+  const n = (filmVus.get(ip) || 0) + 1
+  filmVus.set(ip, n)
+  return n > FILM_MAX_PAR_HEURE
+}
+
+async function film(req, res) {
+  const { film: code, etape } = req.body || {}
+  if (!CODES_FILMS.has(code) || (etape !== 'visite' && etape !== 'lecon'))
+    return res.status(400).json({ error: 'film ou étape inconnus' })
+  if (!serverReady()) return notConfigured(res)
+  if (tropDeFilms(req)) return res.status(429).json({ error: 'trop de visites d’un coup' })
+  await assurerSchema()
+  const visite = etape === 'visite' ? 1 : 0
+  await sql()`
+    INSERT INTO films_compteurs (film, visites, lecons)
+    VALUES (${code}, ${visite}, ${1 - visite})
+    ON CONFLICT (film, jour) DO UPDATE SET
+      visites = films_compteurs.visites + EXCLUDED.visites,
+      lecons = films_compteurs.lecons + EXCLUDED.lecons`
+  return res.status(200).json({ ok: true })
+}
+
 export default async function handler(req, res) {
+  if (req.query?.r === 'film') {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'méthode non autorisée' })
+    return film(req, res)
+  }
   if (req.query?.r === 'voix' || req.query?.r === 'son') {
     if (req.method !== 'GET') return res.status(405).json({ error: 'méthode non autorisée' })
     return req.query.r === 'voix' ? voixListe(res) : son(req, res)

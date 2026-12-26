@@ -552,3 +552,19 @@ CREATE TABLE IF NOT EXISTS stripe_events (
 );
 
 CREATE INDEX IF NOT EXISTS stripe_events_recu ON stripe_events (recu_le);
+
+-- ------------------------------------------------------------------
+-- Promo videos: how many visits and first lessons each film brings.
+--
+-- TOTALS per film and per day, and nothing else: no user, no address, no
+-- device, no hour. No row here can be tied to a person, by construction.
+-- The film codes live in src/data/films.js.
+-- ------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS films_compteurs (
+  film TEXT NOT NULL,
+  jour DATE NOT NULL DEFAULT CURRENT_DATE,
+  visites INT NOT NULL DEFAULT 0,
+  lecons INT NOT NULL DEFAULT 0,   -- first lessons finished during the visit
+  PRIMARY KEY (film, jour)
+);

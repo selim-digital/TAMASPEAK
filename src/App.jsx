@@ -91,6 +91,7 @@ import {
   recordQuiz,
   depenserGemmes,
 } from './lib/progress.js'
+import { lireFilm, premiereLeconFinie } from './lib/film.js'
 import { Icon } from './components/Icon.jsx'
 
 /**
@@ -101,6 +102,8 @@ import { Icon } from './components/Icon.jsx'
  * supprimé » n'apparaissait jamais).
  */
 const PARAMS_RETOUR = new URLSearchParams(window.location.search)
+// A promo video's link (…/?f=CODE): one more anonymous visit for that film.
+lireFilm()
 const AUTH_ERREUR = PARAMS_RETOUR.get('error')
 const COMPTE_SUPPRIME = PARAMS_RETOUR.has('compte-supprime')
 // Un lien d'invitation au cercle (…/?cercle=CODE) : mémorisé ici, honoré
@@ -794,6 +797,7 @@ export default function App() {
   function finishLesson(result) {
     const unit = course.unitOfLesson(activeLesson.id)
     const before = isUnitComplete(progress.statuses, unit)
+    if (!aFiniUneLecon(store)) premiereLeconFinie()
     let np = completeLesson(course, progress, activeLesson.id, { xpGain: XP_PER_LESSON, perfect: result.perfect })
     const justDone = !before && isUnitComplete(np.statuses, unit)
     if (justDone) np = { ...np, gems: (np.gems || 0) + UNIT_BONUS }

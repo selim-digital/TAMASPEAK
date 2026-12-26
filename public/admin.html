@@ -214,6 +214,7 @@
 
   <nav id="onglets" role="tablist">
     <button role="tab" data-vue="usage" aria-selected="true">Usage</button>
+    <button role="tab" data-vue="videos" aria-selected="false">Vidéos</button>
     <button role="tab" data-vue="abonnements" aria-selected="false">Abonnements</button>
     <button role="tab" data-vue="retours" aria-selected="false">Retours</button>
     <button role="tab" data-vue="enregistrements" aria-selected="false">Enregistrements</button>
@@ -401,6 +402,65 @@ async function vueUsage() {
               el('td', {}, u.email),
               el('td', {}, new Date(u.createdAt).toLocaleDateString('fr-FR')))))))
       : el('p', { class: 'muet' }, 'Personne encore.'),
+  ]
+}
+
+/* ------------------------------------------------------------------ */
+/* "Vidéos" view: what each promo film brings                           */
+/* ------------------------------------------------------------------ */
+
+async function vueVideos() {
+  const d = await api('films')
+  const somme = (l, k) => l.reduce((s, f) => s + f[k], 0)
+
+  const copier = (lien) =>
+    el('button', {
+      class: 'bouton doux',
+      style: 'margin-top:6px;padding:4px 8px;font-size:11.5px;white-space:nowrap',
+      title: lien,
+      onclick: async (e) => {
+        const b = e.currentTarget
+        try {
+          await navigator.clipboard.writeText(lien)
+          b.textContent = 'Copié ✓'
+        } catch {
+          b.textContent = lien // no clipboard access: show the link, it can be selected by hand
+        }
+      },
+    }, 'Copier le lien')
+
+  // The button sits under the name, so that the four figures fit on a phone.
+  const droite = 'text-align:right;white-space:nowrap;padding-left:4px'
+  const tableau = (titre, liste) =>
+    el('div', { class: 'defiler' }, el('table', {},
+      el('thead', {}, el('tr', {},
+        el('th', {}, titre), el('th', { style: droite }, 'Visites'), el('th', { style: droite }, '7 jours'),
+        el('th', { style: droite }, 'Leçons'), el('th', { style: droite }, 'Taux'))),
+      el('tbody', {}, [...liste].sort((a, b) => b.lecons - a.lecons || b.visites - a.visites).map((f) =>
+        el('tr', {},
+          el('td', {}, el('div', {}, f.nom), copier(f.lien)),
+          el('td', { class: 'n', style: droite }, nombre(f.visites)),
+          el('td', { class: 'n', style: droite }, nombre(f.visites_j7)),
+          el('td', { class: 'n', style: droite }, nombre(f.lecons)),
+          el('td', { class: 'n', style: droite }, f.visites ? `${pourcent(f.lecons, f.visites)}\u00a0%` : '—'))))))
+
+  const films = d.films.filter((f) => f.type === 'film')
+  return [
+    el('h2', {}, 'Ce que les vidéos amènent'),
+    el('div', { class: 'grille' },
+      carte(somme(d.films, 'visites'), 'Visites'),
+      carte(somme(d.films, 'lecons'), 'Premières leçons terminées'),
+      carte(somme(d.films, 'visites_j7'), 'Visites sur 7 jours'),
+      carte(somme(d.films, 'lecons_j7'), 'Premières leçons sur 7 jours')),
+    el('h2', {}, 'Par vidéo'),
+    tableau('Vidéo', films),
+    el('h2', {}, 'Par profil'),
+    tableau('Profil', d.films.filter((f) => f.type === 'profil')),
+    el('div', { class: 'note' },
+      'Compteurs anonymes : un total par jour, rien sur les personnes, rien sur leur téléphone. ' +
+      'Une visite est une ouverture du lien : la même personne qui l’ouvre deux fois compte deux fois. ' +
+      '« 7 jours » : les visites de la semaine. « Leçons » : les premières leçons terminées pendant la visite. ' +
+      'En dessous d’une centaine de visites, un taux ne permet pas de départager deux vidéos.'),
   ]
 }
 
@@ -1907,6 +1967,7 @@ async function vueContenu() {
 
 const VUES = {
   usage: vueUsage,
+  videos: vueVideos,
   abonnements: vueAbonnements,
   retours: vueRetours,
   enregistrements: vueEnregistrements,
