@@ -95,11 +95,11 @@ function Formule({ plan, prix, avantages, choisie, mention, onChoisir }) {
         <h3 className="min-w-0 flex-1 text-body font-extrabold leading-snug">{plan.nom}</h3>
       </div>
       <p className="mt-0.5 text-caption leading-snug text-ink-soft">{plan.detail}</p>
-      <div className="mt-2 flex items-baseline gap-1">
-        <span className="text-display font-extrabold leading-none tracking-tight text-turquoise-deep tabular-nums">
+      <div className="mt-2 flex flex-wrap items-baseline gap-1">
+        <span className="whitespace-nowrap text-display font-extrabold leading-none tracking-tight text-turquoise-deep tabular-nums">
           {prix.prix}
         </span>
-        <span className="text-caption font-bold text-ink-soft">par mois</span>
+        <span className="whitespace-nowrap text-caption font-bold text-ink-soft">par mois</span>
         {/* A fact the buyer can check, in place of "Le plus pris": that claim was hard-coded,
             not measured, and a sales screen must not say what it cannot show. It sits next to
             the price it explains. */}
@@ -389,7 +389,8 @@ export function AbonnementScreen({ onBack, retour }) {
         )}
 
         {etat && !etat.abonne && (
-          <>
+          <div className="cote:grid cote:grid-cols-2 cote:items-start cote:gap-x-6">
+            <div className="min-w-0">
             <div className="mb-3 flex items-end gap-2">
               <Akermus height={64} />
               <p className="mb-1 flex-1 rounded-2xl rounded-bl-md border border-line bg-sand p-2.5 text-caption font-semibold leading-snug">
@@ -400,7 +401,7 @@ export function AbonnementScreen({ onBack, retour }) {
 
             {/* Ici, `abonne` est faux : la boutique est forcément ouverte
                 (le serveur rend `abonne: true` quand elle ne l'est pas). */}
-            <div role="radiogroup" aria-label="Formule" className="flex flex-col gap-2.5">
+            <div role="radiogroup" aria-label="Formule" className="flex flex-col gap-2.5 sm:grid sm:grid-cols-2 cote:grid-cols-1">
                   <Formule
                     plan={PLANS.solo}
                     prix={t.solo}
@@ -430,6 +431,8 @@ export function AbonnementScreen({ onBack, retour }) {
                   />
                 </div>
 
+            </div>
+            <div className="min-w-0">
                 {/* One button, and what it commits to right under it, with the price of the plan
                     that is chosen — no "the amount shown" to go and look for. */}
                 <div className="mt-3.5">
@@ -460,7 +463,8 @@ export function AbonnementScreen({ onBack, retour }) {
                   locaux — traité par Stripe. Tama Speak ne voit ni ne conserve aucune donnée
                   bancaire.
                 </p>
-          </>
+            </div>
+          </div>
         )}
 
         {/* `whitespace-pre-line` : le détail technique du mode test arrive

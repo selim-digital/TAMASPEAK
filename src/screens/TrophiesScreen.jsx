@@ -72,7 +72,7 @@ export function TrophiesScreen({ course, progress, onBack }) {
         <div className="mt-6 mb-2 text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">
           Médaillons du voyage
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 couche:grid-cols-4 ample:grid-cols-5">
           {units.map((unit, i) => {
             const land = landOf(i, course.land)
             const done = isUnitComplete(progress.statuses, unit)
@@ -113,7 +113,7 @@ export function TrophiesScreen({ course, progress, onBack }) {
             {tresors.filter((t) => t.earned).length}/{tresors.length}
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3 couche:grid-cols-5 ample:grid-cols-6">
           {tresors.map((t) => {
             const TArt = t.Art
             return (
@@ -138,7 +138,7 @@ export function TrophiesScreen({ course, progress, onBack }) {
         </div>
 
         <div className="mt-6 mb-2 text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">Badges</div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3 couche:grid-cols-5 ample:grid-cols-6">
           {badges.map((b) => {
             const earned = b.earned(progress)
             return (

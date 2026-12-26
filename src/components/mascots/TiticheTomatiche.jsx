@@ -1,4 +1,4 @@
-import { rem } from '../../lib/rem.js'
+import { dessin } from '../../lib/rem.js'
 /**
  * Titiche et Tomatiche — le frère et la sœur des histoires
  * (data/histoires.js). Deux personnages NOUVEAUX, distincts d'Aqcic et de
@@ -13,7 +13,7 @@ import { rem } from '../../lib/rem.js'
 export function Titiche({ height = 90 }) {
   const width = Math.round((height * 90) / 106)
   return (
-    <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 0 90 106" aria-hidden="true">
+    <svg width={width} height={height} style={{ width: dessin(width), height: dessin(height) }} viewBox="0 0 90 106" aria-hidden="true">
       <ellipse cx="45" cy="101" rx="19" ry="4" fill="rgba(0,0,0,.10)" />
       <rect x="20" y="52" width="8" height="23" rx="4" fill="#F1E4CE" />
       <rect x="62" y="52" width="8" height="23" rx="4" fill="#F1E4CE" />
@@ -40,7 +40,7 @@ export function Titiche({ height = 90 }) {
 export function Tomatiche({ height = 90 }) {
   const width = Math.round((height * 90) / 108)
   return (
-    <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 0 90 108" aria-hidden="true">
+    <svg width={width} height={height} style={{ width: dessin(width), height: dessin(height) }} viewBox="0 0 90 108" aria-hidden="true">
       <ellipse cx="45" cy="103" rx="20" ry="4" fill="rgba(0,0,0,.10)" />
       {/* Une seule natte, sur l'épaule, nouée d'une perle turquoise. */}
       <rect x="63" y="36" width="8" height="30" rx="4" fill="#2b2420" />
@@ -67,7 +67,7 @@ export function TiticheEtTomatiche({ height = 70, className = '' }) {
   return (
     <span className={`flex items-end ${className}`} aria-hidden="true">
       <Titiche height={height} />
-      <span style={{ marginLeft: rem(-Math.round(height * 0.12)) }}>
+      <span style={{ marginLeft: dessin(-Math.round(height * 0.12)) }}>
         <Tomatiche height={Math.round(height * 1.02)} />
       </span>
     </span>

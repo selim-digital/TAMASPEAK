@@ -281,15 +281,19 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
     return () => window.removeEventListener('keydown', auClavier)
   }, [quitter])
   const repondues = index + (answered ? 1 : 0)
-  // On a short screen the mascot shrinks: seeing the four answers at once matters more.
-  const ecranCourt = typeof window !== 'undefined' && window.matchMedia?.('(max-height: 640px)').matches
 
   const actionLabel = !answered ? (isMatch ? 'Associe les paires' : 'Vérifier') : isLast ? 'Terminer' : 'Continuer'
   const actionDisabled = !answered && (isMatch || !selected)
 
+  /* Two arrangements of the same blocks, in the same order in the page.
+     Taller than wide: header, question, answers, button, one under the other.
+     Wider than tall (`cote:`): the question on the left, the answers on the right. The button goes
+     under the answers on a tablet or a computer; on a phone held sideways it goes under the
+     question, so that the answers have the full height. The wrappers that only exist for this
+     second case are `contents` in the first: they have no box there. */
   return (
-    <div className="animate-enter relative flex min-h-0 flex-1 flex-col bg-cream">
-      <div className="flex items-center gap-2 px-2 pt-6 pb-1 court:pt-2">
+    <div className="animate-enter relative flex min-h-0 flex-1 flex-col bg-cream cote:grid cote:grid-cols-2 cote:grid-rows-[auto_minmax(0,1fr)_auto]">
+      <div className="flex items-center gap-2 px-2 pt-6 pb-1 court:pt-2 cote:col-span-2 couche:pt-1 couche:pb-0 ample:px-4 ample:pt-4">
         <button type="button" onClick={demanderSortie} aria-label="Quitter la leçon" className="grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
           <Icon name="close" size={24} stroke={2.4} />
         </button>
@@ -307,14 +311,13 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
         )}
       </div>
 
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4 court:pt-1">
         {/* La bulle s'élargit quand c'est un personnage qui félicite : ses
             répliques sont des phrases, pas des interjections — « nowrap » les
             ferait déborder de l'écran. */}
         {answered && isCorrect && praise && (
           <div
             key={praise.key}
-            className={`animate-float-up pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-2xl bg-action px-3 py-1 text-center text-small font-extrabold text-white shadow-lg ${
+            className={`animate-float-up pointer-events-none absolute left-1/2 top-16 z-10 -translate-x-1/2 rounded-2xl bg-action px-3 py-1 text-center text-small font-extrabold text-white shadow-lg ${
               quiParle ? 'max-w-[80%] text-small leading-snug' : 'whitespace-nowrap'
             }`}
           >
@@ -322,6 +325,8 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
           </div>
         )}
 
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4 court:pt-1 cote:contents">
+        <div className="contents cote:col-start-1 cote:row-start-2 cote:flex cote:min-h-0 cote:flex-col cote:overflow-y-auto cote:px-4 couche:pt-2 ample:row-span-2 ample:px-8 ample:pb-8 ample:[justify-content:safe_center]">
         {/* Akermus lives the lesson: curious while listening, then cheering or consoling. He now
             stands beside the question instead of behind the word card, which used to cut him. */}
         <div className="flex items-start gap-2">
@@ -341,21 +346,17 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
           <div className="pointer-events-none -mt-3 flex-none" aria-hidden="true">
             <Akermus
               key={`${index}-${answered ? (isCorrect ? 'c' : 'w') : 'q'}`}
-              height={ecranCourt ? 52 : 78}
+              height={78}
               state={answered ? (isCorrect ? 'celebrate' : 'console') : audioFirst ? 'curious' : 'idle'}
             />
           </div>
         </div>
 
-        {isMatch ? (
-          <div className="mt-auto pb-2">
-            <MatchExercise key={index} pairs={ex.pairs} onComplete={onMatchComplete} />
-          </div>
-        ) : (
+        {!isMatch && (
           <>
             {isImage ? (
               ex.scene ? (
-                <div className="animate-pop-in relative mx-auto mt-4 w-full max-w-[230px] overflow-hidden rounded-2xl border-2 border-line shadow-sm">
+                <div className="animate-pop-in relative mx-auto mt-4 w-full max-w-[calc(14.375rem*var(--dessin,1))] flex-none court:mt-2 ample:max-w-[20rem] overflow-hidden rounded-2xl border-2 border-line shadow-sm">
                   <Scene id={ex.scene} />
                 </div>
               ) : (
@@ -400,19 +401,29 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
                 )}
               </>
             )}
+          </>
+        )}
+        </div>
 
+        <div className="contents cote:col-start-2 cote:row-start-2 cote:flex cote:min-h-0 cote:flex-col cote:overflow-y-auto cote:px-4 couche:row-span-2 couche:pb-3 ample:px-8">
+        {isMatch ? (
+          <div className="mt-auto pb-2 cote:mb-auto">
+            <MatchExercise key={index} pairs={ex.pairs} onComplete={onMatchComplete} />
+          </div>
+        ) : (
+          <>
             {/* `mt-auto`: on a tall phone the answers sit at the bottom of the free space, within
                 thumb reach of the action button, instead of stacking under the header. */}
             {isOrdre ? (
-              <div className="mt-auto pb-2 pt-4 court:pt-2">
+              <div className="mt-auto pb-2 pt-4 court:pt-2 cote:mb-auto">
                 <OrdreExercise key={index} jetons={ex.jetons} answered={answered} correct={isCorrect} onChange={setSelected} />
               </div>
             ) : isEcrire ? (
-              <div className="mt-auto pb-2 pt-4 court:pt-2">
+              <div className="mt-auto pb-2 pt-4 court:pt-2 cote:mb-auto">
                 <EcrireExercise key={index} lettres={ex.lettres} answered={answered} correct={isCorrect} onChange={setSelected} onValider={handleAction} />
               </div>
             ) : (
-            <div className="mt-auto flex flex-col gap-2.5 pb-2 pt-4 court:gap-1.5 court:pt-2 sm:grid sm:grid-cols-2 sm:gap-3">
+            <div className="mt-auto flex flex-col gap-2.5 pb-2 pt-4 court:gap-1.5 court:pt-2 sm:grid sm:grid-cols-2 sm:gap-3 cote:mb-auto cote:grid-cols-1 couche:gap-1.5 couche:py-1">
               {choix.map((choice, i) => (
                 <div key={`${index}-${i}`} className={choiceState(choice) === 'correct' ? 'animate-spring-pick' : ''}>
                   <ExerciseChoice
@@ -428,9 +439,10 @@ export function LessonScreen({ exercises, lang, onExit, onFinish, demandeSortie 
             )}
           </>
         )}
+        </div>
       </div>
 
-      <div className="flex flex-col gap-3 px-4 pb-5 pt-3 court:gap-2 court:pb-3 court:pt-2">
+      <div className="flex flex-col gap-3 px-4 pb-5 pt-3 court:gap-2 court:pb-3 court:pt-2 cote:row-start-3 couche:col-start-1 couche:pt-1 ample:col-start-2 ample:px-8 ample:pb-8">
         {answered && !isMatch && (
           <FeedbackBar
             correct={isCorrect}

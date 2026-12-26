@@ -23,7 +23,8 @@ export function Avatar({ id, size = 56, className = '' }) {
   return (
     <span
       className={`relative grid flex-none place-items-center overflow-hidden rounded-full border border-line bg-cream ${className}`}
-      style={{ width: rem(size), height: rem(size) }}
+      // `--dessin: 1`: the drawing is cropped by the round, it cannot shrink without it.
+      style={{ width: rem(size), height: rem(size), '--dessin': 1 }}
       aria-hidden="true"
     >
       {cadre ? (

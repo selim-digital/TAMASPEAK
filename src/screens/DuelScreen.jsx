@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../components/Button.jsx'
+import { Volet, VOLETS } from '../components/Volets.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { Avatar } from '../components/Avatar.jsx'
 import { Confetti } from '../components/Confetti.jsx'
@@ -43,7 +44,8 @@ export function DuelIntroScreen({ duel, course, avatar, onStart, onCancel }) {
   const scoreDouteux = incoming && !distant && duel.scoreVerifie === false
 
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center bg-[radial-gradient(120%_70%_at_50%_10%,rgba(255,111,97,0.16),var(--color-cream)_62%)]">
+    <div className={`animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center court:pt-6 bg-[radial-gradient(120%_70%_at_50%_10%,rgba(255,111,97,0.16),var(--color-cream)_62%)] ${VOLETS}`}>
+      <Volet>
       <Akermus height={120} state="curious" />
 
       {incoming ? (
@@ -140,7 +142,11 @@ export function DuelIntroScreen({ duel, course, avatar, onStart, onCancel }) {
         </Reserve>
       )}
 
-      <div className="min-h-4 flex-1" />
+      </Volet>
+
+      <div className="min-h-4 flex-1 couche:hidden" />
+
+      <Volet>
 
       <div className="flex w-full flex-col gap-2">
         <Button variant="primary" onClick={onStart}>
@@ -156,6 +162,7 @@ export function DuelIntroScreen({ duel, course, avatar, onStart, onCancel }) {
           ? 'Défi de cercle : chacun joue sur son téléphone, les scores sont gardés pour vous deux.'
           : 'Le défi voyage entièrement dans le lien — aucun compte, aucun serveur.'}
       </p>
+      </Volet>
     </div>
   )
 }
@@ -217,9 +224,10 @@ export function DuelResultScreen({ duel, course, result, name, avatar, onDone })
   }
 
   return (
-    <div className="animate-enter relative flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center bg-[radial-gradient(120%_70%_at_50%_10%,rgba(255,111,97,0.16),var(--color-cream)_62%)]">
+    <div className={`animate-enter relative flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center court:pt-6 bg-[radial-gradient(120%_70%_at_50%_10%,rgba(255,111,97,0.16),var(--color-cream)_62%)] ${VOLETS}`}>
       {(won || tie || !replying) && <Confetti count={30} />}
 
+      <Volet>
       <Akermus height={128} state={replying && !won && !tie ? 'console' : 'celebrate'} />
 
       <h2 className="mt-3 text-title font-extrabold leading-tight">
@@ -241,6 +249,9 @@ export function DuelResultScreen({ duel, course, result, name, avatar, onDone })
         </p>
       )}
 
+      </Volet>
+
+      <Volet>
       <div className="mt-4 w-full rounded-2xl border border-line bg-cream px-4 py-3">
         <div className="flex items-center gap-2.5">
           <Avatar id={avatar} size={34} />
@@ -263,7 +274,7 @@ export function DuelResultScreen({ duel, course, result, name, avatar, onDone })
         )}
       </div>
 
-      <div className="min-h-4 flex-1" />
+      <div className="min-h-4 flex-1 couche:flex-none" />
 
       <div className="flex w-full flex-col gap-2">
         {/* Défi de cercle : le serveur a déjà tout transmis, rien à partager. */}
@@ -284,6 +295,7 @@ export function DuelResultScreen({ duel, course, result, name, avatar, onDone })
       </div>
 
       {flash && <p className="animate-rise mt-3 text-caption font-bold text-turquoise-deep">{flash}</p>}
+      </Volet>
     </div>
   )
 }

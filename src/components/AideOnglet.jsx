@@ -38,7 +38,7 @@ export const AIDES = {
 export function AideOnglet({ aide, onFermer }) {
   if (!aide) return null
   return (
-    <div className="animate-rise pointer-events-auto absolute inset-x-3 bottom-3 z-40" role="status">
+    <div className="animate-rise pointer-events-auto absolute inset-x-3 bottom-3 z-40 cote:left-auto cote:w-[24rem]" role="status">
       {/* Opaque, and the button under the sentence: beside it, on a small phone, the sentence was
           squeezed into six short lines. */}
       <div className="rounded-2xl border border-turquoise/40 bg-white p-3 shadow-[0_10px_28px_-12px_rgba(10,122,105,.5)]">

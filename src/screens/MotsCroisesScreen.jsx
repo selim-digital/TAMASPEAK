@@ -7,6 +7,7 @@ import { lire, ecrire } from '../lib/storage.js'
 import { JEUX } from '../data/economy.js'
 import { GemIcon } from '../components/jewels/StatIcons.jsx'
 import { Icon } from '../components/Icon.jsx'
+import { unRem, useBoite } from '../lib/ajuste.js'
 
 /**
  * Mots croisés à la roue de lettres (façon « Words of Wonders »).
@@ -22,7 +23,11 @@ import { Icon } from '../components/Icon.jsx'
  * une lettre de la grille.
  */
 
-const LARGEUR_GRILLE = 312 // px disponibles pour la grille dans le téléphone
+// Drawn sizes at the reference scale (16px root); the screen decides how much of them it can give.
+const CASE_MAX = 38
+const CASE_MIN = 20 // under this the letter inside no longer reads
+const ROUE = 232
+const ROUE_MIN = 176 // under this, nine letters no longer leave each other room for a finger
 
 /** Majuscule d'affichage — inerte pour le tifinagh, correcte pour ɣ, ḍ, ẓ… */
 const maj = (l) => l.toLocaleUpperCase('fr')
@@ -84,7 +89,7 @@ export function MotsCroisesScreen({ course, progress = {}, gems = 0, duel = null
             Un niveau par unité du cours. Les sens français sont tes indices — forme les mots amazighs avec la
             roue de lettres.
           </p>
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-3 flex flex-col gap-2 sm:grid sm:grid-cols-2 ample:grid-cols-3 couche:grid-cols-3">
             {niveaux.map((n, i) => {
               const fait = faits.includes(n.id)
               return (
@@ -328,11 +333,29 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
   /* ---- Géométrie ---- */
 
   const gap = 3
-  const caseW = Math.min(38, Math.floor((LARGEUR_GRILLE - gap * (grille.w - 1)) / grille.w))
+  // The grid takes what is left once the clues, the wheel and the button have their place. The
+  // wheel follows the height of the screen, or that of its own half when things sit side by side.
+  const [refCorps, corps] = useBoite()
+  const [refGrille, zone] = useBoite()
+  const [refRoue, moitie] = useBoite()
+  const echelle = unRem() / 16
+  // Side by side is decided by the stylesheet (`cote:`); it shows in the width left to the wheel.
+  const coteACote = moitie.l > 0 && moitie.l < corps.l * 0.6
+  const caseW = Math.max(
+    CASE_MIN,
+    Math.floor(
+      Math.min(
+        CASE_MAX * echelle * (coteACote ? 1.3 : 1),
+        (zone.l - gap * (grille.w - 1)) / grille.w,
+        (zone.h - gap * (grille.h - 1)) / grille.h,
+      ),
+    ),
+  )
   const nbL = lettres.length
-  const roueW = 232
-  const rayonRoue = nbL > 8 ? 92 : 84
-  const tailleLettre = nbL > 8 ? 40 : 46
+  const placeRoue = coteACote ? Math.min(moitie.l, moitie.h) : corps.h * 0.4
+  const roueW = Math.round(Math.max(ROUE_MIN, Math.min(ROUE * echelle * (coteACote ? 1.25 : 1), placeRoue)))
+  const rayonRoue = roueW * (nbL > 8 ? 0.4 : 0.37)
+  const tailleLettre = Math.round(roueW * (nbL > 8 ? 0.18 : 0.205))
   const posLettre = (i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / nbL
     return {
@@ -379,14 +402,17 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pb-5">
+      {/* Grid and clues, then the wheel under them; the wheel on the right when the screen is wider
+          than tall. */}
+      <div ref={refCorps} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pb-4 court:pb-2 cote:flex-row cote:gap-6">
+        <div className="contents cote:flex cote:min-w-0 cote:flex-1 cote:flex-col cote:pb-2">
         {duel && !gagne && (
           <p className="text-center text-caption font-bold text-ink-soft">
             La même grille que {duel.from || 'ton ami'} — sans indices, la plus rapide gagne.
           </p>
         )}
         {/* La grille */}
-        <div className="mt-1 flex justify-center">
+        <div ref={refGrille} className="mt-1 flex min-h-[calc(var(--rangs)*23px)] w-full flex-1 items-center justify-center" style={{ '--rangs': grille.h }}>
           <div
             className="relative"
             style={{
@@ -445,9 +471,12 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
           })}
         </div>
 
+        </div>
+
+        <div className="contents cote:flex cote:min-w-0 cote:flex-1 cote:flex-col cote:justify-center">
         {/* Fin de niveau */}
         {gagne ? (
-          <div className="animate-pop-in mx-auto mt-3 w-full max-w-[280px] rounded-2xl border-2 border-turquoise bg-turquoise/10 px-3 py-3.5 text-center">
+          <div className="animate-pop-in mx-auto mt-3 w-full max-w-[17.5rem] rounded-2xl border-2 border-turquoise bg-turquoise/10 px-3 py-3.5 text-center">
             <div className="text-body font-extrabold text-turquoise-deep">Grille remplie — Igerrez !</div>
             <div className="mt-0.5 flex items-center justify-center gap-1 text-caption font-bold text-ink-soft">
               {duel ? (
@@ -475,7 +504,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
         ) : (
           <>
             {/* Le mot en cours de formation */}
-            <div key={secousse} className={`${secousse ? 'animate-shake' : ''} mt-2.5 flex h-9 items-center justify-center gap-1`}>
+            <div key={secousse} className={`${secousse ? 'animate-shake' : ''} mt-2 flex h-9 flex-none items-center justify-center gap-1`}>
               {sel.length === 0 ? (
                 <span className="text-caption text-ink-soft">
                   {toast?.info || (toast ? (
@@ -497,7 +526,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
             </div>
 
             {/* La roue */}
-            <div className="flex flex-none justify-center">
+            <div ref={refRoue} className="flex flex-none items-center justify-center cote:min-h-0 cote:flex-1">
               <div
                 className="relative touch-none select-none"
                 style={{ width: roueW, height: roueW }}
@@ -551,7 +580,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
             </div>
 
             {/* Actions : valider (mode lettre à lettre) et indice */}
-            <div className="mx-auto mt-1 flex w-full max-w-[260px] gap-2">
+            <div className="mx-auto mt-1 flex w-full max-w-[16.25rem] flex-none gap-2">
               {modeTap && sel.length > 0 ? (
                 <>
                   <button
@@ -589,6 +618,7 @@ function NiveauMots({ course, niveau, dejaFait, gems, duel = null, onIndice, onF
             </div>
           </>
         )}
+        </div>
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-import { rem } from '../../lib/rem.js'
+import { dessin } from '../../lib/rem.js'
 /**
  * Akermus — la mascotte de Tama Speak : un petit figuier de barbarie.
  * (Nom kabyle proposé, graphie à confirmer par un locuteur natif.)
@@ -27,7 +27,7 @@ export function Akermus({ height = 120, state = 'idle', float = false, className
 
   return (
     <div className={`${STATE_CLS[state] ?? ''} ${float ? 'animate-float' : ''} ${className}`.trim()}>
-      <svg width={width} height={height} style={{ width: rem(width), height: rem(height) }} viewBox="0 -30 90 134" aria-hidden="true">
+      <svg width={width} height={height} style={{ width: dessin(width), height: dessin(height) }} viewBox="0 -30 90 134" aria-hidden="true">
         <ellipse cx="45" cy="99" rx="19" ry="4" fill="rgba(0,0,0,.10)" />
         <g className="ak-pose">
           <g className="ak-arm ak-arm-l">

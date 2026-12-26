@@ -1,5 +1,6 @@
 import { Wordmark, YazMark } from '../components/Logo.jsx'
 import { Button } from '../components/Button.jsx'
+import { Volet, VOLETS } from '../components/Volets.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 
 /**
@@ -43,8 +44,9 @@ export function WelcomeScreen({
   const horsLigne = etat === 'horsligne'
 
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pt-12 pb-6 text-center bg-[radial-gradient(130%_80%_at_50%_6%,rgba(16,196,168,0.18),var(--color-cream)_60%)]">
-      <div className="grid place-items-center w-20 h-20 rounded-[22px] bg-gradient-to-br from-turquoise to-turquoise-dark text-white shadow-lg shadow-turquoise/30">
+    <div className={`animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pt-12 pb-6 text-center court:pt-8 ${VOLETS} bg-[radial-gradient(130%_80%_at_50%_6%,rgba(16,196,168,0.18),var(--color-cream)_60%)]`}>
+      <Volet>
+      <div className="grid place-items-center w-20 h-20 flex-none rounded-[22px] bg-gradient-to-br from-turquoise to-turquoise-dark text-white shadow-lg shadow-turquoise/30">
         <YazMark size={44} />
       </div>
 
@@ -61,11 +63,14 @@ export function WelcomeScreen({
         </p>
       )}
 
-      <div className="my-3">
+      </Volet>
+
+      <Volet>
+      <div className="my-3 couche:my-1">
         <Akermus height={170} float />
       </div>
 
-      <div className="flex-1" />
+      <div className="flex-1 couche:hidden" />
 
       {info && (
         <p className="mb-2 w-full rounded-xl border border-turquoise/40 bg-turquoise/10 px-3 py-2 text-caption leading-snug text-ink">
@@ -122,6 +127,7 @@ export function WelcomeScreen({
           </button>
         ) : null}
       </div>
+      </Volet>
     </div>
   )
 }

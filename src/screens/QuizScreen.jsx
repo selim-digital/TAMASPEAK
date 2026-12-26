@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../components/Button.jsx'
+import { Volet, VOLETS } from '../components/Volets.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { Confetti } from '../components/Confetti.jsx'
 import { FAITS, faitsVus } from '../data/faits.js'
@@ -104,13 +105,15 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
   /* ---------------- choix du mode ---------------- */
   if (!mode) {
     return (
-      <div className="animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-8 text-center">
-        <div className="mb-1 flex w-full items-center gap-3 text-left">
+      <div className="animate-enter flex min-h-0 flex-1 flex-col bg-cream">
+        <div className="flex items-center gap-3 px-4 pt-8 pb-1">
           <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
             <Icon name="back" size={24} stroke={2.4} />
           </button>
           <h2 className="text-subtitle font-extrabold">Quiz Tamazgha ⵣ</h2>
         </div>
+        <div className={`mx-auto flex min-h-0 w-full max-w-[34rem] flex-1 flex-col items-center overflow-y-auto px-6 pb-6 text-center court:pb-3 couche:max-w-none ${VOLETS}`}>
+        <Volet>
         <Akermus height={110} state="curious" float />
         <p className="mt-3 max-w-[300px] text-small leading-snug text-ink-soft">
           Histoire, langue, culture : toutes les réponses sont dans les cartes{' '}
@@ -123,8 +126,10 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
               (recitsLus.length > 0 ? ` et ${recitsLus.length} récit${recitsLus.length > 1 ? 's' : ''} d’histoire lu${recitsLus.length > 1 ? 's' : ''}.` : '.')
             : 'Rien de croisé pour l’instant — le quiz t’apprendra en jouant.'}
         </p>
-        <div className="min-h-4 flex-1" />
-        <div className="flex w-full flex-col gap-2">
+        </Volet>
+        <div className="min-h-4 flex-1 ample:max-h-10 couche:hidden" />
+        <Volet>
+        <div className="flex w-full flex-col gap-2.5">
           <Button variant="primary" onClick={() => { sfx.click(); setMode('solo') }}>
             Jouer en solo — 6 questions
           </Button>
@@ -134,6 +139,8 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
           <Button variant="neutral" onClick={() => { sfx.click(); setMode('duo') }}>
             À deux sur ce téléphone — 4 questions chacun
           </Button>
+        </div>
+        </Volet>
         </div>
       </div>
     )
@@ -145,12 +152,15 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
     const duo = mode === 'duo'
     const gagne = duo ? (s1 > s2 ? 'Joueur 1' : s2 > s1 ? 'Joueur 2' : null) : null
     return (
-      <div className="animate-enter relative flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center">
+      <div className={`animate-enter relative mx-auto flex min-h-0 w-full max-w-[34rem] flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-10 text-center court:pt-6 couche:max-w-none ${VOLETS}`}>
         <Confetti count={26} />
+        <Volet>
         <Akermus height={120} state="celebrate" />
         <h2 className="mt-3 text-title font-extrabold leading-tight">
           {duo ? (gagne ? `${gagne} l’emporte !` : 'Égalité !') : `${s1}/${questions.length} — Igerrez !`}
         </h2>
+        </Volet>
+        <Volet>
         {duo && (
           <div className="mt-3 w-full rounded-2xl border border-line bg-cream px-4 py-3 text-small font-extrabold tabular-nums">
             <div className="flex justify-between"><span>Joueur 1</span><span>{s1}/4</span></div>
@@ -160,7 +170,7 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
         <p className="mt-2 text-caption text-ink-soft">
           + {(duo ? s1 + s2 : s1) * JEUX.quiz.xpParBonne} XP — et les cartes continuent d’arriver en naviguant.
         </p>
-        <div className="min-h-4 flex-1" />
+        <div className="min-h-4 flex-1 couche:flex-none" />
         <div className="flex w-full flex-col gap-2">
           <Button variant="primary" onClick={() => { setMode(null); setTour(0); setScores([0, 0]); setFini(false) }}>
             Rejouer
@@ -169,14 +179,17 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
             Retour aux jeux
           </Button>
         </div>
+        </Volet>
       </div>
     )
   }
 
   /* ---------------- une question ---------------- */
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-6 pt-8">
-      <div className="flex items-center gap-3">
+    // Wider than tall: the question and what it teaches on the left, the answers and the button on
+    // the right. Otherwise everything is stacked.
+    <div className="animate-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-6 pt-8 court:pb-3 cote:grid cote:grid-cols-2 ample:grid-rows-[auto_auto_auto_minmax(0,1fr)] cote:gap-x-8 couche:grid-rows-[auto_auto_minmax(0,1fr)_auto] couche:pt-4 ample:px-8">
+      <div className="flex flex-none items-center gap-3 cote:col-span-2">
         <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
           <Icon name="back" size={24} stroke={2.4} />
         </button>
@@ -187,15 +200,17 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
         </div>
       </div>
 
+      <div className="contents cote:col-start-1 cote:row-start-2 cote:block">
       {mode === 'duo' && (
-        <div className={`mx-auto mt-3 rounded-full px-3 py-1 text-caption font-extrabold text-white ${joueur === 0 ? 'bg-turquoise' : 'bg-coral'}`}>
+        <div className={`mx-auto w-fit mt-3 rounded-full px-3 py-1 text-caption font-extrabold text-white ${joueur === 0 ? 'bg-turquoise' : 'bg-coral'}`}>
           Au tour du Joueur {joueur + 1}
         </div>
       )}
 
-      <h3 className="mt-4 text-body font-extrabold leading-snug">{q.prompt}</h3>
+      <h3 className="mt-4 text-body font-extrabold leading-snug court:mt-3 ample:text-title">{q.prompt}</h3>
+      </div>
 
-      <div className="mt-4 flex flex-col gap-2">
+      <div className="mt-4 flex flex-none flex-col gap-2 court:mt-3 cote:col-start-2 cote:row-span-2 cote:row-start-2 couche:row-span-3">
         {q.choicesMelangees.map((c) => {
           const etat =
             choix == null ? 'neutre' : c === q.answer ? 'bonne' : c === choix ? 'mauvaise' : 'eteinte'
@@ -222,7 +237,7 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
       </div>
 
       {choix != null && (
-        <div className="animate-rise mt-3 rounded-2xl border border-turquoise/40 bg-turquoise/5 px-3 py-2.5">
+        <div className="animate-rise mt-3 flex-none rounded-2xl border border-turquoise/40 cote:col-start-1 cote:row-start-3 cote:self-start court:mt-2 bg-turquoise/5 px-3 py-2.5">
           <div className="text-caption font-extrabold uppercase tracking-[0.12em] text-turquoise-deep">
             {choix === q.answer ? 'Exact !' : 'La réponse était : ' + q.answer}
           </div>
@@ -230,8 +245,8 @@ export function QuizScreen({ faitIndex = 0, recitsLus = [], onRecompense, onBack
         </div>
       )}
 
-      <div className="min-h-3 flex-1" />
-      <Button variant="primary" disabled={choix == null} onClick={continuer}>
+      <div className="min-h-3 flex-1 cote:hidden" />
+      <Button variant="primary" className="cote:mt-3 couche:col-start-1 couche:row-start-4 ample:col-start-2 ample:row-start-4 ample:self-start" disabled={choix == null} onClick={continuer}>
         {tour + 1 >= questions.length ? 'Voir le résultat' : 'Continuer'}
       </Button>
     </div>

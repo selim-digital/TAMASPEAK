@@ -6,6 +6,7 @@ import { playWord } from '../lib/audio.js'
 import { sfx } from '../lib/sfx.js'
 import { lire, ecrire } from '../lib/storage.js'
 import { JEUX } from '../data/economy.js'
+import { tapisAjuste, texteDesCartes, useBoite } from '../lib/ajuste.js'
 import { Icon } from '../components/Icon.jsx'
 
 /**
@@ -35,7 +36,8 @@ import { Icon } from '../components/Icon.jsx'
 /** Dos de carte : tissage de losanges sur fond turquoise profond. */
 export function DosCarte() {
   return (
-    <svg viewBox="0 0 60 80" className="h-full w-full" aria-hidden="true">
+    // The weave stretches with the card, which goes from upright to square (see lib/ajuste.js).
+    <svg viewBox="0 0 60 80" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
       <defs>
         <linearGradient id="memory-dos" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#12CDB0" />
@@ -117,8 +119,6 @@ const TAILLES = [
 const CLE_DIFFICILE = 'tama-speak:memory-difficile'
 
 /** Colonnes du tapis selon sa taille — les grandes cartes d'abord. */
-const colonnesDe = (paires) => (paires <= 6 ? 'grid-cols-3' : paires <= 12 ? 'grid-cols-4' : 'grid-cols-5')
-
 /** 3 étoiles ≤ 40 % de coups en trop, 2 ≤ 100 %, 1 sinon. */
 const etoilesDe = (coups, paires) => (coups <= paires * 1.4 ? 3 : coups <= paires * 2 ? 2 : 1)
 
@@ -147,6 +147,10 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
 
   const gagne = trouvees.size === nbPaires && nbPaires > 0
   const petites = nbPaires > 12 // tapis 30 cartes : tout se resserre un peu
+  // The whole board stays in view: the cards take the size the free space allows.
+  const [refTapis, boite] = useBoite()
+  const ecart = petites ? 6 : 8
+  const tapis = tapisAjuste(cartes.length, boite.l, boite.h, ecart)
 
   function raz() {
     setOuvertes([])
@@ -235,14 +239,14 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
         <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
           <Icon name="back" size={24} stroke={2.4} />
         </button>
-        <h2 className="text-subtitle font-extrabold">{duel ? 'Mémory — duel' : 'Mémory'}</h2>
+        <h2 className="min-w-0 truncate text-subtitle font-extrabold">{duel ? 'Mémory — duel' : 'Mémory'}</h2>
         {/* Le combo s'envole dès deux paires d'affilée */}
         {serie >= 2 && !gagne && (
           <span key={serie} className="animate-float-up text-caption font-extrabold text-coral-dark" aria-hidden="true">
             Combo ×{serie}
           </span>
         )}
-        <span className="ml-auto rounded-full border border-line bg-sand px-2.5 py-1 text-caption font-extrabold tabular-nums text-ink-soft">
+        <span className="ml-auto flex-none whitespace-nowrap rounded-full border border-line bg-sand px-2.5 py-1 text-caption font-extrabold tabular-nums text-ink-soft">
           {coups} {coups > 1 ? 'coups' : 'coup'}
         </span>
       </div>
@@ -253,8 +257,10 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
         />
       </div>
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+      {/* Settings above the board; beside it when the screen is wider than tall. */}
+      <div className="relative flex min-h-0 flex-1 flex-col px-4 pb-3 cote:flex-row cote:gap-6 ample:pb-6">
         <FiligraneTapis />
+        <div className="contents cote:flex cote:w-[14rem] cote:flex-none cote:flex-col cote:overflow-y-auto">
         {duel ? (
           <p className="relative mt-1 text-center text-caption font-bold text-ink-soft">
             Le même tapis que {duel.from || 'ton ami'} — le moins de coups gagne.
@@ -303,8 +309,20 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
           </div>
         )}
 
-        {/* Le tapis de cartes */}
-        <div className={`relative mt-3 grid ${petites ? 'gap-1.5' : 'gap-2'} ${colonnesDe(nbPaires)}`}>
+        {!gagne && (
+          <p className="relative order-last mt-2 text-center text-caption leading-snug text-ink-soft cote:order-none cote:mt-3 cote:text-left">
+            Chaque mot en tifinagh a son image (ou son sens) quelque part — les cartes « mot » se font entendre.
+          </p>
+        )}
+        </div>
+
+        {/* Le tapis de cartes. The scroll only serves the smallest screens with the largest board:
+            the cards then stop shrinking (see CARTE_MIN). */}
+        <div ref={refTapis} className={`relative mt-3 min-h-0 flex-1 court:mt-2 ${tapis.deborde ? 'overflow-y-auto overscroll-contain' : ''}`}>
+        <div
+          className="grid min-h-full content-center justify-center"
+          style={{ gap: ecart, gridTemplateColumns: `repeat(${tapis.colonnes}, ${tapis.largeur}px)`, gridAutoRows: tapis.hauteur, ...texteDesCartes(tapis.largeur) }}
+        >
           {cartes.map((carte, i) => {
             const visible = ouvertes.includes(carte.id) || trouvees.has(carte.paire)
             const acquise = trouvees.has(carte.paire)
@@ -314,7 +332,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
                 type="button"
                 onClick={() => retourner(carte)}
                 aria-label={visible ? carte.texte : 'Carte face cachée'}
-                className="animate-enter aspect-[3/4] w-full"
+                className="animate-enter h-full w-full"
                 style={{ perspective: '650px', animationDelay: `${Math.min(i * 22, 500)}ms` }}
               >
                 <span
@@ -391,9 +409,13 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
           })}
         </div>
 
-        {/* Victoire */}
-        {gagne ? (
-          <div className="animate-pop-in relative mt-4 rounded-2xl border-2 border-gold bg-cream px-3 py-4 text-center shadow-[0_6px_16px_-10px_rgba(224,168,62,.5)]">
+        </div>
+
+        {/* Victoire — laid over the finished board, which no longer needs to be read: added under
+            it, the panel and its buttons fell below the screen. */}
+        {gagne && (
+          <div className="absolute inset-x-4 bottom-3 z-10 flex justify-center cote:left-auto cote:right-4 cote:w-[24rem] ample:bottom-6">
+          <div className="animate-pop-in w-full max-w-[26rem] rounded-2xl border-2 border-gold bg-cream px-3 py-4 text-center shadow-[0_6px_16px_-10px_rgba(224,168,62,.5)]">
             <Etoiles n={etoiles} />
             <div className="mt-1.5 text-body font-extrabold text-turquoise-deep">Igerrez ! Toutes les paires !</div>
             <div className="mt-0.5 text-caption font-bold text-ink-soft">
@@ -429,10 +451,7 @@ export function MemoryScreen({ course, duel = null, onWin, onFinishDuel, onBack 
               )}
             </div>
           </div>
-        ) : (
-          <p className="relative mt-3 text-center text-caption leading-snug text-ink-soft">
-            Chaque mot en tifinagh a son image (ou son sens) quelque part — les cartes « mot » se font entendre.
-          </p>
+          </div>
         )}
       </div>
     </div>

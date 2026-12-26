@@ -108,15 +108,16 @@ export const ONGLET_PAR_ECRAN = {
 export function TabBar({ ecran, onGo }) {
   const actif = ONGLET_PAR_ECRAN[ecran]
   return (
-    // Bottom bar on phones and tablets; a rail on the left from 1024px (the shell lays it out).
+    // Bottom bar on phones and tablets; a slim rail on a phone held sideways, a full one from 1024px
+    // (the shell lays it out).
     <nav
-      className="flex-none border-t border-line bg-white/95 pb-[max(4px,env(safe-area-inset-bottom))] backdrop-blur-sm lg:order-1 lg:w-[15rem] lg:border-r lg:border-t-0 lg:bg-white lg:px-3 lg:py-5"
+      className="flex-none border-t border-line bg-white/95 pb-[max(4px,env(safe-area-inset-bottom))] backdrop-blur-sm couche:order-1 couche:w-[5.25rem] couche:border-r couche:border-t-0 couche:pb-0 lg:order-1 lg:w-[15rem] lg:border-r lg:border-t-0 lg:bg-white lg:px-3 lg:py-5"
       aria-label="Navigation principale"
     >
       <div className="mb-6 hidden px-2 lg:block">
         <LogoLockup iconSize={36} />
       </div>
-      <div className="mx-auto flex w-full sm:max-w-[34rem] lg:flex-col lg:gap-1">
+      <div className="mx-auto flex w-full sm:max-w-[34rem] couche:h-full couche:flex-col couche:justify-center lg:flex-col lg:gap-1">
         {ONGLETS.map((o) => {
           const ici = actif === o.id
           return (
@@ -128,7 +129,7 @@ export function TabBar({ ecran, onGo }) {
                 onGo(o.ecran)
               }}
               aria-current={ici ? 'page' : undefined}
-              className={`flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1 transition-colors lg:min-h-12 lg:flex-none lg:flex-row lg:gap-3 lg:rounded-2xl lg:px-4 lg:py-0 ${
+              className={`flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1 transition-colors couche:min-h-11 couche:max-h-16 couche:justify-center lg:min-h-12 lg:flex-none lg:flex-row lg:gap-3 lg:rounded-2xl lg:px-4 lg:py-0 ${
                 ici ? 'text-turquoise-deep lg:bg-turquoise/10' : 'text-ink-soft lg:hover:bg-sand'
               }`}
             >

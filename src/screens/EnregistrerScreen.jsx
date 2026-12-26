@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button.jsx'
+import { Volet, VOLETS } from '../components/Volets.jsx'
 import { Akermus } from '../components/mascots/Akermus.jsx'
 import { canRecord, startRecording } from '../lib/speakerVoice.js'
 import { repondreDemande, declinerDemande } from '../lib/distance.js'
@@ -85,7 +86,8 @@ export function EnregistrerScreen({ demande, onDone, onBack }) {
   const enCours = etat === 'enregistre'
 
   return (
-    <div className="animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-8 text-center bg-[radial-gradient(120%_70%_at_50%_10%,rgba(16,196,168,0.15),var(--color-cream)_62%)]">
+    <div className={`animate-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-6 pt-8 text-center bg-[radial-gradient(120%_70%_at_50%_10%,rgba(16,196,168,0.15),var(--color-cream)_62%)] ${VOLETS}`}>
+      <Volet>
       <div className="mb-1 flex w-full items-center gap-3 text-left">
         <button type="button" onClick={onBack} aria-label="Retour" className="-my-2 -ml-3 -mr-1.5 grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft">
           <Icon name="back" size={24} stroke={2.4} />
@@ -121,7 +123,11 @@ export function EnregistrerScreen({ demande, onDone, onBack }) {
         </p>
       )}
 
-      <div className="min-h-4 flex-1" />
+      </Volet>
+
+      <div className="min-h-4 flex-1 couche:hidden" />
+
+      <Volet>
 
       {etat !== 'envoye' && (
         <div className="flex w-full flex-col gap-2">
@@ -157,6 +163,7 @@ export function EnregistrerScreen({ demande, onDone, onBack }) {
           </button>
         </div>
       )}
+      </Volet>
     </div>
   )
 }

@@ -5,8 +5,10 @@ import { dessinerModele, dessinerTraces, evaluerTrace, policePrete, REUSSI } fro
 import { sfx } from '../lib/sfx.js'
 import { Icon } from '../components/Icon.jsx'
 import { rem } from '../lib/rem.js'
+import { unRem, useBoite } from '../lib/ajuste.js'
 
 const COTE = 260 // côté logique de l'ardoise, en pixels CSS
+const COTE_MIN = 150 // smallest slate drawn: under it a finger hides the letter it follows
 
 // Le canvas ne résout pas les variables CSS : les couleurs sont les valeurs
 // littérales des jetons `--color-turquoise-deep` et `--color-ink`.
@@ -130,6 +132,11 @@ export function TifinaghScreen({ onBack }) {
     sfx.click()
   }
 
+  // The slate takes the free height, so that "Vérifier" stays in view. Only its drawn size changes:
+  // strokes are recorded in the logical size (see `pointDe`), so nothing changes for the correction.
+  const [refPlace, place] = useBoite()
+  const ardoise = Math.max(COTE_MIN, Math.min((COTE * 1.4 * unRem()) / 16, place.l, place.h))
+
   const reussi = note && note.note >= REUSSI
 
   return (
@@ -141,7 +148,9 @@ export function TifinaghScreen({ onBack }) {
         <h2 className="text-subtitle font-extrabold">Écrire le tifinagh</h2>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+      {/* Stacked on a screen taller than wide; otherwise the slate on the left, the rest on the right. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pb-4 court:pb-2 cote:grid cote:grid-cols-2 cote:grid-rows-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] cote:gap-x-8">
+        <div className="flex-none cote:col-start-2 cote:row-start-2">
         {/* Les trois niveaux */}
         <div className="mt-2 flex gap-1.5">
           {NIVEAUX.map((n) => (
@@ -160,7 +169,7 @@ export function TifinaghScreen({ onBack }) {
         <p className="mt-1 text-center text-caption text-ink-soft">{niveau.detail}</p>
 
         {/* Ce qu'il faut écrire */}
-        <div className="mt-3 text-center">
+        <div className="mt-3 text-center court:mt-1">
           <div className="text-body font-extrabold">
             {item.lat}
             {item.fr && <span className="font-bold text-ink-soft"> — {item.fr}</span>}
@@ -170,8 +179,11 @@ export function TifinaghScreen({ onBack }) {
           </div>
         </div>
 
+        </div>
+
         {/* L'ardoise */}
-        <div className="relative mx-auto mt-3" style={{ width: rem(COTE), maxWidth: '100%' }}>
+        <div ref={refPlace} className="mt-3 grid min-h-[150px] flex-1 place-items-center court:mt-2 cote:col-start-1 cote:row-span-4 cote:row-start-1 cote:mt-0">
+        <div className="relative" style={{ width: ardoise, height: ardoise }}>
           <canvas
             ref={canvasRef}
             onPointerDown={debut}
@@ -180,7 +192,7 @@ export function TifinaghScreen({ onBack }) {
             onPointerCancel={fin}
             onPointerLeave={fin}
             aria-label={`Ardoise pour écrire ${item.lat}`}
-            className="w-full touch-none rounded-2xl border-2 border-line bg-white"
+            className="block w-full touch-none rounded-2xl border-2 border-line bg-white"
             style={{ aspectRatio: '1 / 1' }}
           />
           {!prete && (
@@ -193,12 +205,15 @@ export function TifinaghScreen({ onBack }) {
           )}
         </div>
 
+        </div>
+
+        <div className="flex-none cote:col-start-2 cote:row-start-3">
         {/* Retour, jamais une sanction */}
         {note && (
           <div
-            className="animate-rise mx-auto mt-3 rounded-2xl border-2 px-3 py-2.5 text-center"
+            className="animate-rise mx-auto mt-3 rounded-2xl border-2 px-3 py-2.5 text-center court:mt-2 court:py-1.5"
             style={{
-              width: COTE,
+              width: rem(COTE),
               maxWidth: '100%',
               borderColor: reussi ? 'var(--color-turquoise)' : 'var(--color-line)',
               background: reussi ? 'rgba(16,196,168,.08)' : 'transparent',
@@ -217,7 +232,7 @@ export function TifinaghScreen({ onBack }) {
           </div>
         )}
 
-        <div className="mx-auto mt-3 flex gap-2" style={{ width: rem(COTE), maxWidth: '100%' }}>
+        <div className="mx-auto mt-3 flex gap-2 court:mt-2" style={{ width: rem(COTE), maxWidth: '100%' }}>
           <button
             type="button"
             onClick={effacer}
@@ -248,17 +263,21 @@ export function TifinaghScreen({ onBack }) {
         <button
           type="button"
           onClick={suivant}
-          className="cible-44 mx-auto mt-2 block text-caption font-bold text-ink-soft underline"
+          className="cible-44 mx-auto mb-2 mt-2 block text-caption font-bold text-ink-soft underline"
         >
           Passer celle-ci
         </button>
 
-        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-line bg-sand px-3 py-3">
+        {/* The advice gives its place to the verdict while there is one, and comes back after. */}
+        {!note && (
+        <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-line bg-sand px-3 py-2.5 court:mt-3 court:py-1.5">
           <Akermus height={56} state="curious" className="flex-none" />
           <p className="text-caption leading-snug text-ink-soft">
             {niveau.note ||
               'Le modèle reste visible : on n’est pas là pour tester ta mémoire, mais pour que ta main apprenne le geste. Rien n’est noté ni conservé.'}
           </p>
+        </div>
+        )}
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button.jsx'
+import { Volet, VOLETS } from '../components/Volets.jsx'
 import { Confetti } from '../components/Confetti.jsx'
 import { Tabzimt } from '../components/jewels/Tabzimt.jsx'
 import { GemIcon } from '../components/jewels/StatIcons.jsx'
@@ -26,9 +27,10 @@ export function ChestRewardScreen({ gems = 15, chest, course, onContinue }) {
   }, [])
 
   return (
-    <div className="animate-enter relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 pb-6 pt-10 text-center bg-[radial-gradient(120%_70%_at_50%_16%,rgba(240,180,41,0.2),var(--color-cream)_64%)]">
+    <div className={`animate-enter relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 pb-6 pt-10 text-center court:pt-6 bg-[radial-gradient(120%_70%_at_50%_16%,rgba(240,180,41,0.2),var(--color-cream)_64%)] ${VOLETS}`}>
       {open && <Confetti count={30} />}
 
+      <Volet>
       {open ? (
         <div className="animate-pop" aria-hidden="true">
           <Art width={190} />
@@ -39,6 +41,9 @@ export function ChestRewardScreen({ gems = 15, chest, course, onContinue }) {
         </div>
       )}
 
+      </Volet>
+
+      <Volet>
       <h2 className="mt-4 text-display font-extrabold">{open ? `${dish.name} !` : 'Un cadeau !'}</h2>
 
       {open ? (
@@ -54,11 +59,12 @@ export function ChestRewardScreen({ gems = 15, chest, course, onContinue }) {
         <p className="mt-2 text-small text-ink-soft">Le médaillon s'ouvre…</p>
       )}
 
-      <div className="flex-1" />
+      <div className="min-h-3 flex-1 couche:flex-none" />
 
       <Button variant="primary" onClick={onContinue} disabled={!open}>
         Super !
       </Button>
+      </Volet>
     </div>
   )
 }

@@ -210,7 +210,10 @@ export function AujourdhuiScreen({
         avatar={avatar}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+      {/* On a screen wider than tall, two columns: the day (greeting, lesson, path) on the left, the
+          other doors on the right. Everything is then in view without scrolling. */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 court:pb-3 sm:pb-2 cote:grid cote:grid-cols-2 cote:grid-rows-[auto_1fr] cote:content-start cote:gap-x-5">
+        <div className="cote:col-start-1 cote:row-start-1">
         {/* Le salut + Akermus, petit : on est chez soi. */}
         <div className="flex items-center gap-2 px-0.5">
           <div className="min-w-0 flex-1">
@@ -252,8 +255,10 @@ export function AujourdhuiScreen({
           )}
         </button>
 
-        {/* On a wide screen the challenge and the fact stand beside the list of doors. */}
-        <div className="sm:grid sm:grid-cols-2 sm:items-start sm:gap-3">
+        </div>
+
+        {/* On a tablet the challenge and the fact stand beside the list of doors. */}
+        <div className="sm:grid sm:grid-cols-2 sm:items-start sm:gap-3 cote:col-start-2 cote:row-span-2 cote:row-start-1 cote:block">
           <div>
             {/* The daily challenge: its own row, with what it is made of. */}
             <button
@@ -322,6 +327,7 @@ export function AujourdhuiScreen({
           </div>
         </div>
 
+        <div className="min-w-0 cote:col-start-1 cote:row-start-2">
         <SuiteDuChemin unite={suite?.unite} etapes={suite?.etapes} onChemin={onChemin} />
 
         {verrouActif(abonnement) && (
@@ -346,6 +352,7 @@ export function AujourdhuiScreen({
         )}
 
         <InstallCard />
+        </div>
       </div>
     </div>
   )

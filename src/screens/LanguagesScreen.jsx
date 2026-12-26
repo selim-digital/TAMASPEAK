@@ -40,7 +40,7 @@ export function LanguagesScreen({ store, onPick, onBack, onResetLang }) {
             <div className="mb-2 mt-5 text-caption font-extrabold uppercase tracking-[0.14em] text-ink-soft">Toutes les langues</div>
           </div>
         )}
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 cote:grid cote:grid-cols-2 cote:items-start ample:grid-cols-3">
           {LANGUAGES.map((lang) => {
             const ready = hasCourse(lang.id)
             const course = COURSES[lang.id]

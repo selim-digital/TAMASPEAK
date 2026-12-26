@@ -23,7 +23,7 @@ export function Button({ variant = 'primary', className = '', children, ...props
   return (
     <button
       className={[
-        'w-full rounded-2xl py-[14px] font-extrabold leading-6 tracking-tight',
+        'w-full rounded-2xl py-3.5 font-extrabold leading-6 tracking-tight',
         'transition-transform duration-75 active:translate-y-[2px]',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise-deep',
         DISABLED,

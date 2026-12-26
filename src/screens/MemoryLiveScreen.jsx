@@ -8,6 +8,7 @@ import { playWord } from '../lib/audio.js'
 import { track } from '../lib/api.js'
 import { sfx } from '../lib/sfx.js'
 import { Icon } from '../components/Icon.jsx'
+import { tapisAjuste, texteDesCartes, useBoite } from '../lib/ajuste.js'
 
 /**
  * Mémory EN DIRECT — au tour par tour, chacun sur son téléphone.
@@ -141,6 +142,10 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
   }
 
   const petites = partie.paires > 12
+  // Same rule as the solo Memory: the whole board in view, on both phones.
+  const [refTapis, boite] = useBoite()
+  const ecart = petites ? 6 : 8
+  const tapis = tapisAjuste(cartes.length, boite.l, boite.h, ecart)
 
   return (
     <div className="animate-enter relative flex min-h-0 flex-1 flex-col bg-cream">
@@ -182,11 +187,15 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
         </p>
       )}
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+      <div className="relative flex min-h-0 flex-1 flex-col px-4 pb-3 ample:pb-6">
         <FiligraneTapis />
 
         {/* Le tapis */}
-        <div className={`relative mt-1 grid ${petites ? 'gap-1.5' : 'gap-2'} ${partie.paires <= 6 ? 'grid-cols-3' : 'grid-cols-4'}`}>
+        <div ref={refTapis} className={`relative mt-1 min-h-0 flex-1 ${tapis.deborde ? 'overflow-y-auto overscroll-contain' : ''}`}>
+        <div
+          className="grid min-h-full content-center justify-center"
+          style={{ gap: ecart, gridTemplateColumns: `repeat(${tapis.colonnes}, ${tapis.largeur}px)`, gridAutoRows: tapis.hauteur, ...texteDesCartes(tapis.largeur) }}
+        >
           {cartes.map((carte, idx) => {
             const proprietaire = partie.trouvees[carte.paire] // userId ou undefined
             const acquise = proprietaire !== undefined
@@ -199,7 +208,7 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
                 onClick={() => retourner(idx)}
                 disabled={fini || !partie.monTour}
                 aria-label={visible ? carte.texte : 'Carte face cachée'}
-                className="animate-enter aspect-[3/4] w-full disabled:cursor-default"
+                className="animate-enter h-full w-full disabled:cursor-default"
                 style={{ perspective: '650px', animationDelay: `${Math.min(idx * 22, 500)}ms` }}
               >
                 <span
@@ -264,10 +273,12 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
             )
           })}
         </div>
+        </div>
 
-        {/* Fin de partie */}
+        {/* Fin de partie — over the finished board, like the solo game. */}
         {fini ? (
-          <div className="animate-pop-in relative mt-4 rounded-2xl border-2 border-gold bg-cream px-3 py-4 text-center shadow-[0_6px_16px_-10px_rgba(224,168,62,.5)]">
+          <div className="absolute inset-x-4 bottom-3 z-10 flex justify-center">
+          <div className="animate-pop-in w-full max-w-[26rem] rounded-2xl border-2 border-gold bg-cream px-3 py-4 text-center shadow-[0_6px_16px_-10px_rgba(224,168,62,.5)]">
             <div className="text-body font-extrabold text-turquoise-deep">
               {gagne ? 'Tu as gagné !' : egalite ? 'Égalité !' : `${partie.avec || 'En face'} l’emporte — la revanche t’attend`}
             </div>
@@ -282,8 +293,9 @@ export function MemoryLiveScreen({ course, partieInitiale, onBack }) {
               Retour au cercle
             </button>
           </div>
+          </div>
         ) : (
-          <p className="relative mt-3 text-center text-caption leading-snug text-ink-soft">
+          <p className="relative mt-2 text-center text-caption leading-snug text-ink-soft">
             Tes paires se scellent d’or, les siennes de corail — et tout ce qu’il retourne, tu le vois.
           </p>
         )}

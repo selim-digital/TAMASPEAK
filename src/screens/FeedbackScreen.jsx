@@ -81,7 +81,8 @@ export function FeedbackScreen({ lang, onBack }) {
         <h2 className="text-subtitle font-extrabold">Ton avis</h2>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 court:pb-1 cote:grid cote:grid-cols-2 cote:items-start cote:gap-x-8">
+        <div className="min-w-0">
         <p className="mt-1 text-caption leading-snug text-ink-soft">
           Un emoji suffit. Le reste, c’est si tu as envie d’en dire plus.
         </p>
@@ -108,7 +109,7 @@ export function FeedbackScreen({ lang, onBack }) {
         </div>
 
         {/* La catégorie — facultative */}
-        <div className="mt-5 mb-1.5 text-caption font-extrabold uppercase tracking-wide text-ink-soft">
+        <div className="mt-5 mb-1.5 court:mt-3 text-caption font-extrabold uppercase tracking-wide text-ink-soft">
           Ça parle de quoi ? <span className="font-bold normal-case">(facultatif)</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -131,16 +132,19 @@ export function FeedbackScreen({ lang, onBack }) {
           ))}
         </div>
 
+        </div>
+
+        <div className="min-w-0">
         {/* Le texte — facultatif */}
-        <div className="mt-5 mb-1.5 text-caption font-extrabold uppercase tracking-wide text-ink-soft">
+        <div className="mt-5 mb-1.5 court:mt-3 text-caption font-extrabold uppercase tracking-wide text-ink-soft">
           Raconte <span className="font-bold normal-case">(facultatif — français, amazigh, comme tu veux)</span>
         </div>
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value.slice(0, 1000))}
-          rows={4}
+          rows={3}
           placeholder="Dis-nous ce qui t’a plu, manqué, ou étonné…"
-          className="w-full resize-none rounded-xl border-2 border-line bg-white px-3 py-2.5 text-small leading-snug outline-none focus:border-turquoise"
+          className="block w-full resize-none rounded-xl court:h-16 border-2 border-line bg-white px-3 py-2.5 text-small leading-snug outline-none focus:border-turquoise"
         />
 
         {statut === 'unavailable' && (
@@ -153,7 +157,7 @@ export function FeedbackScreen({ lang, onBack }) {
           type="button"
           onClick={envoyer}
           disabled={!mood || statut === 'envoi'}
-          className="mt-4 w-full rounded-2xl bg-action py-3 text-body font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
+          className="mt-4 w-full rounded-2xl bg-action court:mt-2.5 py-3 text-body font-extrabold text-white shadow-[0_4px_0_var(--color-action-dark)] transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none disabled:bg-sand-2 disabled:text-ink-soft disabled:shadow-none"
         >
           {statut === 'envoi' ? 'Envoi…' : 'Envoyer'}
         </button>
@@ -162,6 +166,7 @@ export function FeedbackScreen({ lang, onBack }) {
           Ton retour part sans ton nom, sauf si tu es connecté. Hors-ligne, il attend le réseau
           tout seul.
         </p>
+        </div>
       </div>
     </div>
   )
