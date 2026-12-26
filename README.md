@@ -172,6 +172,28 @@ d'où cette explication ici) :
 | `/audio/*` | un jour, puis revalidation | les enregistrements bougent rarement |
 | `/icons/*` | une semaine | idem |
 
+### Comment une nouvelle version atteint les élèves
+
+L'app est une PWA : personne n'a rien à réinstaller. Le service worker
+télécharge la nouvelle version en arrière-plan ; un bandeau « Nouvelle
+version prête — Actualiser » le signale alors (`src/lib/miseAJour.js`,
+`src/components/BandeauMiseAJour.jsx`).
+
+- L'app cherche une nouvelle version à l'ouverture, puis à chaque retour au
+  premier plan (au plus une fois toutes les dix minutes).
+- Rien ne se recharge tout seul. Qui ignore le bandeau, ou touche ×, reçoit la
+  nouvelle version après avoir complètement fermé l'app, puis rouvert. La mettre
+  en arrière-plan ne suffit pas, recharger la page non plus : la nouvelle version
+  attend que l'ancienne ne serve plus.
+- Sur un très petit téléphone, l'accueil ne le montre pas (il rognerait
+  « Commencer ») : il attend l'écran suivant.
+- Le bandeau n'apparaît que sur les écrans où actualiser ne fait rien perdre :
+  ni leçon, ni jeu, ni duel, ni enregistrement, ni saisie. La liste est dans le
+  composant ; un nouvel écran n'y figure pas tant qu'on ne l'y ajoute pas.
+- Un déploiement qui ne touche que `api/` ou `admin.html` ne l'affiche pas :
+  l'app des élèves n'a pas changé. L'ancienne version pouvant encore tourner,
+  l'API doit rester compatible avec elle.
+
 Une fois en ligne, les **liens de défi entre amis** deviennent réellement
 utilisables (ils ne fonctionnent pas depuis un fichier local).
 
@@ -497,12 +519,14 @@ src/
     sfx.js           sons de jeu synthétisés (WebAudio, aucun fichier)
     vibrations.js    vibrations aux bonnes réponses et aux gains (Android seulement)
     production.js    exercices fabriqués depuis la leçon : ordre, compléter, écrire
+    miseAJour.js     détecte qu'une nouvelle version est prête, sans jamais recharger seule
     rem.js           tailles des dessins en rem, pour suivre la taille du texte
   components/        design system, mascottes, bijoux
     AppShell.jsx     le cadre : téléphone, tablette (colonne), grand écran (rail)
     Icon.jsx         la famille d'icônes au trait
     Ligne.jsx        une ligne de liste (Aujourd'hui, Moi)
     AideOnglet.jsx   l'onboarding dans l'app : une phrase à la première visite d'un onglet
+    BandeauMiseAJour.jsx  « Nouvelle version prête — Actualiser »
   screens/           un fichier par écran
 scripts/
   gen-icons.mjs      icônes PWA générées (rasterizer maison, sans dépendance)

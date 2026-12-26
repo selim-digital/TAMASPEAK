@@ -24,6 +24,7 @@ import { MotsCroisesScreen } from './screens/MotsCroisesScreen.jsx'
 import { QuizScreen } from './screens/QuizScreen.jsx'
 import { AujourdhuiScreen } from './screens/AujourdhuiScreen.jsx'
 import { TabBar } from './components/TabBar.jsx'
+import { BandeauMiseAJour } from './components/BandeauMiseAJour.jsx'
 import { FaitCard } from './components/FaitCard.jsx'
 import { faitPour } from './data/faits.js'
 import { aSignaler } from './lib/notifications.js'
@@ -983,6 +984,8 @@ export default function App() {
         // The tab bar: five families under the thumb, hidden during immersive flows (lesson, duel,
         // microphone…). On a wide screen it becomes a rail on the left.
         barre={!SANS_BARRE.has(screen) && <TabBar ecran={screen} onGo={setScreen} />}
+        // A new version is waiting: offered on the screens where refreshing loses nothing.
+        bandeau={<BandeauMiseAJour ecran={screen} auBord={SANS_BARRE.has(screen)} />}
         // The breathing space: laid over the calm screen of the moment.
         calque={
           aideIci ? (
