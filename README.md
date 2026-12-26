@@ -145,6 +145,26 @@ npm install
 npm run dev
 ```
 
+### Vérifier que l'app ne devient jamais blanche
+
+```bash
+npx playwright install chromium   # une seule fois par machine : le navigateur de test
+npm run check:cercle
+```
+
+Le contrôle ouvre l'app dans un navigateur sans fenêtre et rejoue la panne du
+24/12/2026 : le serveur du cercle qui répond `200` avec un corps vide, puis avec
+des listes absentes ou mal formées. Il fait aussi planter exprès un écran, puis le
+cadre lui-même, pour vérifier que l'écran de secours (`ErrorBoundary.jsx`)
+prend le relais et que la barre d'onglets reste utilisable. Playwright est une
+dépendance de développement : elle n'entre pas dans l'app livrée aux élèves.
+
+Deux règles en découlent pour la suite. Une réponse du serveur se **vérifie**
+avant d'être affichée (`src/lib/distance.js` : une liste absente vaut « serveur
+muet », jamais « cercle vide »). Et l'écran de secours reste **nu** — ni
+mascotte, ni icône, ni son : s'il dépendait du composant en panne, il planterait
+à son tour.
+
 ## Construire
 
 ```bash
@@ -500,6 +520,7 @@ src/
     rem.js           tailles des dessins en rem, pour suivre la taille du texte
   components/        design system, mascottes, bijoux
     AppShell.jsx     le cadre : téléphone, tablette (colonne), grand écran (rail)
+    ErrorBoundary.jsx  le garde-fou : un écran qui plante est remplacé par un écran de secours
     Icon.jsx         la famille d'icônes au trait
     Ligne.jsx        une ligne de liste (Aujourd'hui, Moi)
     AideOnglet.jsx   l'onboarding dans l'app : une phrase à la première visite d'un onglet
@@ -508,6 +529,7 @@ scripts/
   gen-icons.mjs      icônes PWA générées (rasterizer maison, sans dépendance)
   gen-audio-manifest.mjs
   gen-lexique.mjs    lexique.csv + lexique.md — les 5 cours, fiche de validation
+  check-cercle.mjs   l'app reste affichée quand le serveur répond mal (navigateur de test)
 ```
 
 ```

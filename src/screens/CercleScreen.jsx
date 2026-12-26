@@ -133,7 +133,8 @@ function Initiale({ name, size = 38 }) {
       className="grid flex-none place-items-center rounded-full border border-line bg-sand font-extrabold text-ink-soft"
       style={{ width: rem(size), height: rem(size), fontSize: rem(size * 0.4) }}
     >
-      {(name || '?').slice(0, 1).toUpperCase()}
+      {/* String(): a name that came back as a number has no .slice. */}
+      {String(name || '?').slice(0, 1).toUpperCase()}
     </span>
   )
 }
@@ -202,6 +203,9 @@ export function CercleScreen({
   onBack,
 }) {
   // null = chargement ; false = serveur muet ; objet = données.
+  // The lists read below (membres, recues, envoyees, defis, parties, classements) are checked
+  // by lib/distance.js: an answer without them counts as a mute server, never as an empty circle
+  // — telling someone who has relatives "nobody yet" would be worse than saying "unavailable".
   const [cercle, setCercle] = useState(null)
   const [demandes, setDemandes] = useState({ recues: [], envoyees: [] })
   const [defis, setDefis] = useState([])
@@ -428,6 +432,9 @@ export function CercleScreen({
             <div className="flex flex-col gap-1.5">
               {partiesMemory.map((p) => {
                 const aJouer = p.status === 'ouvert' && p.monTour
+                // A game without its scores reads 0–0 rather than crashing the tab.
+                const moi = p.scores?.moi ?? 0
+                const lui = p.scores?.lui ?? 0
                 return (
                   <button
                     key={p.id}
@@ -445,14 +452,14 @@ export function CercleScreen({
                       <div className="truncate text-caption font-extrabold">{p.avec || 'En face'}</div>
                       <div className="text-caption text-ink-soft">
                         {p.status === 'fini'
-                          ? p.scores.moi > p.scores.lui
-                            ? `Gagné ${p.scores.moi}–${p.scores.lui} !`
-                            : p.scores.moi < p.scores.lui
-                              ? `Perdu ${p.scores.moi}–${p.scores.lui} — la revanche t’attend`
-                              : `Égalité ${p.scores.moi}–${p.scores.lui}`
+                          ? moi > lui
+                            ? `Gagné ${moi}–${lui} !`
+                            : moi < lui
+                              ? `Perdu ${moi}–${lui} — la revanche t’attend`
+                              : `Égalité ${moi}–${lui}`
                           : aJouer
                             ? 'À toi de retourner deux cartes !'
-                            : `${p.scores.moi}–${p.scores.lui} · au tour de ${p.avec || 'l’autre'}`}
+                            : `${moi}–${lui} · au tour de ${p.avec || 'l’autre'}`}
                       </div>
                     </div>
                     <span
