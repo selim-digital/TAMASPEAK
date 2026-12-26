@@ -10,10 +10,12 @@ import { VitePWA } from 'vite-plugin-pwa'
 // audio pré-cachés pour un usage hors-ligne).
 const singleFile = process.env.SINGLEFILE === '1'
 
-// NB maintenance : registerType 'autoUpdate' (skipWaiting + clientsClaim)
-// convient tant que le bundle est monolithique — si du code-splitting
-// apparaît, passer à 'prompt' ; si un jour la PWA est remplacée sur la même
-// origine, livrer une dernière version avec `selfDestroying: true`.
+// Maintenance note. With `injectRegister: 'script-defer'`, the generated sw.js calls neither
+// skipWaiting nor clientsClaim by itself, despite `registerType: 'autoUpdate'` (checked in the build
+// output): a new version waits until the app is fully closed, or until the learner taps
+// "Actualiser" (src/lib/miseAJour.js sends SKIP_WAITING). If you change either option, replay that
+// journey. If one day the PWA is replaced on the same origin, ship a last version with
+// `selfDestroying: true`.
 const pwa = VitePWA({
   registerType: 'autoUpdate',
   injectRegister: 'script-defer',
