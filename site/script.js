@@ -82,6 +82,13 @@
   $('[data-play]').addEventListener('click', () => film5.play().then(() => film5.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })).catch(() => {}))
   new IntersectionObserver(([e]) => e.isIntersecting || film5.pause()).observe(film5)
 
+  /* ---- features: the telephone shows the chosen one ---- */
+  const feats = $$('.fl li')
+  feats.forEach((li) => $('button', li).addEventListener('click', () => feats.forEach((o) => {
+    o.classList.toggle('on', o === li)
+    $('button', o).setAttribute('aria-pressed', o === li)
+  })))
+
   /* ---- three-word lesson ---- */
   const box = $('[data-quiz]')
   const t = JSON.parse(box.dataset.quiz)

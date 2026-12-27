@@ -162,7 +162,7 @@ service worker.
 
 | Adresse | Contenu |
 | --- | --- |
-| `/`, `/en` | le site, en 12 écrans qui défilent (français, anglais) |
+| `/`, `/en` | le site, en 13 écrans qui défilent (français, anglais) |
 | `/blog`, `/en/blog` | le blog |
 | `/#installer` | le panneau « Télécharger l'app » ouvert (adresse du QR code) |
 | `/app` | l'app |
@@ -182,6 +182,7 @@ données de l'app : ils ne se recopient pas.
   et de défi, les retours de paiement et les élèves qui ont commencé (`site/route.js`). Pour voir le
   site quand on est soi-même élève : `/?site`.
 - **Film** : `public/site/grand-mere.mp4` (720 × 1280, allégé) et son image d'attente `grand-mere.jpg`.
+- **Captures de l'app** : `public/site/app-*.webp` (540 × 1169), à refaire quand un écran change.
 - **Images de partage** : `public/site/og-fr.png` et `og-en.png`, 1200 × 630.
 
 ## Déploiement

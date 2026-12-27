@@ -10,7 +10,7 @@ import { ARTICLES } from './articles.jsx'
 import { TAGS, tagsDe } from './tags.js'
 import { LANGUES_STABLES } from '../src/data/languages.js'
 import { getCourse } from '../src/data/courses.js'
-import { TARIFS, ESSAI_JOURS } from '../src/data/tarifs.js'
+import { TARIFS, ESSAI_JOURS, FAMILLE_TAILLE } from '../src/data/tarifs.js'
 import { LETTRES } from '../src/data/tifinagh.js'
 import { NB_HISTOIRES } from '../src/data/histoires.js'
 import { YazMark, Wordmark } from '../src/components/Logo.jsx'
@@ -44,7 +44,7 @@ function Title({ as: H = 'h2', parts }) {
   )
 }
 
-const Cta = ({ children, className = '' }) => <a className={`btn ${className}`} href={APP}>{children}</a>
+const Cta = ({ children, className = '', href = APP }) => <a className={`btn ${className}`} href={href}>{children}</a>
 
 /** The install button stays hidden until the script is there to answer it. */
 const Installer = ({ lang, className = '' }) => (
@@ -112,14 +112,14 @@ function Top({ lang, alt }) {
   const t = T[lang]
   return (
     <header className="top">
-      <a className="brand" href={t.path} aria-label="Tama Speak">
+      <a className="brand" href={t.path} aria-label="TamaSpeak">
         <span className="tile"><YazMark size={20} /></span><Wordmark />
       </a>
       <nav>
         <a className="navl" href={blogPath(lang)}>{t.nav.blog}</a>
         <span className="langs">
           {['fr', 'en'].map((l) => (
-            <a key={l} href={l === lang ? undefined : alt} hrefLang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+            l === lang ? <span key={l} aria-current="true">{l.toUpperCase()}</span> : <a key={l} href={alt} hrefLang={l} lang={l}>{l.toUpperCase()}</a>
           ))}
         </span>
         <a className="btn sm" href={APP} data-resume={t.nav.resume}>{t.nav.cta}</a>
@@ -217,7 +217,26 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s3" tone="cream" cls="why">
+          {/* Real screens of the app. On a phone: cards to swipe. On a wide screen: a list, and one
+              telephone that shows the chosen one (script.js). Each says what is free. */}
+          <Slide id="s3" tone="cream" cls="feats">
+            <p className="eyebrow r">{t.app.eyebrow}</p>
+            <Title parts={t.app.h2} />
+            <ul className="fl r" style={d(2)}>
+              {t.app.items.map(([id, h, p, part, more], i) => (
+                <li key={id} className={i ? '' : 'on'}>
+                  <button type="button" aria-pressed={i === 0}>
+                    <b>{h}</b><span>{p}</span>
+                    <small>{part ? <><i>{part}</i> · {t.app.more[more]}</> : <i>{t.app.free}</i>}</small>
+                  </button>
+                  <img src={`/site/app-${id}.webp`} alt="" loading="lazy" width="540" height="1169" />
+                </li>
+              ))}
+            </ul>
+            <p className="fnote r" style={d(3)}>{t.app.note}</p>
+          </Slide>
+
+          <Slide id="s4" tone="cream" cls="why">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.why.eyebrow}</p>
@@ -233,7 +252,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s4" tone="night" cls="langues">
+          <Slide id="s5" tone="night" cls="langues">
             <p className="eyebrow r">{t.langs.eyebrow}</p>
             <Title parts={t.langs.h2} />
             <ul className="cards5">
@@ -252,7 +271,7 @@ function Home({ lang }) {
             </ul>
           </Slide>
 
-          <Slide id="s5" tone="turq" cls="essai">
+          <Slide id="s6" tone="turq" cls="essai">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.essai.eyebrow}</p>
@@ -266,7 +285,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s6" tone="cream" cls="method">
+          <Slide id="s7" tone="cream" cls="method">
             <p className="eyebrow r">{t.method.eyebrow}</p>
             <Title parts={t.method.h2} />
             <p className="lead r" style={d(2)}>{t.method.lead}</p>
@@ -275,7 +294,7 @@ function Home({ lang }) {
             </ol>
           </Slide>
 
-          <Slide id="s7" tone="night" cls="tif">
+          <Slide id="s8" tone="night" cls="tif">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.tif.eyebrow}</p>
@@ -295,7 +314,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s8" tone="coral" cls="fam">
+          <Slide id="s9" tone="coral" cls="fam">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.fam.eyebrow}</p>
@@ -313,7 +332,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s9" tone="cream" cls="src">
+          <Slide id="s10" tone="cream" cls="src">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.src.eyebrow}</p>
@@ -325,7 +344,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s10" tone="night" cls="price">
+          <Slide id="s11" tone="night" cls="price">
             <p className="eyebrow r">{t.price.eyebrow}</p>
             <Title parts={t.price.h2} />
             <div className="zones r" style={d(2)} role="group" aria-label={t.price.zoneLabel}>
@@ -338,10 +357,12 @@ function Home({ lang }) {
                   <article key={p} className={`r ${p}`} style={d(i + 2)}>
                     <h3>{o.name}</h3>
                     {p === 'free' ? <p className="amount">{o.price}</p> : ['nord', 'sud'].map((z) => (
-                      <p key={z} className="amount" data-z={z}>{euro(lang, TARIFS[z][p].prix)}<small>{t.price.month} <span>{t.price.zones[z]}</span></small></p>
+                      <p key={z} className="amount" data-z={z}>{euro(lang, TARIFS[z][p].prix)}<small>{t.price.month} <span>{t.price.zones[z]}</span>
+                        {o.each && <em>{o.each(euro(lang, `${(TARIFS[z][p].centimes / 100 / FAMILLE_TAILLE).toFixed(2).replace('.', ',')} €`))}</em>}</small></p>
                     ))}
                     <ul>{o.items.map((x) => <li key={x}>{x}</li>)}</ul>
-                    <Cta className={p === 'solo' ? '' : 'ghost'}>{t.price.cta}</Cta>
+                    {/* The paid plans open the app on its subscription screen. */}
+                    <Cta className={p === 'solo' ? '' : 'ghost'} href={p === 'free' ? APP : `${APP}?abonnement=offre`}>{p === 'free' ? t.price.cta : t.price.try(ESSAI_JOURS)}</Cta>
                   </article>
                 )
               })}
@@ -349,14 +370,14 @@ function Home({ lang }) {
             <p className="fine r" style={d(5)}><b>{t.price.trial(ESSAI_JOURS)}</b> {t.price.note}</p>
           </Slide>
 
-          <Slide id="s11" tone="cream" cls="faq">
+          <Slide id="s12" tone="cream" cls="faq">
             <div className="two">
               <div><p className="eyebrow r">{t.faq.eyebrow}</p><Title parts={t.faq.h2} /></div>
               <div className="qa">{faq.map(([q, a], i) => <details key={q} name="faq" className="r" style={d(i)} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
             </div>
           </Slide>
 
-          <Slide id="s12" tone="night" cls="end">
+          <Slide id="s13" tone="night" cls="end">
             <div className="buddy" aria-hidden="true"><Akermus height={150} /></div>
             <Title parts={t.end.h2} />
             <p className="lead r" style={d(2)}>{t.end.lead}</p>
@@ -438,7 +459,7 @@ function Article({ lang, a }) {
   }
   return (
     <html lang={lang}>
-      <Head lang={lang} path={path} alt={alt} title={`${x.title} | Tama Speak`} desc={x.desc} ld={ld} type="article" />
+      <Head lang={lang} path={path} alt={alt} title={x.title.length > 47 ? x.title : `${x.title} | Tama Speak`} desc={x.desc} ld={ld} type="article" />
       <body className="read"><Top lang={lang} alt={alt} />
         <main>
           <a className="link" href={blogPath(lang)}>← {b.back}</a>
