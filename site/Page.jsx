@@ -494,7 +494,7 @@ function Legale({ p }) {
       <Head lang="fr" path={path} title={`${p.title} | Tama Speak`} desc={p.desc} ld={ld} />
       <body className="read"><Top lang="fr" alt="/en" />
         <main>
-          {!complet && <p className="brouillon">Brouillon, visible sur l’aperçu seulement : l’identité de l’éditeur manque, et le texte doit être relu par un juriste.</p>}
+          {!complet && <p className="brouillon">Brouillon, visible sur l’aperçu seulement : des informations sur l’éditeur manquent, et le texte doit être relu par un juriste.</p>}
           <article><h1>{p.title}</h1><p.Body /></article>
           <footer className="bas"><LiensLegaux lang="fr" /></footer>
         </main>

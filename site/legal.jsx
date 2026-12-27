@@ -1,7 +1,8 @@
 /**
  * The legal pages (French law, so in French only).
  *
- * EDITEUR is the publisher's identity. Selim's company does not exist yet (27 Dec 2026): as long as
+ * EDITEUR is the publisher and seller. Until Tama Speak has its own company, it is NAPE INFINITY,
+ * whose Stripe account takes the payments (Selim, 27 Dec 2026). As long as
  * a required field is null, these pages exist on previews, with the gaps shown, and are LEFT OUT of
  * the production build, links included. Never fill a gap with a guess.
  *
@@ -12,7 +13,8 @@ import { Texte } from './articles-courts.jsx'
 import { ESSAI_JOURS } from '../src/data/tarifs.js'
 
 export const EDITEUR = {
-  nom: null, // company name and legal form, share capital
+  nom: 'NAPE INFINITY',
+  forme: null, // legal form and share capital
   adresse: null,
   immatriculation: null, // RCS / SIREN, and VAT number if any
   directeur: null, // directeur de la publication
@@ -30,7 +32,7 @@ const page = (slug, title, desc, lignes) => ({ slug, title, desc, Body: () => <T
 export const LEGAL = [
   page('mentions-legales', 'Mentions légales', 'Éditeur, hébergeur et contact du site et de l’application Tama Speak.', [
     '## Éditeur',
-    `Le site et l’application Tama Speak sont édités par ${c('nom', 'nom, forme juridique et capital')}, ${c('adresse', 'adresse du siège')}, immatriculée sous le numéro ${c('immatriculation', 'RCS / SIREN et TVA')}.`,
+    `Le site et l’application Tama Speak sont édités par ${c('nom', 'nom')}, ${c('forme', 'forme juridique et capital')}, ${c('adresse', 'adresse du siège')}, immatriculée sous le numéro ${c('immatriculation', 'RCS / SIREN et TVA')}.`,
     `Directeur de la publication : ${c('directeur', 'nom')}.`,
     `Contact : ${contact}, ${c('telephone', 'téléphone')}.`,
     '## Hébergement',
