@@ -141,7 +141,15 @@ h3{font:800 20px/1.25 var(--disp)}
 @keyframes okk{0%,50%{opacity:0;transform:translateY(8px)}57%,95%{opacity:1;transform:none}100%{opacity:0}}
 @media(max-width:900px){.hero{padding-bottom:0}.stage{min-height:0;height:340px;overflow:hidden;place-items:start center}.stage .buddy{right:0;bottom:16px}.acts .btn.big{width:100%}.stats{gap:26px}}
 
-/* 2 generations */
+/* 2 film: the denim pocket of the video, with its stitching */
+.poche{background:radial-gradient(800px 600px at 75% 50%,#2A6CC4,transparent 70%),#1955A5;color:#fff}
+.poche .wrap{border:3px dashed var(--gold);border-radius:34px;padding:clamp(22px,3vw,40px) clamp(20px,4vw,56px)}
+.poche .eyebrow{color:var(--gold)}.poche mark{--m:#D8442E}
+.on-poche .top{background:linear-gradient(#1955A5 60%,transparent)}
+.on-poche .brand span{color:#fff}
+.film video{display:block;margin:auto;width:auto;max-width:100%;height:min(66vh,620px);aspect-ratio:9/16;border-radius:26px;background:#F9CDC8;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);scroll-margin:90px}
+
+/* 3 generations */
 .gens{position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding-top:70px;gap:6px}
 .gens figure{text-align:center;position:relative;flex:1;display:flex;flex-direction:column;align-items:center}
 .gens figure svg{max-width:100%}

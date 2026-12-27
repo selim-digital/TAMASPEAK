@@ -162,7 +162,7 @@ service worker.
 
 | Adresse | Contenu |
 | --- | --- |
-| `/`, `/en` | le site, en 11 écrans qui défilent (français, anglais) |
+| `/`, `/en` | le site, en 12 écrans qui défilent (français, anglais) |
 | `/blog`, `/en/blog` | le blog |
 | `/#installer` | le panneau « Télécharger l'app » ouvert (adresse du QR code) |
 | `/app` | l'app |
@@ -179,6 +179,7 @@ données de l'app : ils ne se recopient pas.
 - **Anciennes adresses** : `/` renvoie vers `/app` les apps déjà installées, les liens d'invitation
   et de défi, les retours de paiement et les élèves qui ont commencé (`site/route.js`). Pour voir le
   site quand on est soi-même élève : `/?site`.
+- **Film** : `public/site/grand-mere.mp4` (720 × 1280, allégé) et son image d'attente `grand-mere.jpg`.
 - **Images de partage** : `public/site/og-fr.png` et `og-en.png`, 1200 × 630.
 
 ## Déploiement

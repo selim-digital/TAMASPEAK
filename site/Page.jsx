@@ -152,6 +152,10 @@ function Home({ lang }) {
         '@type': 'Course', name: `${t.langs.names?.[l.id] || l.name} (${l.autonym})`, description: t.langs.items[l.id],
         inLanguage: 'fr', url: SITE + t.path, provider: { '@id': org['@id'] },
       })),
+      {
+        '@type': 'VideoObject', name: t.film.h2.join(' '), description: t.film.alt, inLanguage: 'fr', uploadDate: '2026-12-27T12:00:00Z', duration: 'PT25S',
+        thumbnailUrl: `${SITE}/site/grand-mere.jpg`, contentUrl: `${SITE}/site/grand-mere.mp4`,
+      },
       { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   }
@@ -194,7 +198,22 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s2" tone="cream" cls="why">
+          <Slide id="s2" tone="poche" cls="film">
+            <div className="two">
+              <div>
+                <p className="eyebrow r">{t.film.eyebrow}</p>
+                <Title parts={t.film.h2} />
+                <p className="lead r" style={d(2)}>{t.film.lead}</p>
+                <div className="acts r" style={d(3)}><button type="button" className="btn big" data-play>{t.film.play}</button><small>{t.film.note}</small></div>
+              </div>
+              {/* Nothing is downloaded before the visitor asks: the poster is enough. */}
+              <video className="r" style={d(2)} controls playsInline preload="none" poster="/site/grand-mere.jpg" width="720" height="1280" aria-label={t.film.alt}>
+                <source src="/site/grand-mere.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </Slide>
+
+          <Slide id="s3" tone="cream" cls="why">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.why.eyebrow}</p>
@@ -210,7 +229,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s3" tone="night" cls="langues">
+          <Slide id="s4" tone="night" cls="langues">
             <p className="eyebrow r">{t.langs.eyebrow}</p>
             <Title parts={t.langs.h2} />
             <ul className="cards5">
@@ -229,7 +248,7 @@ function Home({ lang }) {
             </ul>
           </Slide>
 
-          <Slide id="s4" tone="turq" cls="essai">
+          <Slide id="s5" tone="turq" cls="essai">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.essai.eyebrow}</p>
@@ -243,7 +262,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s5" tone="cream" cls="method">
+          <Slide id="s6" tone="cream" cls="method">
             <p className="eyebrow r">{t.method.eyebrow}</p>
             <Title parts={t.method.h2} />
             <p className="lead r" style={d(2)}>{t.method.lead}</p>
@@ -252,7 +271,7 @@ function Home({ lang }) {
             </ol>
           </Slide>
 
-          <Slide id="s6" tone="night" cls="tif">
+          <Slide id="s7" tone="night" cls="tif">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.tif.eyebrow}</p>
@@ -272,7 +291,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s7" tone="coral" cls="fam">
+          <Slide id="s8" tone="coral" cls="fam">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.fam.eyebrow}</p>
@@ -290,7 +309,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s8" tone="cream" cls="src">
+          <Slide id="s9" tone="cream" cls="src">
             <div className="two">
               <div>
                 <p className="eyebrow r">{t.src.eyebrow}</p>
@@ -302,7 +321,7 @@ function Home({ lang }) {
             </div>
           </Slide>
 
-          <Slide id="s9" tone="night" cls="price">
+          <Slide id="s10" tone="night" cls="price">
             <p className="eyebrow r">{t.price.eyebrow}</p>
             <Title parts={t.price.h2} />
             <div className="zones r" style={d(2)} role="group" aria-label={t.price.zoneLabel}>
@@ -326,14 +345,14 @@ function Home({ lang }) {
             <p className="fine r" style={d(5)}><b>{t.price.trial(ESSAI_JOURS)}</b> {t.price.note}</p>
           </Slide>
 
-          <Slide id="s10" tone="cream" cls="faq">
+          <Slide id="s11" tone="cream" cls="faq">
             <div className="two">
               <div><p className="eyebrow r">{t.faq.eyebrow}</p><Title parts={t.faq.h2} /></div>
               <div className="qa">{faq.map(([q, a], i) => <details key={q} name="faq" className="r" style={d(i)} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
             </div>
           </Slide>
 
-          <Slide id="s11" tone="night" cls="end">
+          <Slide id="s12" tone="night" cls="end">
             <div className="buddy" aria-hidden="true"><Akermus height={150} /></div>
             <Title parts={t.end.h2} />
             <p className="lead r" style={d(2)}>{t.end.lead}</p>

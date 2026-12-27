@@ -1,6 +1,7 @@
 /**
  * Short articles. Same rules as articles.jsx: every Amazigh word comes from the courses
- * (lexique.md), every date from src/data/history.js.
+ * (lexique.md), every date from src/data/history.js. The three articles on origins go further: they
+ * name their sources at the end and say what is debated.
  *
  * Light notation: "## title", "- list item", "| table | row" (first row = headings), and *word*
  * for an Amazigh word. Anything else is a paragraph.
@@ -33,10 +34,136 @@ function Texte({ lignes }) {
   return out
 }
 
-const v = (slug, title, desc, lignes) => ({ slug, title, desc, min: 2, Body: () => <Texte lignes={lignes} /> })
+const v = (slug, title, desc, lignes) => ({ slug, title, desc, min: Math.max(1, Math.round(lignes.join(' ').split(' ').length / 180)), Body: () => <Texte lignes={lignes} /> })
 const article = (fr, en) => ({ date: '2026-12-27', fr: v(...fr), en: v(...en) })
 
 export const COURTS = [
+  article(
+    ['mots-berberes-en-francais-et-anglais', 'Les mots d’origine berbère en français et en anglais', 'Argan, couscous, Tataouine : les mots venus du berbère, ceux qui sont discutés, et ceux qu’on lui attribue à tort.', [
+      'Peu de mots français ou anglais viennent directement du berbère. Beaucoup sont passés par l’arabe, ce qui rend leur histoire difficile à suivre. Voici les cas les plus connus.',
+      '## Argan : le cas le plus clair',
+      '*Argan* est le nom de l’arbre en tachelhit, la langue du Souss. Le français puis l’anglais l’ont repris presque tel quel.',
+      '## Couscous : très probable, mais discuté',
+      'Le français l’a reçu de l’arabe maghrébin. Plusieurs dictionnaires font remonter ce mot arabe au berbère *seksu*. D’autres chercheurs proposent une origine arabe ou latine.',
+      '## Tataouine, et la planète de Star Wars',
+      'La ville tunisienne tire son nom d’un mot berbère qui veut dire « les yeux », et au sens figuré « les sources ». Le français en a fait une expression pour dire « au bout du monde ». Le cinéma en a fait Tatooine, la planète de Star Wars, dont des scènes ont été tournées en Tunisie.',
+      '## Sur la carte',
+      '- *Tizi*, le col : Tizi Ouzou est « le col des genêts ».',
+      '- *Agadir*, le mur, le grenier fortifié : il a donné son nom à la ville marocaine. Le mot berbère vient lui-même probablement du punique, la langue de Carthage.',
+      '## Des mots qu’on lui attribue à tort',
+      'Les dictionnaires rattachent fennec à l’arabe, et peut-être au persan avant lui. Bled et toubib viennent aussi de l’arabe.',
+      '## À retenir',
+      'Un mot d’Afrique du Nord n’est pas forcément berbère, et un mot passé par l’arabe peut l’être. Quand l’origine est discutée, mieux vaut le dire.',
+      '## Sources',
+      '- Wiktionary, « argan » et « couscous » ; Dictionary.com, « couscous » et « fennec ».',
+      '- Harry Stroomer, travaux sur le vocabulaire tachelhit de l’arganier.',
+      '- Václav Blažek, sur les emprunts puniques en berbère, Folia Orientalia, 2014.',
+    ]],
+    ['berber-words-in-english-and-french', 'Words of Berber origin in English and French', 'Argan, couscous, Tatooine: words that come from Berber, words still debated, and words wrongly credited to it.', [
+      'Few English or French words come straight from Berber. Many passed through Arabic, which makes their history hard to follow. Here are the best-known cases.',
+      '## Argan: the clearest case',
+      '*Argan* is the name of the tree in Tashelhit, the language of the Souss. French and then English took it almost unchanged.',
+      '## Couscous: very likely, but debated',
+      'English took it from French, and French from Maghrebi Arabic. Several dictionaries trace the Arabic word back to Berber *seksu*. Other scholars suggest an Arabic or a Latin origin.',
+      '## Tataouine and the Star Wars planet',
+      'The Tunisian town takes its name from a Berber word meaning “eyes” and, by extension, “springs”. Cinema turned it into Tatooine, the Star Wars planet, with scenes filmed in Tunisia. In French, the name is also used for “the back of beyond”.',
+      '## On the map',
+      '- *Tizi*, mountain pass: Tizi Ouzou is “the pass of the broom shrubs”.',
+      '- *Agadir*, wall, fortified granary: it gave its name to the Moroccan city. The Berber word itself probably comes from Punic, the language of Carthage.',
+      '## Words wrongly credited to Berber',
+      'Dictionaries trace fennec to Arabic, and perhaps to Persian before that.',
+      '## What to remember',
+      'A North African word is not always Berber, and a word that came through Arabic sometimes is. When the origin is debated, it is better to say so.',
+      '## Sources',
+      '- Wiktionary, “argan” and “couscous”; Dictionary.com, “couscous” and “fennec”.',
+      '- Harry Stroomer, work on the Tashelhit vocabulary of the argan tree.',
+      '- Václav Blažek, on Punic loanwords in Berber, Folia Orientalia, 2014.',
+    ]],
+  ),
+  article(
+    ['origine-des-berberes', 'D’où viennent les Berbères ? Origines d’un peuple', 'Peuplement ancien, apports extérieurs, récits de Canaan ou du Yémen : ce que l’on sait de l’origine des Amazighs.', [
+      'Les Berbères, ou Amazighs, sont présents en Afrique du Nord depuis très longtemps. Leur origine a suscité beaucoup de récits, et tous n’ont pas la même valeur.',
+      '## Un peuplement ancien',
+      'L’étude de génomes anciens montre une continuité de population au Maghreb sur des milliers d’années, notamment à partir des hommes de Taforalt, au Maroc, il y a environ 15 000 ans.',
+      '## Et des apports extérieurs',
+      'Au Néolithique, des populations venues d’Europe méditerranéenne, puis du Levant, se sont mêlées aux habitants. Les proportions varient selon les régions. Il n’y a donc pas une origine unique, mais un fonds local ancien enrichi par des rencontres.',
+      '## Des peuples connus de l’Égypte',
+      'Les textes égyptiens citent à l’ouest du Nil des peuples comme les Libou et les Mechouech. Le nom « Libye » vient des premiers.',
+      '## Canaan, Yémen : que valent ces récits ?',
+      'Des auteurs médiévaux rattachent les Berbères à Canaan ou à des tribus du Yémen. Ibn Khaldoun rapporte plusieurs de ces généalogies et retient l’ascendance de Canaan. Ibn Hazm, lui, rejetait déjà l’origine yéménite revendiquée par certaines tribus. Les historiens actuels y voient surtout des récits de prestige, que l’archéologie ne confirme pas.',
+      '## Une culture, plusieurs visages',
+      'Kabyles, Chleuhs, Rifains, Chaouis, Mozabites ou Touaregs partagent des langues apparentées, mais n’ont ni les mêmes paysages, ni les mêmes coutumes. L’islam est aujourd’hui la religion de l’immense majorité d’entre eux.',
+      '## Berbère ou Amazigh ?',
+      '« Berbère » vient d’un mot grec, passé par le latin et l’arabe, qui visait ceux dont on ne comprenait pas la langue. « Amazigh » est souvent traduit par « homme libre » ; ce sens est très répandu, mais les spécialistes en discutent.',
+      '## Une précision utile',
+      'La génétique décrit des populations anciennes. Elle ne dit pas qui est amazigh aujourd’hui : la langue, la famille et l’histoire comptent tout autant.',
+      '## Sources',
+      '- Fregel et al., PNAS, 2018 ; études de génomes anciens du Maghreb, Nature, 2023 et 2025.',
+      '- Gabriel Camps, travaux sur les origines et les légendes des Berbères.',
+      '- Salem Chaker, Centre de recherche berbère, Inalco.',
+    ]],
+    ['origin-of-the-berbers', 'Where do the Berbers come from? Origins of a people', 'Ancient settlement, outside arrivals, tales of Canaan or Yemen: what we know about the origin of the Amazigh.', [
+      'The Berbers, or Amazigh, have been in North Africa for a very long time. Their origin has inspired many accounts, and they do not all carry the same weight.',
+      '## An ancient population',
+      'Ancient genomes show population continuity in the Maghreb over thousands of years, notably from the people of Taforalt, in Morocco, about 15,000 years ago.',
+      '## And arrivals from outside',
+      'In the Neolithic, people from Mediterranean Europe, and then from the Levant, mixed with the inhabitants. Proportions vary by region. So there is no single origin, but an ancient local base enriched by encounters.',
+      '## Peoples known to Egypt',
+      'Egyptian texts mention peoples west of the Nile such as the Libu and the Meshwesh. The name “Libya” comes from the former.',
+      '## Canaan, Yemen: what are these accounts worth?',
+      'Medieval authors linked the Berbers to Canaan or to tribes of Yemen. Ibn Khaldun reports several of these genealogies and favours descent from Canaan. Ibn Hazm already rejected the Yemeni origin claimed by some tribes. Today’s historians mostly see them as prestige narratives that archaeology does not confirm.',
+      '## One culture, many faces',
+      'Kabyles, Chleuhs, Riffians, Chaouis, Mozabites and Tuareg speak related languages, but do not share the same landscapes or customs. Islam is today the religion of the vast majority of them.',
+      '## Berber or Amazigh?',
+      '“Berber” comes from a Greek word, passed on through Latin and Arabic, for people whose language one did not understand. “Amazigh” is often translated as “free man”; that meaning is very widespread, but specialists debate it.',
+      '## A useful reminder',
+      'Genetics describes ancient populations. It does not say who is Amazigh today: language, family and history matter just as much.',
+      '## Sources',
+      '- Fregel et al., PNAS, 2018; studies of ancient Maghreb genomes, Nature, 2023 and 2025.',
+      '- Gabriel Camps, work on the origins and legends of the Berbers.',
+      '- Salem Chaker, Centre de recherche berbère, Inalco.',
+    ]],
+  ),
+  article(
+    ['origine-de-la-langue-berbere', 'D’où vient la langue berbère ? Famille et histoire', 'Une branche de la famille afro-asiatique, une écriture de plus de 2 000 ans, des emprunts : l’histoire du berbère.', [
+      'Le berbère n’est ni un dialecte de l’arabe, ni une langue isolée. Il forme sa propre branche d’une très grande famille.',
+      '## La famille afro-asiatique',
+      'Cette famille réunit notamment l’égyptien ancien, les langues sémitiques, comme l’arabe et l’hébreu, les langues couchitiques, comme le somali, et le berbère. Ce sont des cousins : ils partagent un ancêtre très lointain, sans descendre les uns des autres.',
+      '## Une langue mère',
+      'Les linguistes reconstituent un ancêtre commun, le proto-berbère. Sa séparation des autres branches est très ancienne. Mais les langues berbères se ressemblent tant que leur ancêtre commun pourrait n’avoir que 3 000 ans environ. Ces dates restent débattues.',
+      '## Des sœurs, de l’Atlantique à l’Égypte',
+      '- Au nord : kabyle, tachelhit, tarifit, tamazight du Maroc central, chaoui.',
+      '- Au Sahara : les parlers touaregs.',
+      '- Plus loin : le zénaga en Mauritanie, le siwi en Égypte.',
+      '## Une écriture ancienne',
+      'Une écriture dite libyque, ou libyco-berbère, est attestée dans l’Antiquité. À Dougga, en Tunisie, des inscriptions en punique et en libyque datent du IIᵉ siècle avant notre ère : elles ont aidé à la déchiffrer. Le tifinagh en est l’héritier.',
+      '## Des mots venus d’ailleurs',
+      'Le berbère a emprunté au punique, au latin, puis surtout à l’arabe. Emprunter ne change pas la famille d’une langue : l’anglais est plein de mots français et reste une langue germanique.',
+      '## Sources',
+      '- Salem Chaker, Encyclopædia Universalis et Centre de recherche berbère.',
+      '- Maarten Kossmann, travaux sur le proto-berbère et l’influence de l’arabe.',
+      '- Václav Blažek, sur les emprunts puniques en berbère, Folia Orientalia, 2014.',
+    ]],
+    ['origin-of-the-berber-language', 'Where does the Berber language come from?', 'A branch of the Afroasiatic family, a script over 2,000 years old, and loanwords: the history of Berber.', [
+      'Berber is neither a dialect of Arabic nor an isolated language. It forms its own branch of a very large family.',
+      '## The Afroasiatic family',
+      'This family includes Ancient Egyptian, the Semitic languages, such as Arabic and Hebrew, the Cushitic languages, such as Somali, and Berber. They are cousins: they share a very distant ancestor, without descending from one another.',
+      '## A mother language',
+      'Linguists reconstruct a common ancestor, Proto-Berber. Its split from the other branches is very old. Yet the Berber languages are so alike that their common ancestor may be only about 3,000 years old. These dates are still debated.',
+      '## Sisters, from the Atlantic to Egypt',
+      '- In the north: Kabyle, Tashelhit, Tarifit, Central Atlas Tamazight, Chaoui.',
+      '- In the Sahara: the Tuareg varieties.',
+      '- Further away: Zenaga in Mauritania, Siwi in Egypt.',
+      '## An ancient script',
+      'A script known as Libyan, or Libyco-Berber, is attested in Antiquity. At Dougga, in Tunisia, inscriptions in Punic and Libyan date from the 2nd century BCE: they helped to decipher it. Tifinagh is its heir.',
+      '## Words from elsewhere',
+      'Berber borrowed from Punic, from Latin, and above all from Arabic. Borrowing does not change a language’s family: English is full of French words and is still a Germanic language.',
+      '## Sources',
+      '- Salem Chaker, Encyclopædia Universalis and Centre de recherche berbère.',
+      '- Maarten Kossmann, work on Proto-Berber and the influence of Arabic.',
+      '- Václav Blažek, on Punic loanwords in Berber, Folia Orientalia, 2014.',
+    ]],
+  ),
   article(
     ['yennayer-nouvel-an-amazigh', 'Yennayer : origine et date du nouvel an amazigh', 'D’où vient Yennayer, pourquoi le 12 ou le 13 janvier, et comment se comptent les années amazighes.', [
       'Yennayer est le premier jour de l’année du calendrier agraire d’Afrique du Nord, hérité du calendrier julien.',

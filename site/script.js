@@ -77,6 +77,11 @@
       stage.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3))
     })
 
+  /* ---- the film: plays with sound, on request only, and stops when the visitor moves on ---- */
+  const film5 = $('.film video')
+  $('[data-play]').addEventListener('click', () => film5.play().then(() => film5.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })).catch(() => {}))
+  new IntersectionObserver(([e]) => e.isIntersecting || film5.pause()).observe(film5)
+
   /* ---- three-word lesson ---- */
   const box = $('[data-quiz]')
   const t = JSON.parse(box.dataset.quiz)

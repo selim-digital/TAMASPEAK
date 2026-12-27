@@ -32,7 +32,7 @@ export const T = {
       done: 'C’est installé ! Ouvre Tama Speak depuis son icône.',
       qr: 'Code à scanner : tamaspeak.com',
     },
-    labels: ['Accueil', 'Transmettre', 'Les langues', 'Essayer', 'La méthode', 'Le tifinagh', 'En famille', 'Nos sources', 'Tarifs', 'Questions', 'Commencer'],
+    labels: ['Accueil', 'Le film', 'Transmettre', 'Les langues', 'Essayer', 'La méthode', 'Le tifinagh', 'En famille', 'Nos sources', 'Tarifs', 'Questions', 'Commencer'],
     hero: {
       tag: 'Kabyle · Tachelhit · Tarifit · Tamazight',
       h1: ['Apprends le kabyle', 'et les langues berbères,', 'un mot après l’autre.'],
@@ -41,6 +41,14 @@ export const T = {
       note: 'Première leçon sans compte ni carte bancaire.',
       stats: ['langues', 'leçons', 'lettres tifinagh'],
       phone: { q: 'Que signifie ?', opts: ['Merci', 'Bonjour', 'Au revoir'], ok: 'Bravo !' },
+    },
+    film: {
+      eyebrow: 'Le film',
+      h2: ['Le berbère, toujours proche,', 'dans ta poche !'],
+      lead: 'Sa grand-mère lui parle en kabyle, et elle ne sait pas quoi répondre. Quelques leçons plus tard, elles prennent le thé ensemble.',
+      play: 'Voir le film (24 s)',
+      alt: 'Film animé : une petite-fille apprend le kabyle avec Tama Speak pour répondre à sa grand-mère.',
+      note: 'Avec le son. Voix générées ou modifiées par IA.',
     },
     why: {
       eyebrow: 'Transmettre',
@@ -171,7 +179,7 @@ export const T = {
       done: 'Installed! Open Tama Speak from its icon.',
       qr: 'Code to scan: tamaspeak.com',
     },
-    labels: ['Home', 'Passing it on', 'Languages', 'Try it', 'Method', 'Tifinagh', 'Family', 'Our sources', 'Pricing', 'Questions', 'Start'],
+    labels: ['Home', 'The film', 'Passing it on', 'Languages', 'Try it', 'Method', 'Tifinagh', 'Family', 'Our sources', 'Pricing', 'Questions', 'Start'],
     hero: {
       tag: 'Kabyle · Tashelhit · Tarifit · Tamazight',
       h1: ['Learn Kabyle', 'and the Berber languages,', 'one word at a time.'],
@@ -180,6 +188,14 @@ export const T = {
       note: 'First lesson with no account and no card. The app itself is in French for now.',
       stats: ['languages', 'lessons', 'Tifinagh letters'],
       phone: { q: 'What does it mean?', opts: ['Thank you', 'Hello', 'Goodbye'], ok: 'Well done!' },
+    },
+    film: {
+      eyebrow: 'The film',
+      h2: ['Berber, always close,', 'in your pocket!'],
+      lead: 'Her grandmother speaks to her in Kabyle, and she does not know what to answer. A few lessons later, they are having tea together.',
+      play: 'Watch the film (24 s)',
+      alt: 'Animated film: a girl learns Kabyle with Tama Speak so that she can answer her grandmother.',
+      note: 'With sound, in French and Kabyle. Voices generated or modified by AI.',
     },
     why: {
       eyebrow: 'Passing it on',
