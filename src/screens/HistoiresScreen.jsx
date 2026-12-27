@@ -1,3 +1,4 @@
+import { DANS_PLAY } from '../lib/magasin.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ExerciseChoice } from '../components/ExerciseChoice.jsx'
 import { TiticheEtTomatiche } from '../components/mascots/TiticheTomatiche.jsx'
@@ -119,7 +120,9 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
                 {ouverts > 0 ? 'La suite de l’histoire est réservée aux abonnés' : 'Cette histoire est réservée aux abonnés'}
               </h3>
               <p className="mt-1 text-caption leading-snug text-ink-soft">
-                {ouverts > 0
+                {DANS_PLAY
+                  ? 'Connecte-toi avec ton compte abonné pour la lire.'
+                  : ouverts > 0
                   ? 'Que vont faire Titiche et Tomatiche ? Abonne-toi pour lire la fin — et toutes les autres histoires.'
                   : 'Abonne-toi pour lire toutes les histoires de Titiche et Tomatiche.'}
               </p>
@@ -131,7 +134,7 @@ export function Histoire({ histoire, langId, ouverts, deja, onFini, onFermer, on
                 }}
                 className="mt-3 w-full rounded-xl bg-action py-2.5 text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)]"
               >
-                Découvrir l’abonnement
+                {DANS_PLAY ? 'J’ai déjà un abonnement' : 'Découvrir l’abonnement'}
               </button>
             </div>
           </div>

@@ -16,6 +16,7 @@ import { chargerCorrections, coucheEnCache, compteCorrections } from '../lib/dic
 import { SOURCES } from '../data/emprunts.js'
 import { versLatin } from '../lib/translit.js'
 import { entreeDicoOuverte } from '../lib/abonnement.js'
+import { DANS_PLAY } from '../lib/magasin.js'
 import { playWord } from '../lib/audio.js'
 import { hasVoice } from '../lib/speakerVoice.js'
 import { aVoixServeur } from '../lib/voixServeur.js'
@@ -323,7 +324,7 @@ function Verrou({ e, onAbonnement }) {
             </svg>
           </span>
           <div>
-            <h3 className="text-small font-extrabold">La fiche complète est dans l’abonnement</h3>
+            <h3 className="text-small font-extrabold">{DANS_PLAY ? 'La fiche complète est réservée aux abonnés' : 'La fiche complète est dans l’abonnement'}</h3>
             <p className="mt-1 text-caption leading-relaxed text-ink-soft">
               L’origine du mot, sa racine, ses synonymes, et surtout ce qu’il devient dans les quatre
               autres langues amazighes.
@@ -335,7 +336,7 @@ function Verrou({ e, onAbonnement }) {
           </div>
         </div>
         <div className="mt-3">
-          <Button onClick={onAbonnement}>Voir l’abonnement</Button>
+          <Button onClick={onAbonnement}>{DANS_PLAY ? 'J’ai déjà un abonnement' : 'Voir l’abonnement'}</Button>
         </div>
       </div>
     </>

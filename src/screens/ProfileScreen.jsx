@@ -6,6 +6,7 @@ import { globalStats, setIdentity } from '../lib/progress.js'
 import { shareText, profileShare } from '../lib/share.js'
 import { getEmailPrefs, setEmailPrefs } from '../lib/api.js'
 import { abonnementReel } from '../lib/abonnement.js'
+import { DANS_PLAY } from '../lib/magasin.js'
 import { sfx, isSfxOn, setSfxOn } from '../lib/sfx.js'
 import { vibrationsPossibles, isVibrationsOn, setVibrationsOn, vibrer, MOTIFS } from '../lib/vibrations.js'
 import { Icon } from '../components/Icon.jsx'
@@ -127,6 +128,8 @@ function LigneAbonnement({ etat, onOuvrir }) {
   // fermée) l'accès est ouvert sans que personne n'ait payé — annoncer
   // « Abonnement actif » serait promettre une facture qui n'existe pas.
   const abonne = abonnementReel(etat)
+  // Google Play version: nothing to sell there, so the line is for subscribers only.
+  if (DANS_PLAY && !abonne) return null
   return (
     <button
       type="button"
@@ -160,7 +163,7 @@ function LigneAbonnement({ etat, onOuvrir }) {
         </span>
         <span className="block text-caption leading-snug text-ink-soft">
           {abonne
-            ? 'Voir, gérer, ou inviter tes proches.'
+            ? DANS_PLAY ? 'Voir, ou inviter tes proches.' : 'Voir, gérer, ou inviter tes proches.'
             : `À partir de ${etat.tarifs?.solo?.parMois || '—'}, résiliable en un clic.`}
         </span>
       </span>

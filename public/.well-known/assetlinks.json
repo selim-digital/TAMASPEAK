@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tamaspeak.app",
+      "sha256_cert_fingerprints": ["7D:91:D3:20:11:61:56:02:F6:A9:93:12:14:3B:D4:54:9D:D4:34:25:C0:B6:34:16:1B:2F:82:FC:3B:D9:E3:1B"]
+    }
+  }
+]

@@ -3,6 +3,7 @@ import { Akermus } from '../components/mascots/Akermus.jsx'
 import { YazMark } from '../components/Logo.jsx'
 import { RECITS } from '../data/history.js'
 import { verrouActif } from '../lib/abonnement.js'
+import { DANS_PLAY } from '../lib/magasin.js'
 import { useEffect, useState } from 'react'
 import { sfx } from '../lib/sfx.js'
 import { FlameIcon } from '../components/jewels/StatIcons.jsx'
@@ -324,7 +325,7 @@ export function AujourdhuiScreen({
 
         <SuiteDuChemin unite={suite?.unite} etapes={suite?.etapes} onChemin={onChemin} />
 
-        {verrouActif(abonnement) && (
+        {!DANS_PLAY && verrouActif(abonnement) && (
           <button
             type="button"
             onClick={onAbonnement}

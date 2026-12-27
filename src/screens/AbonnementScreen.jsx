@@ -14,6 +14,7 @@ import {
   quitterFamille,
   invitationFamilleUrl,
 } from '../lib/abonnement.js'
+import { DANS_PLAY } from '../lib/magasin.js'
 import { Icon } from '../components/Icon.jsx'
 import { rem } from '../lib/rem.js'
 
@@ -115,6 +116,38 @@ function Formule({ plan, prix, avantages, choisie, mention, onChoisir }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+/**
+ * The Google Play version of the offer: no price and no checkout. Google allows such an app to SAY
+ * that one subscribes on the website, never to link to it (Play Console Help, answer 10281818):
+ * the address below must stay plain text.
+ */
+function ReserveAuxAbonnes({ connecte, onCompte }) {
+  return (
+    <>
+      <div className="mb-3 flex items-end gap-2">
+        <Akermus height={64} />
+        <p className="mb-1 flex-1 rounded-2xl rounded-bl-md border border-line bg-sand p-2.5 text-caption font-semibold leading-snug">
+          Cette partie est réservée aux abonnés. La première unité de chaque cours est{' '}
+          <b>gratuite pour toujours</b>.
+        </p>
+      </div>
+      {connecte ? (
+        <p className="text-center text-caption leading-snug text-ink-soft">
+          Le compte connecté n’a pas d’abonnement. Si tu en as un sous une autre adresse,
+          change de compte dans ton profil.
+        </p>
+      ) : (
+        <Button variant="primary" onClick={onCompte}>
+          J’ai déjà un abonnement : me connecter
+        </Button>
+      )}
+      <p className="mt-3 text-center text-caption leading-snug text-ink-soft">
+        L’abonnement ne se prend pas dans cette application, mais sur notre site, tamaspeak.com.
+      </p>
+    </>
   )
 }
 
@@ -241,8 +274,8 @@ function Gestion({ etat, onChange }) {
 
         {etat.statut === 'retard' && (
           <p className="mt-2 rounded-xl bg-coral/10 px-2.5 py-2 text-caption leading-snug text-ink">
-            Ta carte a peut-être expiré. Tes leçons restent ouvertes jusqu’au {fin || 'terme en cours'} —
-            le temps de la mettre à jour, sans se presser.
+            {DANS_PLAY ? '' : 'Ta carte a peut-être expiré. '}Tes leçons restent ouvertes jusqu’au {fin || 'terme en cours'}
+            {DANS_PLAY ? '.' : ' — le temps de la mettre à jour, sans se presser.'}
           </p>
         )}
       </div>
@@ -261,6 +294,11 @@ function Gestion({ etat, onChange }) {
         >
           Quitter ce pack famille
         </button>
+      ) : DANS_PLAY ? (
+        // No Stripe portal from the Google Play version: it can lead to paying outside Google Play.
+        <p className="mt-3 text-center text-caption leading-snug text-ink-soft">
+          Ton abonnement se gère sur notre site, tamaspeak.com, avec le même compte.
+        </p>
       ) : (
         <div className="mt-3">
           <Button
@@ -294,7 +332,7 @@ function Gestion({ etat, onChange }) {
   )
 }
 
-export function AbonnementScreen({ onBack, retour }) {
+export function AbonnementScreen({ onBack, retour, onCompte }) {
   const [etat, setEtat] = useState(undefined) // undefined = on regarde
   const [occupe, setOccupe] = useState(null) // le plan en cours d'achat
   // The plan the buyer has picked. The cheaper one to begin with: nothing dearer is ever
@@ -347,7 +385,7 @@ export function AbonnementScreen({ onBack, retour }) {
 
         {/* Mode test : dit franchement, et en haut. Quelqu'un qui « paie »
             sans que rien ne soit débité doit le savoir avant, pas après. */}
-        {etat?.modeTest && (
+        {!DANS_PLAY && etat?.modeTest && (
           <div className="mb-3 rounded-2xl border-2 border-coral bg-coral/10 px-3 py-2.5 text-caption font-bold leading-snug">
             Mode test — aucun paiement réel. Utilise la carte d’essai
             <span className="tabular-nums"> 4242 4242 4242 4242</span>, une date future et
@@ -359,7 +397,7 @@ export function AbonnementScreen({ onBack, retour }) {
 
         {etat === null && (
           <p className="mt-6 text-center text-caption leading-snug text-ink-soft">
-            Les tarifs ne se chargent pas — tu es peut-être hors ligne.
+            {DANS_PLAY ? 'Ton accès ne se charge pas' : 'Les tarifs ne se chargent pas'} — tu es peut-être hors ligne.
             <br />
             Tes leçons, elles, restent ouvertes.
           </p>
@@ -388,7 +426,11 @@ export function AbonnementScreen({ onBack, retour }) {
           </div>
         )}
 
-        {etat && !etat.abonne && (
+        {DANS_PLAY && etat && !etat.abonne && (
+          <ReserveAuxAbonnes connecte={etat.connecte} onCompte={onCompte} />
+        )}
+
+        {!DANS_PLAY && etat && !etat.abonne && (
           <>
             <div className="mb-3 flex items-end gap-2">
               <Akermus height={64} />

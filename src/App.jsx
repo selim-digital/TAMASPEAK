@@ -109,6 +109,10 @@ const COMPTE_SUPPRIME = PARAMS_RETOUR.has('compte-supprime')
 const CERCLE_CODE = PARAMS_RETOUR.get('cercle')
 // Une place de pack famille (…/?famille=CODE) — même mécanique.
 const FAMILLE_CODE = PARAMS_RETOUR.get('famille')
+// The Google Play version opens /app?magasin=play. lib/magasin.js has read it by now.
+if (PARAMS_RETOUR.get('magasin')) {
+  window.history.replaceState(null, '', window.location.pathname + window.location.hash)
+}
 // Le retour de la caisse Stripe : 'ok' | 'annule' | 'retour' (portail).
 const ABONNEMENT_RETOUR = PARAMS_RETOUR.get('abonnement')
 if (CERCLE_CODE || FAMILLE_CODE || ABONNEMENT_RETOUR) {
@@ -1125,6 +1129,7 @@ export default function App() {
           {screen === ECRANS.ABONNEMENT && (
             <AbonnementScreen
               retour={ABONNEMENT_RETOUR}
+              onCompte={() => setScreen(ECRANS.COMPTE)}
               onBack={() => {
                 // Revenir de l'écran d'abonnement relit l'état : on a pu
                 // rejoindre un pack famille ou résilier entre-temps.

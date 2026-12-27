@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.tamaspeak.app'
+    compileSdk 36
+
+    defaultConfig {
+        // Permanent once the app is on Google Play. Also written in src/lib/magasin.js and in
+        // public/.well-known/assetlinks.json.
+        applicationId 'com.tamaspeak.app'
+        minSdk 23
+        targetSdk 36
+        // Goes up by one with every file sent to Google Play.
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        upload {
+            // Given at build time, never stored here (see README.md).
+            def key = System.getenv('TAMA_KEYSTORE')
+            if (key) {
+                storeFile file(key)
+                storePassword System.getenv('TAMA_KEYSTORE_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('TAMA_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (System.getenv('TAMA_KEYSTORE')) signingConfig signingConfigs.upload
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

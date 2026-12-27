@@ -1,3 +1,4 @@
+import { DANS_PLAY } from '../lib/magasin.js'
 import { useEffect, useRef, useState } from 'react'
 import { TopBar } from '../components/TopBar.jsx'
 import { LessonNode } from '../components/LessonNode.jsx'
@@ -94,7 +95,7 @@ function UniteVerrouillee({ unit, onAbonnement }) {
           {lecons} leçon{lecons > 1 ? 's' : ''} de plus, ici
         </span>
         <span className="block text-caption leading-snug text-ink-soft">
-          Ouvre tous les cours — et emmène ta famille avec toi.
+          {DANS_PLAY ? 'Réservées aux abonnés.' : 'Ouvre tous les cours — et emmène ta famille avec toi.'}
         </span>
       </span>
       <span className="flex-none text-caption font-extrabold text-turquoise-deep">Voir →</span>
