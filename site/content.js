@@ -16,6 +16,12 @@ export const T = {
     title: 'Apprendre le kabyle et les langues berbères | Tama Speak',
     description:
       'Apprends le kabyle, le tachelhit, le tarifit et le tamazight en leçons courtes, avec le tifinagh, des histoires et des jeux en famille. Première leçon gratuite, sans compte.',
+    // What a shared link shows (WhatsApp, Instagram, LinkedIn…): the promise, not the search title.
+    og: {
+      title: 'Apprends, honore, fais vivre ta langue maternelle !',
+      desc: 'Kabyle, tachelhit, tarifit, tamazight : leçons courtes, jeux et histoires en famille. Première leçon gratuite, sans compte.',
+      alt: 'Tama Speak : apprends, honore, fais vivre ta langue maternelle !',
+    },
     nav: { blog: 'Blog', cta: 'Commencer', resume: 'Reprendre', slides: 'Aller à la partie', next: 'Partie suivante', prev: 'Partie précédente', skip: 'Aller au contenu' },
     install: {
       btn: 'Télécharger l’app',
@@ -183,6 +189,11 @@ export const T = {
     title: 'Learn Kabyle and the Berber languages | Tama Speak',
     description:
       'Learn Kabyle, Tashelhit, Tarifit and Central Atlas Tamazight in short lessons, with Tifinagh, stories and family games. First lesson free, no account needed. App in French.',
+    og: {
+      title: 'Learn it, honour it, bring your mother tongue to life!',
+      desc: 'Kabyle, Tashelhit, Tarifit, Tamazight: short lessons, games and family stories. First lesson free, no account. App in French.',
+      alt: 'Tama Speak: learn it, honour it, bring your mother tongue to life!',
+    },
     nav: { blog: 'Blog', cta: 'Start', resume: 'Resume', slides: 'Go to section', next: 'Next section', prev: 'Previous section', skip: 'Skip to content' },
     install: {
       btn: 'Get the app',
