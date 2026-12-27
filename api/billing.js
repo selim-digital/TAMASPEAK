@@ -468,8 +468,8 @@ async function checkout(req, res, session) {
         metadata: { userId, plan, zone },
       },
       metadata: { userId, plan, zone },
-      success_url: `${APP_URL}/?abonnement=ok`,
-      cancel_url: `${APP_URL}/?abonnement=annule`,
+      success_url: `${APP_URL}/app?abonnement=ok`,
+      cancel_url: `${APP_URL}/app?abonnement=annule`,
       ...(process.env.STRIPE_TVA_AUTO === '1' ? { automatic_tax: { enabled: true } } : {}),
     },
     // Idempotence à la SECONDE près : un double clic ne fabrique pas deux
@@ -508,7 +508,7 @@ async function portail(req, res, session) {
   const s = await stripe('billing_portal/sessions', {
     data: {
       customer: a.stripe_customer,
-      return_url: `${APP_URL}/?abonnement=retour`,
+      return_url: `${APP_URL}/app?abonnement=retour`,
       locale: 'fr',
     },
   })

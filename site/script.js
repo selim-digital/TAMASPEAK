@@ -1,0 +1,156 @@
+/**
+ * The website's only script, inlined in every page (blog pages stop after the first part).
+ * Without it, everything stays readable.
+ */
+!(function () {
+  const $ = (s, el = document) => el.querySelector(s)
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // A learner who already started is offered to resume rather than to begin.
+  try {
+    const s = JSON.parse(localStorage.getItem('tama-speak:v3') || 'null')
+    if (s && Object.values(s.byLang || {}).some((p) => p && p.xp > 0)) $$('[data-resume]').forEach((a) => (a.textContent = a.dataset.resume))
+  } catch { /* storage blocked */ }
+
+  const slides = $$('.slide')
+  if (!slides.length) return
+
+  /* ---- slider ---- */
+  let cur = 0
+  const dots = $$('.dots a')
+  const mark = (k) => {
+    cur = k
+    $('.count b').textContent = String(k + 1).padStart(2, '0')
+    $('.progress i').style.transform = `scaleX(${(k + 1) / slides.length})`
+    dots.forEach((x, j) => (j === k ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')))
+    document.body.className = `deck on-${slides[k].dataset.tone}`
+  }
+  const go = (k) => slides[Math.max(0, Math.min(slides.length - 1, k))].scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return
+    e.target.classList.add('in')
+    seen.unobserve(e.target)
+    if (e.target.id === 's1') countUp()
+  }), { threshold: 0.12 })
+  // The slide crossing the middle of the screen is the current one, however tall it is.
+  const mid = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && mark(slides.indexOf(e.target))), { rootMargin: '-50% 0px -50% 0px' })
+  slides.forEach((s) => { seen.observe(s); mid.observe(s) })
+
+  $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(cur + +b.dataset.go)))
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    const s = slides[cur].getBoundingClientRect()
+    // A slide taller than the screen is first read to its end with the normal scroll.
+    if ((e.key === 'ArrowDown' || e.key === 'PageDown') && s.bottom <= innerHeight + 4) { e.preventDefault(); go(cur + 1) }
+    if ((e.key === 'ArrowUp' || e.key === 'PageUp') && s.top >= -4) { e.preventDefault(); go(cur - 1) }
+  })
+
+  function countUp() {
+    if (calm) return
+    $$('[data-count]').forEach((el) => {
+      const to = +el.dataset.count
+      const t0 = performance.now()
+      const step = (t) => {
+        const p = Math.max(0, Math.min(1, (t - t0) / 1400))
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)))
+        if (p < 1) requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+    })
+  }
+
+  /* ---- light parallax on the opening scene ---- */
+  const stage = $('.stage')
+  if (!calm && matchMedia('(pointer: fine)').matches)
+    slides[0].addEventListener('pointermove', (e) => {
+      stage.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3))
+      stage.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3))
+    })
+
+  /* ---- three-word lesson ---- */
+  const box = $('[data-quiz]')
+  const t = JSON.parse(box.dataset.quiz)
+  const el = (tag, cls, txt) => {
+    const x = document.createElement(tag)
+    if (cls) x.className = cls
+    if (txt) x.textContent = txt
+    if (tag === 'button') x.type = 'button'
+    return x
+  }
+  let son
+  const play = (a) => {
+    if (son) son.pause()
+    son = new Audio(`/audio/${a}.mp3`)
+    son.play().catch(() => {})
+  }
+  function question(i, focus) {
+    const w = t.words[i]
+    const last = i === t.words.length - 1
+    const bar = el('div', 'bar')
+    const fill = el('i')
+    fill.style.width = `${(i / t.words.length) * 100}%`
+    bar.append(fill)
+    const line = el('p', 'word')
+    const ear = el('button', 'ear', t.listen)
+    ear.onclick = () => play(w.a)
+    line.append(el('b', '', w.w), ear)
+    const opts = el('div', 'opts')
+    const say = el('p', 'res')
+    say.setAttribute('aria-live', 'polite')
+    // The right answer moves from one word to the next.
+    const all = [...w.no]
+    all.splice((i + 1) % 3, 0, w.ok)
+    all.forEach((o) => {
+      const c = el('button', '', o)
+      c.onclick = () => {
+        const ok = o === w.ok
+        ;[...opts.children].forEach((x) => {
+          x.disabled = true
+          if (x.textContent === w.ok) x.classList.add('good')
+        })
+        if (!ok) c.classList.add('bad')
+        fill.style.width = `${((i + 1) / t.words.length) * 100}%`
+        say.textContent = ok ? t.right : t.wrong
+        const next = el('button', 'btn', last ? t.last : t.next)
+        next.onclick = () => (last ? end() : question(i + 1, true))
+        box.append(next)
+        next.focus({ preventScroll: true })
+      }
+      opts.append(c)
+    })
+    box.replaceChildren(bar, el('p', 'q', t.q), line, opts, say)
+    if (focus) opts.firstChild.focus({ preventScroll: true })
+  }
+  function end() {
+    const a = el('a', 'btn', t.cta)
+    a.href = '/app'
+    const again = el('button', 'again', t.again)
+    again.onclick = () => question(0, true)
+    box.replaceChildren(el('p', 'yaz', 'ⵣ'), el('h3', '', t.done), el('p', '', t.doneLead), a, again)
+    a.focus({ preventScroll: true })
+  }
+  question(0)
+
+  /* ---- tifinagh letters ---- */
+  const val = $('.val')
+  $$('.letters button').forEach((b) => b.addEventListener('click', () => {
+    $$('.letters .on').forEach((x) => x.classList.remove('on'))
+    b.classList.add('on')
+    const c = el('b', '', b.textContent)
+    c.lang = 'zgh'
+    val.replaceChildren(c, ` ${val.dataset.read} `, el('strong', '', b.dataset.lat))
+  }))
+
+  /* ---- price zones ---- */
+  const price = $('.price')
+  const zone = (z) => {
+    price.dataset.show = z
+    $$('[data-zone]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zone === z))
+  }
+  $$('[data-zone]').forEach((b) => b.addEventListener('click', () => zone(b.dataset.zone)))
+  // First guess from the device's time zone; the real price is always decided by the server.
+  let tz = ''
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch { /* keep the default */ }
+  zone(/^Africa\/(?!Ceuta)/.test(tz) ? 'sud' : 'nord')
+})()

@@ -198,7 +198,7 @@ export function ContributeVoiceScreen({ course, onBack }) {
   /** Invite un locuteur à contribuer — le lien ouvre simplement l'app. */
   async function inviter() {
     const res = await shareText(
-      `Tu parles ${course.name} ? Aide-moi : enregistre-moi quelques mots dans Tama Speak, ça prend 5 minutes.\n${location.origin}`,
+      `Tu parles ${course.name} ? Aide-moi : enregistre-moi quelques mots dans Tama Speak, ça prend 5 minutes.\n${location.origin}/app`,
     )
     if (res === 'copied') flash('Message copié — colle-le dans ta conversation.')
     else if (res === 'failed') flash('Partage indisponible sur cet appareil.')

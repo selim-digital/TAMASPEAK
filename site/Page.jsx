@@ -1,0 +1,390 @@
+/**
+ * The public website, rendered to plain HTML at build time (see plugin.mjs): search engines and
+ * visitors get the whole text without waiting for any script. The app's own drawings and data are
+ * reused as they are, so the site cannot promise a price or a lesson count the app does not have.
+ */
+import { renderToStaticMarkup } from 'react-dom/server'
+import { T, SITE } from './content.js'
+import { ARTICLES } from './articles.jsx'
+import { LANGUES_STABLES } from '../src/data/languages.js'
+import { getCourse } from '../src/data/courses.js'
+import { TARIFS, ESSAI_JOURS } from '../src/data/tarifs.js'
+import { LETTRES } from '../src/data/tifinagh.js'
+import { NB_HISTOIRES } from '../src/data/histoires.js'
+import { YazMark, Wordmark } from '../src/components/Logo.jsx'
+import { Akermus } from '../src/components/mascots/Akermus.jsx'
+import { Setti, YemmaFam, Taqcict } from '../src/components/mascots/Family.jsx'
+import { Titiche, Tomatiche } from '../src/components/mascots/TiticheTomatiche.jsx'
+
+const nbLecons = (id) => getCourse(id).units.flatMap((u) => u.lessons).filter((l) => l.type !== 'chest').length
+const LECONS = Object.fromEntries(LANGUES_STABLES.map((l) => [l.id, nbLecons(l.id)]))
+const TOTAL = Object.values(LECONS).reduce((a, b) => a + b, 0)
+
+const APP = '/app'
+const other = (lang) => (lang === 'fr' ? 'en' : 'fr')
+const blogPath = (lang) => (lang === 'fr' ? '/blog' : '/en/blog')
+const articlePath = (lang, a) => `${blogPath(lang)}/${a[lang].slug}`
+const euro = (lang, prix) => (lang === 'fr' ? prix : `€${prix.replace(/\s*€/, '').replace(',', '.')}`)
+
+/** Delay step for the reveal cascade. */
+const d = (n) => ({ '--d': n })
+
+/** One line per part; the last one is underlined with a brush of colour. */
+function Title({ as: H = 'h2', parts }) {
+  return (
+    <H className="t">
+      {parts.map((p, i) => (
+        <span key={i} className="r" style={d(i)}>
+          {i === parts.length - 1 ? <mark>{p}</mark> : p}{' '}
+        </span>
+      ))}
+    </H>
+  )
+}
+
+const Cta = ({ children, className = '' }) => <a className={`btn ${className}`} href={APP}>{children}</a>
+
+function Head({ lang, path, alt, title, desc, ld, type = 'website', home }) {
+  const url = SITE + path
+  return (
+    <head>
+      <meta charSet="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+      <title>{title}</title>
+      <meta name="description" content={desc} />
+      <link rel="canonical" href={url} />
+      <link rel="alternate" hrefLang={lang} href={url} />
+      <link rel="alternate" hrefLang={other(lang)} href={SITE + alt} />
+      <link rel="alternate" hrefLang="x-default" href={SITE + (lang === 'fr' ? path : alt)} />
+      <meta name="robots" content="index, follow, max-image-preview:large" />
+      <meta name="theme-color" content="#062F2B" />
+      <link rel="icon" href="/icons/icon-192.png" />
+      <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+      <meta property="og:type" content={type} />
+      <meta property="og:site_name" content="Tama Speak" />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={desc} />
+      <meta property="og:url" content={url} />
+      <meta property="og:image" content={`${SITE}/site/og-${lang}.png`} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:locale" content={T[lang].ogLocale} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <link rel="preload" href="/site/marque.woff2" as="font" type="font/woff2" crossOrigin="" />
+      {/* __JS_ROUTE__, __JS_HEAD__, __CSS__ and __JS__ are filled in by plugin.mjs. */}
+      <script dangerouslySetInnerHTML={{ __html: home && lang === 'fr' ? '__JS_ROUTE____JS_HEAD__' : '__JS_HEAD__' }} />
+      <style dangerouslySetInnerHTML={{ __html: '__CSS__' }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+    </head>
+  )
+}
+
+function Top({ lang, alt }) {
+  const t = T[lang]
+  return (
+    <header className="top">
+      <a className="brand" href={t.path} aria-label="Tama Speak">
+        <span className="tile"><YazMark size={20} /></span><Wordmark />
+      </a>
+      <nav>
+        <a className="navl" href={blogPath(lang)}>{t.nav.blog}</a>
+        <span className="langs">
+          {['fr', 'en'].map((l) => (
+            <a key={l} href={l === lang ? undefined : alt} hrefLang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+          ))}
+        </span>
+        <a className="btn sm" href={APP} data-resume={t.nav.resume}>{t.nav.cta}</a>
+      </nav>
+    </header>
+  )
+}
+
+const Slide = ({ id, tone, cls = '', children }) => (
+  <section id={id} className={`slide ${tone} ${cls}`} data-tone={tone}><div className="wrap">{children}</div></section>
+)
+
+function Home({ lang }) {
+  const t = T[lang]
+  const faq = t.faq.items({ kab: LECONS.kab })
+  const alt = T[other(lang)].path
+  const org = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Tama Speak', url: SITE, logo: `${SITE}/icons/icon-512.png` }
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      org,
+      { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE + t.path, name: 'Tama Speak', inLanguage: lang, publisher: { '@id': org['@id'] } },
+      {
+        '@type': 'WebApplication', name: 'Tama Speak', url: `${SITE}/app`, applicationCategory: 'EducationalApplication',
+        operatingSystem: 'Web, Android, iOS', inLanguage: 'fr', description: t.description,
+        offers: [
+          { '@type': 'Offer', price: '0', priceCurrency: 'EUR', name: t.price.free.name },
+          { '@type': 'Offer', price: (TARIFS.nord.solo.centimes / 100).toFixed(2), priceCurrency: 'EUR', name: t.price.solo.name },
+        ],
+      },
+      ...LANGUES_STABLES.map((l) => ({
+        '@type': 'Course', name: `${t.langs.names?.[l.id] || l.name} (${l.autonym})`, description: t.langs.items[l.id],
+        inLanguage: 'fr', url: SITE + t.path, provider: { '@id': org['@id'] },
+      })),
+      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
+  }
+  const ph = t.hero.phone
+  return (
+    <html lang={lang}>
+      <Head lang={lang} path={t.path} alt={alt} title={t.title} desc={t.description} ld={ld} home />
+      <body className="deck on-night">
+        <a className="skip" href="#s2">{t.nav.skip}</a>
+        <div className="progress"><i /></div>
+        <Top lang={lang} alt={alt} />
+        <nav className="dots" aria-label={t.nav.slides}>
+          {t.labels.map((l, i) => <a key={l} href={`#s${i + 1}`} aria-label={l}><span>{l}</span></a>)}
+        </nav>
+        <main>
+          <Slide id="s1" tone="night" cls="hero">
+            <div className="two">
+              <div>
+                <p className="tag r"><i />{t.hero.tag}</p>
+                <Title as="h1" parts={t.hero.h1} />
+                <p className="lead r" style={d(3)}>{t.hero.lead}</p>
+                <div className="acts r" style={d(4)}><Cta className="big">{t.hero.cta}</Cta><small>{t.hero.note}</small></div>
+                <dl className="stats r" style={d(5)}>
+                  {[LANGUES_STABLES.length, TOTAL, LETTRES.length].map((v, i) => <div key={i}><dt>{t.hero.stats[i]}</dt><dd data-count={v}>{v}</dd></div>)}
+                </dl>
+              </div>
+              <div className="stage r" style={d(2)} aria-hidden="true">
+                <span className="halo" />
+                {['ⴰ', 'ⵣ', 'ⵓ', 'ⵍ', 'ⵎ'].map((c, i) => <b key={c} className={`float f${i}`}>{c}</b>)}
+                <div className="phone"><div className="screen">
+                  <div className="bar"><i /></div>
+                  <p>{ph.q}</p>
+                  <strong>Azul</strong>
+                  <div className="wave">{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ animationDelay: `${i * 0.12}s` }} />)}</div>
+                  {ph.opts.map((o, i) => <span key={o} className={`opt ${i === 1 ? 'good' : ''}`}>{o}</span>)}
+                  <em>{ph.ok}</em>
+                </div></div>
+                <div className="buddy"><Akermus height={150} /></div>
+              </div>
+            </div>
+          </Slide>
+
+          <Slide id="s2" tone="cream" cls="why">
+            <div className="two">
+              <div>
+                <p className="eyebrow r">{t.why.eyebrow}</p>
+                <Title parts={t.why.h2} />
+                <p className="lead r" style={d(2)}>{t.why.lead}</p>
+              </div>
+              <div className="gens" aria-hidden="true">
+                <svg className="thread" viewBox="0 0 400 60" preserveAspectRatio="none"><path pathLength="1" d="M10 40C80 5 120 5 200 32S320 55 390 18" /></svg>
+                {[<Setti key="a" height={186} />, <YemmaFam key="b" height={190} />, <Taqcict key="c" height={146} />].map((f, i) => (
+                  <figure key={i} className="r" style={d(i * 3 + 1)}><span className="say">azul</span>{f}<figcaption>{t.why.gens[i]}</figcaption></figure>
+                ))}
+              </div>
+            </div>
+          </Slide>
+
+          <Slide id="s3" tone="night" cls="langues">
+            <p className="eyebrow r">{t.langs.eyebrow}</p>
+            <Title parts={t.langs.h2} />
+            <ul className="cards5">
+              {LANGUES_STABLES.map((l, i) => (
+                <li key={l.id} className="r" style={{ ...d(i + 2), '--ac': l.accent }}>
+                  <img src={`/site/${l.land}.svg`} alt="" loading="lazy" width="320" height="200" />
+                  <div>
+                    <h3>{t.langs.names?.[l.id] || l.name}</h3>
+                    <p className="auto">{l.autonym}</p>
+                    <p className="reg">{t.langs.regions?.[l.id] || l.region}</p>
+                    <p>{t.langs.items[l.id]}</p>
+                    <b>{LECONS[l.id]} {t.langs.lessons}</b>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Slide>
+
+          <Slide id="s4" tone="turq" cls="essai">
+            <div className="two">
+              <div>
+                <p className="eyebrow r">{t.essai.eyebrow}</p>
+                <Title parts={t.essai.h2} />
+                <p className="lead r" style={d(2)}>{t.essai.lead}</p>
+              </div>
+              <div className="quiz r" style={d(2)} data-quiz={JSON.stringify(t.essai)}>
+                {/* Without JavaScript this stays a readable list of the three words. */}
+                <ul>{t.essai.words.map((w) => <li key={w.w}><b>{w.w}</b> {w.ok}</li>)}</ul>
+              </div>
+            </div>
+          </Slide>
+
+          <Slide id="s5" tone="cream" cls="method">
+            <p className="eyebrow r">{t.method.eyebrow}</p>
+            <Title parts={t.method.h2} />
+            <p className="lead r" style={d(2)}>{t.method.lead}</p>
+            <ol className="steps">
+              {t.method.steps.map(([h, p], i) => <li key={h} className="r" style={d(i * 2 + 2)}><span>{i + 1}</span><h3>{h}</h3><p>{p}</p></li>)}
+            </ol>
+          </Slide>
+
+          <Slide id="s6" tone="night" cls="tif">
+            <div className="two">
+              <div>
+                <p className="eyebrow r">{t.tif.eyebrow}</p>
+                <Title parts={t.tif.h2} />
+                <p className="lead r" style={d(2)}>{t.tif.lead}</p>
+                <p className="r" style={d(3)}><a className="link" href={articlePath(lang, ARTICLES.find((a) => a.fr.slug === 'alphabet-tifinagh'))}>{t.tif.link}</a></p>
+              </div>
+              <div>
+                <svg className="trace" viewBox="0 0 460 130" role="img" aria-label="azul">
+                  {[...'ⴰⵣⵓⵍ'].map((c, i) => <text key={i} x={60 + i * 113} y="105" textAnchor="middle" style={{ '--i': i }}>{c}</text>)}
+                </svg>
+                <p className="val" aria-live="polite" data-read={t.tif.read}><b lang="zgh">ⴰⵣⵓⵍ</b> {t.tif.read} <strong>azul</strong></p>
+                <div className="letters r" style={d(3)}>
+                  {LETTRES.map((l) => <button key={l.c} type="button" lang="zgh" data-lat={l.lat} aria-label={`${l.c} ${l.lat}`}>{l.c}</button>)}
+                </div>
+              </div>
+            </div>
+          </Slide>
+
+          <Slide id="s7" tone="coral" cls="fam">
+            <div className="two">
+              <div>
+                <p className="eyebrow r">{t.fam.eyebrow}</p>
+                <Title parts={t.fam.h2} />
+                <p className="lead r" style={d(2)}>{t.fam.lead}</p>
+                <ul className="chips r" style={d(3)}>{t.fam.chips.map((c) => <li key={c}>{c}</li>)}</ul>
+              </div>
+              <div>
+                <div className="duo">
+                  <span className="book r">{NB_HISTOIRES} {t.fam.stories}</span>
+                  <span className="hop"><Titiche height={170} /></span><span className="hop b"><Tomatiche height={174} /></span>
+                </div>
+                <div className="pair">{t.fam.cards.map(([h, p], i) => <article key={h} className="r" style={d(i + 3)}><h3>{h}</h3><p>{p}</p></article>)}</div>
+              </div>
+            </div>
+          </Slide>
+
+          <Slide id="s8" tone="cream" cls="src">
+            <div className="two">
+              <div>
+                <p className="eyebrow r">{t.src.eyebrow}</p>
+                <Title parts={t.src.h2} />
+                <p className="lead r" style={d(2)}>{t.src.lead}</p>
+                <p className="help r" style={d(5)}>{t.src.help}</p>
+              </div>
+              <ul className="points">{t.src.points.map(([h, p], i) => <li key={h} className="r" style={d(i * 2 + 1)}><h3>{h}</h3><p>{p}</p></li>)}</ul>
+            </div>
+          </Slide>
+
+          <Slide id="s9" tone="night" cls="price">
+            <p className="eyebrow r">{t.price.eyebrow}</p>
+            <Title parts={t.price.h2} />
+            <div className="zones r" style={d(2)} role="group" aria-label={t.price.zoneLabel}>
+              {['nord', 'sud'].map((z) => <button key={z} type="button" data-zone={z} aria-pressed={z === 'nord'}>{t.price.zones[z]}</button>)}
+            </div>
+            <div className="plans">
+              {['free', 'solo', 'famille'].map((p, i) => {
+                const o = t.price[p]
+                return (
+                  <article key={p} className={`r ${p}`} style={d(i + 2)}>
+                    <h3>{o.name}</h3>
+                    {p === 'free' ? <p className="amount">{o.price}</p> : ['nord', 'sud'].map((z) => (
+                      <p key={z} className="amount" data-z={z}>{euro(lang, TARIFS[z][p].prix)}<small>{t.price.month} <span>{t.price.zones[z]}</span></small></p>
+                    ))}
+                    <ul>{o.items.map((x) => <li key={x}>{x}</li>)}</ul>
+                    <Cta className={p === 'solo' ? '' : 'ghost'}>{t.price.cta}</Cta>
+                  </article>
+                )
+              })}
+            </div>
+            <p className="fine r" style={d(5)}><b>{t.price.trial(ESSAI_JOURS)}</b> {t.price.note}</p>
+          </Slide>
+
+          <Slide id="s10" tone="cream" cls="faq">
+            <div className="two">
+              <div><p className="eyebrow r">{t.faq.eyebrow}</p><Title parts={t.faq.h2} /></div>
+              <div className="qa">{faq.map(([q, a], i) => <details key={q} name="faq" className="r" style={d(i)} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+            </div>
+          </Slide>
+
+          <Slide id="s11" tone="night" cls="end">
+            <div className="buddy" aria-hidden="true"><Akermus height={150} /></div>
+            <Title parts={t.end.h2} />
+            <p className="lead r" style={d(2)}>{t.end.lead}</p>
+            <div className="acts r" style={d(3)}><Cta className="big">{t.end.cta}</Cta><a className="link" href={blogPath(lang)}>{t.end.blog}</a></div>
+            <ul className="last r" style={d(4)}>{ARTICLES.map((a) => <li key={a.fr.slug}><a href={articlePath(lang, a)}>{a[lang].title}</a></li>)}</ul>
+            <footer>Tama Speak · {t.end.foot} · <a href={alt} hrefLang={other(lang)}>{lang === 'fr' ? 'English' : 'Français'}</a></footer>
+          </Slide>
+        </main>
+        <div className="ctrl"><button type="button" data-go="-1" aria-label={t.nav.prev}>↑</button><button type="button" data-go="1" aria-label={t.nav.next}>↓</button></div>
+        <p className="count" aria-hidden="true"><b>01</b> / {t.labels.length}</p>
+        <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
+      </body>
+    </html>
+  )
+}
+
+const Foot = ({ lang }) => (
+  <aside className="cta-end"><Akermus height={110} /><div><h2>{T[lang].blog.ctaT}</h2><p>{T[lang].blog.ctaP}</p><Cta>{T[lang].hero.cta}</Cta></div></aside>
+)
+const jour = (lang, date) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+function BlogIndex({ lang }) {
+  const b = T[lang].blog
+  const alt = blogPath(other(lang))
+  const ld = { '@context': 'https://schema.org', '@type': 'Blog', name: b.title, url: SITE + blogPath(lang), inLanguage: lang }
+  return (
+    <html lang={lang}>
+      <Head lang={lang} path={blogPath(lang)} alt={alt} title={b.title} desc={b.desc} ld={ld} />
+      <body className="read"><Top lang={lang} alt={alt} />
+        <main><h1>{b.h1}</h1><p className="lead">{b.desc}</p>
+          <ul className="list">{ARTICLES.map((a) => <li key={a.fr.slug}><a href={articlePath(lang, a)}><h2>{a[lang].title}</h2><p>{a[lang].desc}</p><small>{a[lang].min} {b.words}</small></a></li>)}</ul>
+          <Foot lang={lang} /></main>
+        <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
+      </body>
+    </html>
+  )
+}
+
+function Article({ lang, a }) {
+  const b = T[lang].blog
+  const x = a[lang]
+  const path = articlePath(lang, a)
+  const alt = articlePath(other(lang), a)
+  const org = { '@type': 'Organization', name: 'Tama Speak', url: SITE, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } }
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'BlogPosting', headline: x.title, description: x.desc, inLanguage: lang, datePublished: a.date, dateModified: a.date, mainEntityOfPage: SITE + path, image: `${SITE}/site/og-${lang}.png`, author: org, publisher: org },
+      { '@type': 'BreadcrumbList', itemListElement: [[b.home, T[lang].path], [b.h1, blogPath(lang)], [x.title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
+    ],
+  }
+  return (
+    <html lang={lang}>
+      <Head lang={lang} path={path} alt={alt} title={`${x.title} | Tama Speak`} desc={x.desc} ld={ld} type="article" />
+      <body className="read"><Top lang={lang} alt={alt} />
+        <main>
+          <a className="link" href={blogPath(lang)}>← {b.back}</a>
+          <article><h1>{x.title}</h1><p className="meta"><time dateTime={a.date}>{jour(lang, a.date)}</time> · {x.min} {b.words}</p><x.Body /></article>
+          <Foot lang={lang} />
+          <h2>{b.more}</h2>
+          <ul className="list">{ARTICLES.filter((o) => o !== a).map((o) => <li key={o.fr.slug}><a href={articlePath(lang, o)}><h3>{o[lang].title}</h3><p>{o[lang].desc}</p></a></li>)}</ul>
+        </main>
+        <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
+      </body>
+    </html>
+  )
+}
+
+/** Every page of the site. `path` is also its canonical address, `alt` its translation. */
+export function pages() {
+  const out = []
+  for (const lang of ['fr', 'en']) {
+    const o = other(lang)
+    out.push({ path: T[lang].path, alt: T[o].path, lang, el: <Home lang={lang} /> })
+    out.push({ path: blogPath(lang), alt: blogPath(o), lang, el: <BlogIndex lang={lang} /> })
+    for (const a of ARTICLES) out.push({ path: articlePath(lang, a), alt: articlePath(o, a), lang, date: a.date, el: <Article lang={lang} a={a} /> })
+  }
+  return out.map(({ el, ...p }) => ({ ...p, html: `<!doctype html>${renderToStaticMarkup(el)}` }))
+}
+export const LANDS = LANGUES_STABLES.map((l) => l.land)

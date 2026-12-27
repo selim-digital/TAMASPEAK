@@ -320,7 +320,7 @@ export default function App() {
       // venait de retirer — la progression revenait, intacte, dans le dos de
       // l'effacement. C'est le test qui l'a montré, pas le raisonnement.
       if (suppressionDemandee()) {
-        window.location.replace(`${import.meta.env.BASE_URL || '/'}?compte-supprime=1`)
+        window.location.replace(`${window.location.pathname}?compte-supprime=1`)
         return
       }
       // Sinon la session a simplement expiré ou été révoquée ailleurs : on

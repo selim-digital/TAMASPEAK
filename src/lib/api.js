@@ -159,7 +159,7 @@ export async function requestMagicLink(email) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ email, callbackURL: '/' }),
+      body: JSON.stringify({ email, callbackURL: '/app' }),
     })
     if (r.status === 503 || !isApi(r)) return 'unavailable'
     return r.ok ? 'sent' : 'error'
@@ -178,7 +178,7 @@ export async function signInWithGoogle() {
       // errorCallbackURL : un échec au retour de Google revient DANS l'app
       // (avec ?error=… dans l'URL) au lieu d'échouer en silence sur une
       // page technique — l'accueil l'affiche en clair.
-      body: JSON.stringify({ provider: 'google', callbackURL: '/', errorCallbackURL: '/' }),
+      body: JSON.stringify({ provider: 'google', callbackURL: '/app', errorCallbackURL: '/app' }),
     })
     if (!r.ok) return false
     const { url } = await r.json()
@@ -227,7 +227,7 @@ export async function deleteAccount() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ callbackURL: '/?compte-supprime=1' }),
+      body: JSON.stringify({ callbackURL: '/app?compte-supprime=1' }),
     })
     if (!r.ok || !isApi(r)) {
       // On lit la raison du serveur au lieu de la taire : c'est l'absence
