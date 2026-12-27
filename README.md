@@ -187,7 +187,9 @@ données de l'app : ils ne se recopient pas.
   site quand on est soi-même élève : `/?site`.
 - **Film** : `public/site/grand-mere.mp4` (720 × 1280, allégé) et son image d'attente `grand-mere.jpg`.
 - **Captures de l'app** : `public/site/app-*.webp` (540 × 1169), à refaire quand un écran change.
-- **Images de partage** : `public/site/og-fr.png` et `og-en.png`, 1200 × 630.
+- **Images de partage** : `public/site/og-fr.jpg` et `og-en.jpg`, 1200 × 630, sous 300 Ko
+  (au-delà, WhatsApp peut ne pas les afficher). Leur texte est dans `og`, `site/content.js`.
+- **Favicon** : `public/favicon.svg`, `favicon.ico` et `icons/favicon-96.png`.
 
 ## Déploiement
 

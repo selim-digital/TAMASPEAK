@@ -87,20 +87,27 @@ function Head({ lang, path, alt, title, desc, ld, type = 'website', home }) {
       <link rel="alternate" hrefLang="x-default" href={SITE + (lang === 'fr' || !alt ? path : alt)} />
       <meta name="robots" content="index, follow, max-image-preview:large" />
       <meta name="theme-color" content="#062F2B" />
-      <link rel="icon" href="/icons/icon-192.png" />
+      <link rel="icon" href="/favicon.ico" sizes="48x48" />
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      <link rel="icon" href="/icons/favicon-96.png" type="image/png" sizes="96x96" />
       {/* With it, the app can be installed from any page of the site; it opens on /app. */}
       <link rel="manifest" href="/manifest.webmanifest" />
       <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content="Tama Speak" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={desc} />
+      <meta property="og:title" content={home ? T[lang].og.title : title} />
+      <meta property="og:description" content={home ? T[lang].og.desc : desc} />
       <meta property="og:url" content={url} />
-      <meta property="og:image" content={`${SITE}/site/og-${lang}.png`} />
+      <meta property="og:image" content={`${SITE}/site/og-${lang}.jpg`} />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:alt" content={T[lang].og.alt} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:locale" content={T[lang].ogLocale} />
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={home ? T[lang].og.title : title} />
+      <meta name="twitter:description" content={home ? T[lang].og.desc : desc} />
+      <meta name="twitter:image" content={`${SITE}/site/og-${lang}.jpg`} />
       <link rel="preload" href="/site/marque.woff2" as="font" type="font/woff2" crossOrigin="" />
       {/* __JS_ROUTE__, __JS_HEAD__, __CSS__ and __JS__ are filled in by plugin.mjs. */}
       <script dangerouslySetInnerHTML={{ __html: home && lang === 'fr' ? '__JS_ROUTE____JS_HEAD__' : '__JS_HEAD__' }} />
@@ -462,7 +469,7 @@ function Article({ lang, a }) {
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'BlogPosting', headline: x.title, description: x.desc, inLanguage: lang, datePublished: a.date, dateModified: a.date, keywords: tags.map((t) => TAGS[t][lang]).join(', '), mainEntityOfPage: SITE + path, image: `${SITE}/site/og-${lang}.png`, author: org, publisher: org },
+      { '@type': 'BlogPosting', headline: x.title, description: x.desc, inLanguage: lang, datePublished: a.date, dateModified: a.date, keywords: tags.map((t) => TAGS[t][lang]).join(', '), mainEntityOfPage: SITE + path, image: `${SITE}/site/og-${lang}.jpg`, author: org, publisher: org },
       { '@type': 'BreadcrumbList', itemListElement: [[b.home, T[lang].path], [b.h1, blogPath(lang)], [x.title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
     ],
   }

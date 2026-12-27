@@ -36,7 +36,7 @@ for (const [p, h] of Object.entries(read)) {
   }
   for (const [, u] of h.matchAll(/(?:href|src)="(\/[^"#?]*)"/g)) if (!file(u)) bad(`dead link ${u}`)
 }
-for (const f of ['fr', 'en']) if (!existsSync(`dist/site/og-${f}.png`)) errors.push(`og-${f}.png missing`)
+for (const f of ['fr', 'en']) if (!existsSync(`dist/site/og-${f}.jpg`)) errors.push(`og-${f}.jpg missing`)
 
 if (errors.length) {
   console.error(errors.join('\n'))
