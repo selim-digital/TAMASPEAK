@@ -220,7 +220,7 @@ export function AccountScreen({
       onSession?.(null)
       note('Compte supprimé. Toutes tes données sont effacées.', 2500)
       setTimeout(
-        () => window.location.replace(`${import.meta.env.BASE_URL || '/'}?compte-supprime=1`),
+        () => window.location.replace(`${window.location.pathname}?compte-supprime=1`),
         1200,
       )
     } else if (r === 'code-faux') {
@@ -251,7 +251,7 @@ export function AccountScreen({
       onSession?.(null)
       note('Compte supprimé. Toutes tes données sont effacées.', 2500)
       setTimeout(
-        () => window.location.replace(`${import.meta.env.BASE_URL || '/'}?compte-supprime=1`),
+        () => window.location.replace(`${window.location.pathname}?compte-supprime=1`),
         1200,
       )
     } else {

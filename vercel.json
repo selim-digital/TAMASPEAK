@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/:path(.*)",
@@ -9,6 +10,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/app", "destination": "/app.html" },
     { "source": "/api/auth/:path*", "destination": "/api/auth-routes" },
     { "source": "/api/admin/stats", "destination": "/api/admin?r=stats" },
     { "source": "/api/admin/feedbacks", "destination": "/api/admin?r=feedbacks" }
@@ -35,6 +37,10 @@
     {
       "source": "/audio/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    },
+    {
+      "source": "/site/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }]
     },
     {
       "source": "/icons/(.*)",

@@ -44,7 +44,7 @@ export const monCercle = () => get({ r: 'cercle' })
 export const creerInvitation = () => post('cercle', { action: 'inviter' }).then((r) => r?.code || null)
 
 /** Lien complet à partager par WhatsApp. */
-export const invitationUrl = (code) => `https://tamaspeak.com/?cercle=${code}`
+export const invitationUrl = (code) => `https://tamaspeak.com/app?cercle=${code}`
 
 /**
  * Rejoint le cercle de qui a envoyé ce code.

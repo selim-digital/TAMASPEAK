@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { VitePWA } from 'vite-plugin-pwa'
+import { siteVitrine } from './site/plugin.mjs'
 
 // SINGLEFILE=1 npm run build  → produit un seul fichier HTML autonome
 // (tout le JS/CSS inliné) pour partage/démo hors-ligne.
@@ -21,6 +22,11 @@ const pwa = VitePWA({
   injectRegister: 'script-defer',
   includeManifestIcons: false,
   manifest: {
+    // The app used to start at `/`, and that address was also its identity. Keeping the same `id`
+    // makes phones that already installed it see an update, not a second app.
+    id: '/',
+    start_url: '/app',
+    scope: '/',
     name: 'Tama Speak — Apprends les langues amazighes',
     short_name: 'Tama Speak',
     description: 'Kabyle, tachelhit, tarifit, tamazight, amazighe standard — un mot après l’autre.',
@@ -44,7 +50,10 @@ const pwa = VitePWA({
     // Le tableau de bord admin ne voyage PAS dans la poche des élèves : ni
     // pré-caché (il pèserait pour rien chez tout le monde), ni servi depuis
     // le cache (on veut les chiffres du jour, jamais ceux d'avant-hier).
-    globIgnores: ['**/admin.html'],
+    globIgnores: ['**/admin.html', 'index.html', 'en/**', 'blog/**', 'site/**', 'mentions-legales/**', 'confidentialite/**', 'conditions/**'],
+    // `/` is now the public website. The app shell only answers under /app.
+    navigateFallback: '/app.html',
+    navigateFallbackAllowlist: [/^\/app\/?(\?.*)?$/],
     // ⚠️ LA LIGNE QUI A COÛTÉ DES HEURES. Sans elle, le repli de navigation
     // (navigateFallback → index.html) intercepte AUSSI le retour OAuth
     // `GET /api/auth/callback/google?code=…` : le service worker sert
@@ -58,6 +67,13 @@ const pwa = VitePWA({
     // page admin — un « clic qui ne fait rien », impossible à diagnostiquer.
     navigateFallbackDenylist: [/^\/api\//, /^\/admin/],
     runtimeCaching: [
+      {
+        // iPhones keep the start address of the day the app was installed: `/`. Online, the website
+        // sends them to /app. Offline, the app itself is served there, as it always was.
+        urlPattern: ({ request, url }) => request.mode === 'navigate' && url.pathname === '/',
+        handler: 'NetworkOnly',
+        options: { precacheFallback: { fallbackURL: '/app.html' } },
+      },
       {
         urlPattern: /\/audio\/.*\.(mp3|json)$/,
         handler: 'CacheFirst',
@@ -85,8 +101,18 @@ const pwa = VitePWA({
   },
 })
 
+// The standalone demo keeps its documented name, dist/index.html.
+const renommerDemo = {
+  name: 'tama-demo-index',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    if (bundle['app.html']) bundle['app.html'].fileName = 'index.html'
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
+  build: { rollupOptions: { input: 'app.html' } },
   base: singleFile ? './' : '/',
-  plugins: [react(), tailwindcss(), ...(singleFile ? [viteSingleFile()] : [pwa])],
+  plugins: [react(), tailwindcss(), ...(singleFile ? [viteSingleFile(), renommerDemo] : [siteVitrine(), pwa])],
 })

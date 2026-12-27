@@ -156,6 +156,39 @@ Le mode `SINGLEFILE` inline tout (JS, CSS, police) dans un `dist/index.html`
 qu'on peut envoyer par mail et ouvrir d'un double-clic ; il ne contient pas de
 service worker.
 
+## Le site public et le blog
+
+`tamaspeak.com/` est le site qui présente l'app ; l'app elle-même est sur `/app`.
+
+| Adresse | Contenu |
+| --- | --- |
+| `/`, `/en` | le site, en 13 écrans qui défilent (français, anglais) |
+| `/blog`, `/en/blog` | le blog |
+| `/#installer` | le panneau « Télécharger l'app » ouvert (adresse du QR code) |
+| `/app` | l'app |
+
+Tout vit dans `site/` : les textes dans `content.js`, les articles dans `articles.jsx`, la page dans
+`Page.jsx`. Les pages sont écrites en HTML complet au moment du build (`site/plugin.mjs`), pour que
+les moteurs de recherche les lisent sans script. Les prix et le nombre de leçons viennent des
+données de l'app : ils ne se recopient pas.
+
+- **Publier un article** : ajouter un objet en haut de `site/articles.jsx`, en français et en
+  anglais (ou de `site/articles-courts.jsx`, à la notation plus simple). Lui donner ses thèmes dans
+  `site/tags.js` (le build s'arrête s'il en manque). Le plan du site (`sitemap.xml`) et la recherche
+  du blog suivent tout seuls.
+- **Vérifier** : `npm run build && npm run check:site` (titres, liens, traductions, données
+  structurées).
+- **Pages légales** : `site/legal.jsx`. Tant que l'identité de l'éditeur y est incomplète, elles
+  n'existent que sur les aperçus Vercel, jamais en production.
+- **Prix affiché** : celui de la région du visiteur, donné par `api/billing.js`. Sans clé Stripe, le
+  site annonce que tout est ouvert et gratuit.
+- **Anciennes adresses** : `/` renvoie vers `/app` les apps déjà installées, les liens d'invitation
+  et de défi, les retours de paiement et les élèves qui ont commencé (`site/route.js`). Pour voir le
+  site quand on est soi-même élève : `/?site`.
+- **Film** : `public/site/grand-mere.mp4` (720 × 1280, allégé) et son image d'attente `grand-mere.jpg`.
+- **Captures de l'app** : `public/site/app-*.webp` (540 × 1169), à refaire quand un écran change.
+- **Images de partage** : `public/site/og-fr.png` et `og-en.png`, 1200 × 630.
+
 ## Déploiement
 
 Le projet se déploie tel quel sur **Vercel** — le preset Vite est détecté
@@ -308,7 +341,7 @@ serveur muet laissent tout ouvert (même règle anti-boucle que la session).
 
 Quatre personnes : le titulaire et trois proches. Même mécanique que le cercle
 — une invitation est un **code à partager** (WhatsApp), et la place n'est prise
-que lorsque quelqu'un de connecté ouvre le lien `…/?famille=CODE`. Chacun garde
+que lorsque quelqu'un de connecté ouvre le lien `…/app?famille=CODE`. Chacun garde
 son compte et sa progression ; seul l'accès est partagé. Le titulaire peut
 retirer quelqu'un, un membre peut partir de lui-même, et une résiliation libère
 les places.
@@ -401,7 +434,7 @@ alors partiel — le pire des états, puisqu'il a l'air complet.
 > **Le détail qui a coûté une correction.** Effacer *sur place* ne suffisait
 > pas : l'effet de sauvegarde de React réécrivait le store dans la seconde, et
 > la progression revenait dans le dos de l'effacement. La suppression recharge
-> donc vers `?compte-supprime=1`, où la table rase se fait **au chargement du
+> donc vers `/app?compte-supprime=1`, où la table rase se fait **au chargement du
 > module**, avant que React ne remonte. C'est le test qui l'a montré, pas le
 > raisonnement.
 

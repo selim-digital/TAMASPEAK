@@ -127,7 +127,7 @@ export const retirerFamille = (id) => poste('famille', { action: 'retirer', id }
 export const quitterFamille = () => poste('famille', { action: 'quitter' })
 
 /** Lien complet à partager (WhatsApp) — même forme que l'invitation au cercle. */
-export const invitationFamilleUrl = (code) => `https://tamaspeak.com/?famille=${code}`
+export const invitationFamilleUrl = (code) => `https://tamaspeak.com/app?famille=${code}`
 
 /** @returns {'ok'|'deja'|'introuvable'|'complet'|'inactif'|'erreur'} */
 export async function rejoindreFamille(code) {

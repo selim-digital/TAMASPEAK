@@ -127,7 +127,7 @@ const TEMPLATES = {
         h1(`Ansuf${name ? ` ${esc(name)}` : ''} ! 🌿`) +
         p('Ton compte est prêt. Ta progression est maintenant <b>sauvegardée</b> : tu peux changer de téléphone, elle te suivra.') +
         p('L’app continue de fonctionner entièrement hors-ligne — le compte n’est qu’un filet de sécurité.') +
-        bouton(APP_URL, 'Continuer ma langue'),
+        bouton(`${APP_URL}/app`, 'Continuer ma langue'),
     }),
 
   /** Relance J+2 — donne une raison de revenir. Jamais de reproche. */
@@ -138,7 +138,7 @@ const TEMPLATES = {
         h1(`Une nouvelle chose à découvrir en ${esc(langue || 'amazigh')}`) +
         p(`${name ? esc(name) + ', ta' : 'Ta'} prochaine leçon t’attend — cinq minutes suffisent, et tu peux la faire <b>à deux</b> avec quelqu’un de la famille.`) +
         p('Tu peux aussi tenter une <b>mission</b> : poser une seule question à quelqu’un qui parle, et rapporter le mot dans ton lexique.') +
-        bouton(APP_URL, 'Ouvrir Tama Speak') +
+        bouton(`${APP_URL}/app`, 'Ouvrir Tama Speak') +
         petit('Chacun avance à son rythme. Cet email est le seul rappel de la semaine.'),
     }),
 
@@ -153,7 +153,7 @@ const TEMPLATES = {
             ? `${name ? esc(name) + ', tu' : 'Tu'} as terminé <b>${lecons} leçon${lecons > 1 ? 's' : ''}</b> et gagné <b>${xp} XP</b> en ${esc(langue || 'amazigh')}. C’est ${lecons > 1 ? 'exactement comme ça' : 'comme ça'} qu’une langue revient : un peu, souvent.`
             : `Ta place t’attend — la première leçon de ${esc(langue || 'ta langue')} prend cinq minutes, et personne n’y est noté.`,
         ) +
-        bouton(APP_URL, 'Continuer') +
+        bouton(`${APP_URL}/app`, 'Continuer') +
         petit('Astuce : l’écran « À deux » se joue sur un seul téléphone, avec un parent ou un enfant.'),
     }),
 
@@ -164,7 +164,7 @@ const TEMPLATES = {
       body:
         h1('Ta semaine en amazigh') +
         p(`${name ? esc(name) + ' : ' : ''}<b>${xp} XP</b>, <b>${lecons} leçon${lecons > 1 ? 's' : ''}</b>${serie > 1 ? `, série de <b>${serie} jours</b> 🔥` : ''}.`) +
-        bouton(APP_URL, 'Reprendre'),
+        bouton(`${APP_URL}/app`, 'Reprendre'),
     }),
 
   /**
@@ -203,7 +203,7 @@ const TEMPLATES = {
         p(
           `<span style="font-size:12px;color:${C.inkSoft};">Points = XP gagnés + 5 par duel joué + 20 par duel gagné — jouer compte toujours.</span>`,
         ) +
-        bouton(APP_URL, name ? `À toi de jouer, ${esc(name)}` : 'À toi de jouer') +
+        bouton(`${APP_URL}/app`, name ? `À toi de jouer, ${esc(name)}` : 'À toi de jouer') +
         petit('Cet email accompagne le cercle que tu as rejoint dans l’app. Quitter le cercle ou te désabonner l’arrête aussitôt.'),
     })
   },
