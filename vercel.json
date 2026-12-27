@@ -15,6 +15,7 @@
   ],
   "functions": {
     "api/setup.js": { "includeFiles": "db/schema.sql" },
+    "api/sync.js": { "includeFiles": "db/schema.sql" },
     "api/distance.js": { "includeFiles": "db/schema.sql" },
     "api/billing.js": { "includeFiles": "db/schema.sql" },
     "api/admin.js": { "includeFiles": "{db/schema.sql,src/data/**,src/lib/**}", "maxDuration": 60 },
