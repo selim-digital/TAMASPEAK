@@ -14,10 +14,12 @@ import { ESSAI_JOURS } from '../src/data/tarifs.js'
 
 export const EDITEUR = {
   nom: 'NAPE INFINITY',
-  forme: null, // legal form and share capital
-  adresse: null,
-  immatriculation: null, // RCS / SIREN, and VAT number if any
-  directeur: null, // directeur de la publication
+  // Name, address, SIREN, president: the State's register (recherche-entreprises.api.gouv.fr), read
+  // on 27 Dec 2026. Form, capital and VAT number: the company's own site, nape-entourage.com.
+  forme: 'SASU au capital de 1 000 €',
+  adresse: '231 rue Saint-Honoré, 75001 Paris',
+  immatriculation: '850 683 053 (RCS Paris), TVA intracommunautaire FR26850683053',
+  directeur: 'Selim Saadi, président', // directeur de la publication: the legal representative
   email: null,
   telephone: null,
   mediateur: null, // consumer mediator: name and address (required to sell to consumers)
