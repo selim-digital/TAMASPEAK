@@ -8,7 +8,7 @@ android {
         // Permanent once the app is on Google Play. Also written in src/lib/magasin.js and in
         // public/.well-known/assetlinks.json.
         applicationId 'com.tamaspeak.app'
-        minSdk 23
+        minSdk 24
         targetSdk 36
         // Goes up by one with every file sent to Google Play.
         versionCode 1
