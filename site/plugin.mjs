@@ -34,8 +34,8 @@ async function charger() {
 
 async function rendre() {
   const min = async (f, loader) => (await transform(await lireSrc(f), { loader, minify: true })).code.trim()
-  const [{ pages, LANDS }, css, js, install, route] = await Promise.all([
-    charger(), min('site/style.css', 'css'), min('site/script.js', 'js'), min('site/install.js', 'js'), min('site/route.js', 'js'),
+  const [{ pages, LANDS, recherche }, css, js, install, blog, route] = await Promise.all([
+    charger(), min('site/style.css', 'css'), min('site/script.js', 'js'), min('site/install.js', 'js'), min('site/blog.js', 'js'), min('site/route.js', 'js'),
   ])
   const files = new Map()
   const all = pages()
@@ -47,7 +47,7 @@ async function rendre() {
       .replace('__JS_ROUTE__', () => route)
       .replace('__JS_HEAD__', () => "document.documentElement.className='js'")
       .replace('__CSS__', () => css)
-      .replace('__JS__', () => install + js)
+      .replace('__JS__', () => install + js + (/\/blog$/.test(p.path) ? blog : ''))
     files.set(p.path === '/' ? 'index.html' : `${p.path.slice(1)}/index.html`, html)
   }
   const lien = (p, l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${p}"/>`
@@ -59,6 +59,7 @@ async function rendre() {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`,
   )
   files.set('robots.txt', `User-agent: *\nDisallow: /api/\nDisallow: /admin.html\n\nSitemap: ${SITE}/sitemap.xml\n`)
+  for (const l of ['fr', 'en']) files.set(`site/recherche-${l}.json`, recherche(l))
   for (const l of LANDS) files.set(`site/${l}.svg`, await readFile(join(root, `src/assets/landscapes/${l}.svg`)))
   files.set('site/marque.woff2', await readFile(join(root, 'src/fonts/m-plus-rounded-1c-latin-800.woff2')))
   files.set('site/marque-ext.woff2', await readFile(join(root, 'src/fonts/m-plus-rounded-1c-latin-ext-800.woff2')))
@@ -68,7 +69,7 @@ async function rendre() {
   return files
 }
 
-const TYPES = { html: 'text/html; charset=utf-8', xml: 'application/xml', txt: 'text/plain', svg: 'image/svg+xml', woff2: 'font/woff2' }
+const TYPES = { html: 'text/html; charset=utf-8', xml: 'application/xml', txt: 'text/plain', svg: 'image/svg+xml', json: 'application/json', woff2: 'font/woff2' }
 
 export function siteVitrine() {
   return {

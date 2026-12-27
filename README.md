@@ -173,7 +173,9 @@ les moteurs de recherche les lisent sans script. Les prix et le nombre de leçon
 données de l'app : ils ne se recopient pas.
 
 - **Publier un article** : ajouter un objet en haut de `site/articles.jsx`, en français et en
-  anglais (ou de `site/articles-courts.jsx`, à la notation plus simple). Le plan du site (`sitemap.xml`) suit tout seul.
+  anglais (ou de `site/articles-courts.jsx`, à la notation plus simple). Lui donner ses thèmes dans
+  `site/tags.js` (le build s'arrête s'il en manque). Le plan du site (`sitemap.xml`) et la recherche
+  du blog suivent tout seuls.
 - **Vérifier** : `npm run build && npm run check:site` (titres, liens, traductions, données
   structurées).
 - **Anciennes adresses** : `/` renvoie vers `/app` les apps déjà installées, les liens d'invitation

@@ -92,10 +92,33 @@
     if (tag === 'button') x.type = 'button'
     return x
   }
+  /**
+   * The SAME voices as the app (src/lib/voixServeur.js): the recordings validated in the back
+   * office, the man's voice first since these are words on their own, then any other. The file in
+   * /audio/ is only the app's own last resort. The list is fetched as the lesson comes near, so
+   * that the first tap plays at once.
+   */
+  const ORDRE = ['homme', 'femme', 'garcon', 'fille']
+  let prises = {}
+  let liste
+  const voix = () =>
+    (liste ??= fetch('/api/sync?r=voix', { credentials: 'omit' })
+      .then((r) => r.json())
+      .then((d) => (d.voix || []).forEach((e) => { if (e.l === 'kab') (prises[e.m] ??= {})[e.v] = e }))
+      .catch(() => {}))
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { voix(); o.disconnect() } }, { rootMargin: '150% 0px' }).observe(box)
   let son
-  const play = (a) => {
+  let demande = 0
+  async function play(w) {
+    const moi = ++demande
     if (son) son.pause()
-    son = new Audio(`/audio/${a}.mp3`)
+    await voix()
+    if (moi !== demande) return // another word was asked for meanwhile
+    const p = prises[w.a]
+    const e = p && p[ORDRE.find((v) => p[v])]
+    son = new Audio(e ? `/api/sync?r=son&i=${e.i}&v=${e.v}&t=${e.t}` : `/audio/${w.a}.mp3`)
+    const ia = $('.ia', box)
+    if (ia) ia.hidden = !e?.ia
     son.play().catch(() => {})
   }
   function question(i, focus) {
@@ -107,7 +130,7 @@
     bar.append(fill)
     const line = el('p', 'word')
     const ear = el('button', 'ear', t.listen)
-    ear.onclick = () => play(w.a)
+    ear.onclick = () => play(w)
     line.append(el('b', '', w.w), ear)
     const opts = el('div', 'opts')
     const say = el('p', 'res')
@@ -133,8 +156,14 @@
       }
       opts.append(c)
     })
-    box.replaceChildren(bar, el('p', 'q', t.q), line, opts, say)
-    if (focus) opts.firstChild.focus({ preventScroll: true })
+    const ia = el('p', 'ia', t.ia)
+    ia.hidden = true
+    box.replaceChildren(bar, el('p', 'q', t.q), line, ia, opts, say)
+    if (focus) {
+      // The visitor has already tapped once: from here the word is heard by itself, as in the app.
+      play(w)
+      opts.firstChild.focus({ preventScroll: true })
+    }
   }
   function end() {
     const a = el('a', 'btn', t.cta)

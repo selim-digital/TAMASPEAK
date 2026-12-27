@@ -3,9 +3,11 @@
  * visitors get the whole text without waiting for any script. The app's own drawings and data are
  * reused as they are, so the site cannot promise a price or a lesson count the app does not have.
  */
+import { createHash } from 'node:crypto'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { T, SITE } from './content.js'
 import { ARTICLES } from './articles.jsx'
+import { TAGS, tagsDe } from './tags.js'
 import { LANGUES_STABLES } from '../src/data/languages.js'
 import { getCourse } from '../src/data/courses.js'
 import { TARIFS, ESSAI_JOURS } from '../src/data/tarifs.js'
@@ -139,7 +141,9 @@ function Home({ lang }) {
     '@context': 'https://schema.org',
     '@graph': [
       org,
-      { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE + t.path, name: 'Tama Speak', inLanguage: lang, publisher: { '@id': org['@id'] } },
+      { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE + t.path, name: 'Tama Speak', inLanguage: lang, publisher: { '@id': org['@id'] },
+        potentialAction: { '@type': 'SearchAction', target: `${SITE}${blogPath(lang)}?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
+      },
       {
         '@type': 'WebApplication', name: 'Tama Speak', url: `${SITE}/app`, applicationCategory: 'EducationalApplication',
         operatingSystem: 'Web, Android, iOS', inLanguage: 'fr', description: t.description,
@@ -379,13 +383,30 @@ const jour = (lang, date) =>
 function BlogIndex({ lang }) {
   const b = T[lang].blog
   const alt = blogPath(other(lang))
-  const ld = { '@context': 'https://schema.org', '@type': 'Blog', name: b.title, url: SITE + blogPath(lang), inLanguage: lang }
+  const ld = { '@context': 'https://schema.org', '@type': 'Blog', name: b.title, url: SITE + blogPath(lang), inLanguage: lang, keywords: Object.values(TAGS).map((t) => t[lang]).join(', ') }
+  const nb = (id) => ARTICLES.filter((a) => tagsDe(a).includes(id)).length
   return (
     <html lang={lang}>
       <Head lang={lang} path={blogPath(lang)} alt={alt} title={b.title} desc={b.desc} ld={ld} />
       <body className="read"><Top lang={lang} alt={alt} />
         <main><h1>{b.h1}</h1><p className="lead">{b.desc}</p>
-          <ul className="list">{ARTICLES.map((a) => <li key={a.fr.slug}><a href={articlePath(lang, a)}><h2>{a[lang].title}</h2><p>{a[lang].desc}</p><small>{a[lang].min} {b.words}</small></a></li>)}</ul>
+          {/* Needs the script (blog.js): hidden without it, and the full list stays below. */}
+          <form className="cherche" role="search" action={blogPath(lang)} data-index={`/site/recherche-${lang}.json?v=${createHash('md5').update(recherche(lang)).digest('hex').slice(0, 8)}`}>
+            <label htmlFor="q">{b.search}</label>
+            <input id="q" name="q" type="search" placeholder={b.hint} autoComplete="off" enterKeyHint="search" />
+            <div className="tags" role="group" aria-label={b.topics}>
+              <button type="button" data-tag="" aria-pressed="true">{b.all}</button>
+              {Object.keys(TAGS).map((id) => <button key={id} type="button" data-tag={id} aria-pressed="false">{TAGS[id][lang]} <i>{nb(id)}</i></button>)}
+            </div>
+            <p className="nb" role="status" data-one={b.count[0]} data-many={b.count[1]}>{ARTICLES.length} {b.count[1]}</p>
+          </form>
+          <ul className="list" id="articles">{ARTICLES.map((a) => (
+            <li key={a.fr.slug} data-slug={a[lang].slug} data-tags={tagsDe(a).join(' ')}><a href={articlePath(lang, a)}>
+              <h2>{a[lang].title}</h2><p>{a[lang].desc}</p>
+              <small>{a[lang].min} {b.words} · {tagsDe(a).map((t) => TAGS[t][lang]).join(', ')}</small>
+            </a></li>
+          ))}</ul>
+          <div className="vide" hidden><p>{b.none}</p><button type="button" className="btn" data-clear>{b.clear}</button></div>
           <Foot lang={lang} /></main>
         <PanneauInstaller lang={lang} />
         <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
@@ -397,16 +418,21 @@ function BlogIndex({ lang }) {
 function Article({ lang, a }) {
   const b = T[lang].blog
   const x = a[lang]
-  // The three that follow in the list, so that every article is linked from several others.
+  // The three closest by topic; among equals, those that follow in the list, so links spread out.
   const k = ARTICLES.indexOf(a)
-  const suite = [1, 2, 3].map((n) => ARTICLES[(k + n) % ARTICLES.length])
+  const n = ARTICLES.length
+  const tags = tagsDe(a)
+  const communs = (o) => tagsDe(o).filter((t) => tags.includes(t)).length
+  const suite = ARTICLES.filter((o) => o !== a)
+    .sort((p, q) => communs(q) - communs(p) || ((ARTICLES.indexOf(p) - k + n) % n) - ((ARTICLES.indexOf(q) - k + n) % n))
+    .slice(0, 3)
   const path = articlePath(lang, a)
   const alt = articlePath(other(lang), a)
   const org = { '@type': 'Organization', name: 'Tama Speak', url: SITE, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } }
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'BlogPosting', headline: x.title, description: x.desc, inLanguage: lang, datePublished: a.date, dateModified: a.date, mainEntityOfPage: SITE + path, image: `${SITE}/site/og-${lang}.png`, author: org, publisher: org },
+      { '@type': 'BlogPosting', headline: x.title, description: x.desc, inLanguage: lang, datePublished: a.date, dateModified: a.date, keywords: tags.map((t) => TAGS[t][lang]).join(', '), mainEntityOfPage: SITE + path, image: `${SITE}/site/og-${lang}.png`, author: org, publisher: org },
       { '@type': 'BreadcrumbList', itemListElement: [[b.home, T[lang].path], [b.h1, blogPath(lang)], [x.title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
     ],
   }
@@ -416,7 +442,8 @@ function Article({ lang, a }) {
       <body className="read"><Top lang={lang} alt={alt} />
         <main>
           <a className="link" href={blogPath(lang)}>← {b.back}</a>
-          <article><h1>{x.title}</h1><p className="meta"><time dateTime={a.date}>{jour(lang, a.date)}</time> · {x.min} {b.words}</p><x.Body /></article>
+          <article><h1>{x.title}</h1><p className="meta"><time dateTime={a.date}>{jour(lang, a.date)}</time> · {x.min} {b.words}</p><x.Body />
+            <p className="tags">{tags.map((t) => <a key={t} href={`${blogPath(lang)}?tag=${t}`}>{TAGS[t][lang]}</a>)}</p></article>
           <Foot lang={lang} />
           <h2>{b.more}</h2>
           <ul className="list">{suite.map((o) => <li key={o.fr.slug}><a href={articlePath(lang, o)}><h3>{o[lang].title}</h3><p>{o[lang].desc}</p></a></li>)}</ul>
@@ -439,4 +466,10 @@ export function pages() {
   }
   return out.map(({ el, ...p }) => ({ ...p, html: `<!doctype html>${renderToStaticMarkup(el)}` }))
 }
+/** The text the blog search looks through, one entry per article (loaded only when searching). */
+export const recherche = (lang) =>
+  JSON.stringify(Object.fromEntries(ARTICLES.map((a) => {
+    const { Body } = a[lang]
+    return [a[lang].slug, renderToStaticMarkup(<Body />).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()]
+  })))
 export const LANDS = LANGUES_STABLES.map((l) => l.land)

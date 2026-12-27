@@ -74,6 +74,7 @@ export const T = {
       lead: 'Ta première leçon commence de la même façon.',
       q: 'Que signifie',
       listen: 'Écouter',
+      ia: 'Voix humaine, transformée par IA.',
       right: 'Exact !',
       wrong: 'Presque. La bonne réponse est en vert.',
       next: 'Mot suivant',
@@ -154,7 +155,7 @@ export const T = {
       ],
     },
     end: { h2: ['Azul !', 'Ta première leçon t’attend.'], lead: 'Quelques minutes, sans compte, sans carte. Tu connais déjà le premier mot.', cta: 'Commencer gratuitement', blog: 'Lire le blog', foot: 'Apprendre les langues amazighes' },
-    blog: { title: 'Le blog Tama Speak : langues et cultures amazighes', h1: 'Le blog', desc: 'Apprendre le kabyle, comprendre les langues berbères, lire le tifinagh : nos articles pour débuter.', back: 'Tous les articles', home: 'Accueil', more: 'À lire aussi', ctaT: 'Passe à la pratique', ctaP: 'Ta première leçon se fait sans compte ni carte.', words: 'min de lecture' },
+    blog: { title: 'Le blog Tama Speak : langues et cultures amazighes', h1: 'Le blog', desc: 'Apprendre le kabyle, comprendre les langues berbères, lire le tifinagh : nos articles pour débuter.', back: 'Tous les articles', home: 'Accueil', more: 'À lire aussi', ctaT: 'Passe à la pratique', ctaP: 'Ta première leçon se fait sans compte ni carte.', words: 'min de lecture', search: 'Rechercher un article', hint: 'Un mot, une langue, un thème…', all: 'Tout', topics: 'Thèmes', count: ['article', 'articles'], none: 'Aucun article ne correspond. Essaie un mot plus court, ou un autre thème.', clear: 'Tout afficher' },
   },
 
   en: {
@@ -223,6 +224,7 @@ export const T = {
       lead: 'Your first lesson begins the same way.',
       q: 'What does this mean:',
       listen: 'Listen',
+      ia: 'Human voice, transformed by AI.',
       right: 'Correct!',
       wrong: 'Almost. The right answer is in green.',
       next: 'Next word',
@@ -303,6 +305,6 @@ export const T = {
       ],
     },
     end: { h2: ['Azul!', 'Your first lesson is waiting.'], lead: 'A few minutes, no account, no card. You already know the first word.', cta: 'Start for free', blog: 'Read the blog', foot: 'Learn the Amazigh languages' },
-    blog: { title: 'The Tama Speak blog: Amazigh languages and cultures', h1: 'The blog', desc: 'Learning Kabyle, understanding the Berber languages, reading Tifinagh: articles to get you started.', back: 'All articles', home: 'Home', more: 'Read next', ctaT: 'Put it into practice', ctaP: 'Your first lesson needs no account and no card. The app is in French for now.', words: 'min read' },
+    blog: { title: 'The Tama Speak blog: Amazigh languages and cultures', h1: 'The blog', desc: 'Learning Kabyle, understanding the Berber languages, reading Tifinagh: articles to get you started.', back: 'All articles', home: 'Home', more: 'Read next', ctaT: 'Put it into practice', ctaP: 'Your first lesson needs no account and no card. The app is in French for now.', words: 'min read', search: 'Search the articles', hint: 'A word, a language, a topic…', all: 'All', topics: 'Topics', count: ['article', 'articles'], none: 'No article matches. Try a shorter word, or another topic.', clear: 'Show all' },
   },
 }
