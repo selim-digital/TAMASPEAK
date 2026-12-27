@@ -34,8 +34,8 @@ async function charger() {
 
 async function rendre() {
   const min = async (f, loader) => (await transform(await lireSrc(f), { loader, minify: true })).code.trim()
-  const [{ pages, LANDS }, css, js, route] = await Promise.all([
-    charger(), min('site/style.css', 'css'), min('site/script.js', 'js'), min('site/route.js', 'js'),
+  const [{ pages, LANDS }, css, js, install, route] = await Promise.all([
+    charger(), min('site/style.css', 'css'), min('site/script.js', 'js'), min('site/install.js', 'js'), min('site/route.js', 'js'),
   ])
   const files = new Map()
   const all = pages()
@@ -47,7 +47,7 @@ async function rendre() {
       .replace('__JS_ROUTE__', () => route)
       .replace('__JS_HEAD__', () => "document.documentElement.className='js'")
       .replace('__CSS__', () => css)
-      .replace('__JS__', () => js)
+      .replace('__JS__', () => install + js)
     files.set(p.path === '/' ? 'index.html' : `${p.path.slice(1)}/index.html`, html)
   }
   const lien = (p, l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${p}"/>`

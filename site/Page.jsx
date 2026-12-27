@@ -44,6 +44,31 @@ function Title({ as: H = 'h2', parts }) {
 
 const Cta = ({ children, className = '' }) => <a className={`btn ${className}`} href={APP}>{children}</a>
 
+/** The install button stays hidden until the script is there to answer it. */
+const Installer = ({ lang, className = '' }) => (
+  <button type="button" className={`btn ghost ${className}`} data-install hidden>{T[lang].install.btn}</button>
+)
+
+function PanneauInstaller({ lang }) {
+  const t = T[lang].install
+  const Etapes = ({ l }) => <ol>{l.map((x) => <li key={x}>{x}</li>)}</ol>
+  return (
+    <dialog id="installer" className="inst" aria-labelledby="inst-t">
+      <form method="dialog"><button aria-label={t.close}>×</button></form>
+      <span className="tile"><YazMark size={34} /></span>
+      <h2 id="inst-t">{t.title}</h2>
+      <div data-m="ios" hidden><Etapes l={t.ios} /><p>{t.iosNote}</p></div>
+      <div data-m="android" hidden><Etapes l={t.android} /></div>
+      <div data-m="inside" hidden><Etapes l={t.inside} /></div>
+      <div data-m="desktop" hidden>
+        <p>{t.desktop}</p><img src="/site/qr.svg" alt={t.qr} width="190" height="190" loading="lazy" />
+        <p>{t.desktopNote}</p><Cta>{t.open}</Cta>
+      </div>
+      <div data-m="done" hidden><p><b>{t.done}</b></p></div>
+    </dialog>
+  )
+}
+
 function Head({ lang, path, alt, title, desc, ld, type = 'website', home }) {
   const url = SITE + path
   return (
@@ -59,6 +84,8 @@ function Head({ lang, path, alt, title, desc, ld, type = 'website', home }) {
       <meta name="robots" content="index, follow, max-image-preview:large" />
       <meta name="theme-color" content="#062F2B" />
       <link rel="icon" href="/icons/icon-192.png" />
+      {/* With it, the app can be installed from any page of the site; it opens on /app. */}
+      <link rel="manifest" href="/manifest.webmanifest" />
       <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content="Tama Speak" />
@@ -146,7 +173,7 @@ function Home({ lang }) {
                 <p className="tag r"><i />{t.hero.tag}</p>
                 <Title as="h1" parts={t.hero.h1} />
                 <p className="lead r" style={d(3)}>{t.hero.lead}</p>
-                <div className="acts r" style={d(4)}><Cta className="big">{t.hero.cta}</Cta><small>{t.hero.note}</small></div>
+                <div className="acts r" style={d(4)}><Cta className="big">{t.hero.cta}</Cta><Installer lang={lang} className="big" /><small>{t.hero.note} {t.install.note}</small></div>
                 <dl className="stats r" style={d(5)}>
                   {[LANGUES_STABLES.length, TOTAL, LETTRES.length].map((v, i) => <div key={i}><dt>{t.hero.stats[i]}</dt><dd data-count={v}>{v}</dd></div>)}
                 </dl>
@@ -310,13 +337,14 @@ function Home({ lang }) {
             <div className="buddy" aria-hidden="true"><Akermus height={150} /></div>
             <Title parts={t.end.h2} />
             <p className="lead r" style={d(2)}>{t.end.lead}</p>
-            <div className="acts r" style={d(3)}><Cta className="big">{t.end.cta}</Cta><a className="link" href={blogPath(lang)}>{t.end.blog}</a></div>
-            <ul className="last r" style={d(4)}>{ARTICLES.map((a) => <li key={a.fr.slug}><a href={articlePath(lang, a)}>{a[lang].title}</a></li>)}</ul>
+            <div className="acts r" style={d(3)}><Cta className="big">{t.end.cta}</Cta><Installer lang={lang} className="big" /><a className="link" href={blogPath(lang)}>{t.end.blog}</a></div>
+            <ul className="last r" style={d(4)}>{ARTICLES.slice(0, 3).map((a) => <li key={a.fr.slug}><a href={articlePath(lang, a)}>{a[lang].title}</a></li>)}</ul>
             <footer>Tama Speak · {t.end.foot} · <a href={alt} hrefLang={other(lang)}>{lang === 'fr' ? 'English' : 'Français'}</a></footer>
           </Slide>
         </main>
         <div className="ctrl"><button type="button" data-go="-1" aria-label={t.nav.prev}>↑</button><button type="button" data-go="1" aria-label={t.nav.next}>↓</button></div>
         <p className="count" aria-hidden="true"><b>01</b> / {t.labels.length}</p>
+        <PanneauInstaller lang={lang} />
         <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
       </body>
     </html>
@@ -324,7 +352,7 @@ function Home({ lang }) {
 }
 
 const Foot = ({ lang }) => (
-  <aside className="cta-end"><Akermus height={110} /><div><h2>{T[lang].blog.ctaT}</h2><p>{T[lang].blog.ctaP}</p><Cta>{T[lang].hero.cta}</Cta></div></aside>
+  <aside className="cta-end"><Akermus height={110} /><div><h2>{T[lang].blog.ctaT}</h2><p>{T[lang].blog.ctaP}</p><div className="acts"><Cta>{T[lang].hero.cta}</Cta><Installer lang={lang} /></div></div></aside>
 )
 const jour = (lang, date) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -340,6 +368,7 @@ function BlogIndex({ lang }) {
         <main><h1>{b.h1}</h1><p className="lead">{b.desc}</p>
           <ul className="list">{ARTICLES.map((a) => <li key={a.fr.slug}><a href={articlePath(lang, a)}><h2>{a[lang].title}</h2><p>{a[lang].desc}</p><small>{a[lang].min} {b.words}</small></a></li>)}</ul>
           <Foot lang={lang} /></main>
+        <PanneauInstaller lang={lang} />
         <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
       </body>
     </html>
@@ -349,6 +378,9 @@ function BlogIndex({ lang }) {
 function Article({ lang, a }) {
   const b = T[lang].blog
   const x = a[lang]
+  // The three that follow in the list, so that every article is linked from several others.
+  const k = ARTICLES.indexOf(a)
+  const suite = [1, 2, 3].map((n) => ARTICLES[(k + n) % ARTICLES.length])
   const path = articlePath(lang, a)
   const alt = articlePath(other(lang), a)
   const org = { '@type': 'Organization', name: 'Tama Speak', url: SITE, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } }
@@ -368,8 +400,9 @@ function Article({ lang, a }) {
           <article><h1>{x.title}</h1><p className="meta"><time dateTime={a.date}>{jour(lang, a.date)}</time> · {x.min} {b.words}</p><x.Body /></article>
           <Foot lang={lang} />
           <h2>{b.more}</h2>
-          <ul className="list">{ARTICLES.filter((o) => o !== a).map((o) => <li key={o.fr.slug}><a href={articlePath(lang, o)}><h3>{o[lang].title}</h3><p>{o[lang].desc}</p></a></li>)}</ul>
+          <ul className="list">{suite.map((o) => <li key={o.fr.slug}><a href={articlePath(lang, o)}><h3>{o[lang].title}</h3><p>{o[lang].desc}</p></a></li>)}</ul>
         </main>
+        <PanneauInstaller lang={lang} />
         <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
       </body>
     </html>

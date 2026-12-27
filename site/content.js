@@ -17,6 +17,21 @@ export const T = {
     description:
       'Apprends le kabyle, le tachelhit, le tarifit et le tamazight en leçons courtes, avec le tifinagh, des histoires et des jeux en famille. Première leçon gratuite, sans compte.',
     nav: { blog: 'Blog', cta: 'Commencer', resume: 'Reprendre', slides: 'Aller à la partie', next: 'Partie suivante', prev: 'Partie précédente', skip: 'Aller au contenu' },
+    install: {
+      btn: 'Télécharger l’app',
+      note: 'Installation directe, sans App Store ni Google Play.',
+      title: 'Installe Tama Speak',
+      close: 'Fermer',
+      ios: ['Touche Partager, en bas de l’écran ou dans le menu •••.', 'Choisis « Sur l’écran d’accueil ».', 'Touche Ajouter, puis ouvre l’app depuis son icône.'],
+      iosNote: 'Installe avant de commencer : ta progression sera dans l’app dès la première leçon.',
+      android: ['Ouvre le menu de ton navigateur : ⋮ en haut, ou ≡ en bas.', 'Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».', 'Confirme, puis ouvre l’app depuis son icône.'],
+      inside: ['Cette page est ouverte dans une autre application. Ouvre son menu : ••• ou ⋮.', 'Choisis « Ouvrir dans le navigateur ».', 'Touche de nouveau « Télécharger l’app ».'],
+      desktop: 'Scanne ce code avec ton téléphone pour y installer l’app.',
+      desktopNote: 'Sur ordinateur, Chrome et Edge proposent aussi l’installation dans la barre d’adresse.',
+      open: 'Ouvrir sur cet ordinateur',
+      done: 'C’est installé ! Ouvre Tama Speak depuis son icône.',
+      qr: 'Code à scanner : tamaspeak.com',
+    },
     labels: ['Accueil', 'Transmettre', 'Les langues', 'Essayer', 'La méthode', 'Le tifinagh', 'En famille', 'Nos sources', 'Tarifs', 'Questions', 'Commencer'],
     hero: {
       tag: 'Kabyle · Tachelhit · Tarifit · Tamazight',
@@ -141,6 +156,21 @@ export const T = {
     description:
       'Learn Kabyle, Tashelhit, Tarifit and Central Atlas Tamazight in short lessons, with Tifinagh, stories and family games. First lesson free, no account needed. App in French.',
     nav: { blog: 'Blog', cta: 'Start', resume: 'Resume', slides: 'Go to section', next: 'Next section', prev: 'Previous section', skip: 'Skip to content' },
+    install: {
+      btn: 'Get the app',
+      note: 'Installs directly, no App Store or Google Play.',
+      title: 'Install Tama Speak',
+      close: 'Close',
+      ios: ['Tap Share, at the bottom of the screen or in the ••• menu.', 'Choose “Add to Home Screen”.', 'Tap Add, then open the app from its icon.'],
+      iosNote: 'Install before you start: your progress will be in the app from the first lesson.',
+      android: ['Open your browser menu: ⋮ at the top, or ≡ at the bottom.', 'Choose “Install app” or “Add to Home screen”.', 'Confirm, then open the app from its icon.'],
+      inside: ['This page is open inside another app. Open its menu: ••• or ⋮.', 'Choose “Open in browser”.', 'Tap “Get the app” again.'],
+      desktop: 'Scan this code with your phone to install the app there.',
+      desktopNote: 'On a computer, Chrome and Edge also offer to install it from the address bar.',
+      open: 'Open on this computer',
+      done: 'Installed! Open Tama Speak from its icon.',
+      qr: 'Code to scan: tamaspeak.com',
+    },
     labels: ['Home', 'Passing it on', 'Languages', 'Try it', 'Method', 'Tifinagh', 'Family', 'Our sources', 'Pricing', 'Questions', 'Start'],
     hero: {
       tag: 'Kabyle · Tashelhit · Tarifit · Tamazight',

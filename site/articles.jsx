@@ -6,6 +6,7 @@
  * there. Dates and history come from src/data/history.js and src/data/tifinagh.js.
  */
 import { LETTRES } from '../src/data/tifinagh.js'
+import { COURTS } from './articles-courts.jsx'
 
 const W = ({ children }) => <b className="mot">{children}</b>
 
@@ -157,4 +158,5 @@ export const ARTICLES = [
       </>),
     },
   },
+  ...COURTS,
 ]

@@ -13,6 +13,15 @@
     if (s && Object.values(s.byLang || {}).some((p) => p && p.xp > 0)) $$('[data-resume]').forEach((a) => (a.textContent = a.dataset.resume))
   } catch { /* storage blocked */ }
 
+  // A promo link (/?f=CODE) keeps its label up to the app, which is the one that counts it.
+  const film = new URLSearchParams(location.search).get('f')
+  if (film)
+    $$('a[href^="/"]').forEach((a) => {
+      const u = new URL(a.href)
+      u.searchParams.set('f', film)
+      a.href = u.pathname + u.search + u.hash
+    })
+
   const slides = $$('.slide')
   if (!slides.length) return
 
@@ -124,7 +133,7 @@
   }
   function end() {
     const a = el('a', 'btn', t.cta)
-    a.href = '/app'
+    a.href = film ? `/app?f=${encodeURIComponent(film)}` : '/app'
     const again = el('button', 'again', t.again)
     again.onclick = () => question(0, true)
     box.replaceChildren(el('p', 'yaz', 'ⵣ'), el('h3', '', t.done), el('p', '', t.doneLead), a, again)

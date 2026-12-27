@@ -164,6 +164,7 @@ service worker.
 | --- | --- |
 | `/`, `/en` | le site, en 11 écrans qui défilent (français, anglais) |
 | `/blog`, `/en/blog` | le blog |
+| `/#installer` | le panneau « Télécharger l'app » ouvert (adresse du QR code) |
 | `/app` | l'app |
 
 Tout vit dans `site/` : les textes dans `content.js`, les articles dans `articles.jsx`, la page dans
@@ -172,7 +173,7 @@ les moteurs de recherche les lisent sans script. Les prix et le nombre de leçon
 données de l'app : ils ne se recopient pas.
 
 - **Publier un article** : ajouter un objet en haut de `site/articles.jsx`, en français et en
-  anglais. Le plan du site (`sitemap.xml`) suit tout seul.
+  anglais (ou de `site/articles-courts.jsx`, à la notation plus simple). Le plan du site (`sitemap.xml`) suit tout seul.
 - **Vérifier** : `npm run build && npm run check:site` (titres, liens, traductions, données
   structurées).
 - **Anciennes adresses** : `/` renvoie vers `/app` les apps déjà installées, les liens d'invitation
