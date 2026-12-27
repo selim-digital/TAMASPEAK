@@ -9,7 +9,7 @@
 const mots = (s) => s.split(/\*(.+?)\*/).map((x, i) => (i % 2 ? <b key={i} className="mot">{x}</b> : x))
 const cells = (l) => l.slice(1).split('|').map((x) => x.trim())
 
-function Texte({ lignes }) {
+export function Texte({ lignes }) {
   const out = []
   for (let i = 0; i < lignes.length; i++) {
     const suite = (c) => {

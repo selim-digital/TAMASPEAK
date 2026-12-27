@@ -265,10 +265,7 @@ html:not(.js) .cherche{display:none}
 .help{margin-top:24px;font-weight:700;max-width:46ch}
 
 /* 9 prices */
-.zones{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.1);border-radius:26px;padding:4px;margin-top:20px}
-.zones button{border:0;background:none;border-radius:99px;padding:10px 18px;font-weight:700;font-size:15px}
-.zones [aria-pressed=true]{background:#fff;color:var(--night)}
-html:not(.js) .zones{display:none}
+.closed{margin-top:20px;background:var(--gold);color:var(--night);font-weight:700;border-radius:18px;padding:14px 20px;max-width:760px}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
 .plans article{background:rgba(255,255,255,.07);border-radius:24px;padding:20px 22px 24px;display:flex;flex-direction:column}
 .plans .solo{background:var(--cream);color:var(--ink)}
@@ -303,6 +300,12 @@ details p{padding:0 20px 18px 0;color:var(--soft)}
 .last a:hover{background:rgba(255,255,255,.1)}
 footer{font-size:14px;color:rgba(255,255,255,.78)}
 @media(max-width:900px){.last{grid-template-columns:1fr}}
+
+/* legal links */
+.legaux{display:block;margin-top:10px}.legaux a{margin-right:16px}
+.bas{color:var(--soft);margin-top:40px;font-size:15px}
+.brouillon{background:#FFE9A8;border-radius:14px;padding:12px 16px;font-weight:700}
+.read article th[scope=row]{width:42%;font-weight:700;vertical-align:top}
 
 /* blog */
 .read{background:var(--cream)}

@@ -192,15 +192,23 @@
     val.replaceChildren(c, ` ${val.dataset.read} `, el('strong', '', b.dataset.lat))
   }))
 
-  /* ---- price zones ---- */
+  /* ---- prices: the visitor's region, and whether the shop is open ---- */
   const price = $('.price')
-  const zone = (z) => {
-    price.dataset.show = z
-    $$('[data-zone]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zone === z))
-  }
-  $$('[data-zone]').forEach((b) => b.addEventListener('click', () => zone(b.dataset.zone)))
-  // First guess from the device's time zone; the real price is always decided by the server.
+  // First guess from the device's time zone, so that a price shows at once…
   let tz = ''
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch { /* keep the default */ }
-  zone(/^Africa\/(?!Ceuta)/.test(tz) ? 'sud' : 'nord')
+  price.dataset.show = /^Africa\/(?!Ceuta)/.test(tz) ? 'sud' : 'nord'
+  // …then the server's answer, the one that decides at checkout.
+  fetch('/api/billing?r=etat')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((e) => {
+      if (!e) return
+      if (e.zone) price.dataset.show = e.zone
+      if (e.paiementOuvert !== false) return
+      // Shop closed: nothing is for sale, everything is open (src/lib/abonnement.js). Say so.
+      $('.closed').hidden = false
+      $('.fine').hidden = true
+      $$('[data-closed]').forEach((a) => { a.textContent = a.dataset.closed; a.href = a.href.replace(/\?abonnement=offre/, '') })
+    })
+    .catch(() => {})
 })()

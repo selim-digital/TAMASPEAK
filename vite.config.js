@@ -50,7 +50,7 @@ const pwa = VitePWA({
     // Le tableau de bord admin ne voyage PAS dans la poche des élèves : ni
     // pré-caché (il pèserait pour rien chez tout le monde), ni servi depuis
     // le cache (on veut les chiffres du jour, jamais ceux d'avant-hier).
-    globIgnores: ['**/admin.html', 'index.html', 'en/**', 'blog/**', 'site/**'],
+    globIgnores: ['**/admin.html', 'index.html', 'en/**', 'blog/**', 'site/**', 'mentions-legales/**', 'confidentialite/**', 'conditions/**'],
     // `/` is now the public website. The app shell only answers under /app.
     navigateFallback: '/app.html',
     navigateFallbackAllowlist: [/^\/app\/?(\?.*)?$/],

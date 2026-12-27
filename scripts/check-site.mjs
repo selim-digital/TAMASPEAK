@@ -26,7 +26,9 @@ for (const [p, h] of Object.entries(read)) {
   if (/__(CSS|JS|JS_HEAD|JS_ROUTE)__/.test(h)) bad('placeholder left in the page')
   const [, lang] = h.match(/<html lang="(\w+)"/)
   const alt = [...h.matchAll(/hrefLang="(\w+)" href="(.*?)"/gi)].find((m) => m[1] !== lang && m[2].startsWith(SITE))?.[2].slice(SITE.length)
-  if (!read[alt]?.includes(`href="${SITE}${p}"`)) bad(`translation ${alt} does not point back`)
+  // The legal pages exist in French only.
+  const seule = ['/mentions-legales', '/confidentialite', '/conditions'].includes(p)
+  if (!seule && !read[alt]?.includes(`href="${SITE}${p}"`)) bad(`translation ${alt} does not point back`)
   try {
     JSON.parse(one(/<script type="application\/ld\+json">(.*?)<\/script>/))
   } catch {

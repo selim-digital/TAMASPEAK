@@ -52,7 +52,7 @@ async function rendre() {
   }
   const lien = (p, l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${p}"/>`
   const urls = all.map(
-    (p) => `<url><loc>${SITE}${p.path}</loc>${p.date ? `<lastmod>${p.date}</lastmod>` : ''}${lien(p.path, p.lang)}${lien(p.alt, p.lang === 'fr' ? 'en' : 'fr')}</url>`,
+    (p) => `<url><loc>${SITE}${p.path}</loc>${p.date ? `<lastmod>${p.date}</lastmod>` : ''}${p.alt ? lien(p.path, p.lang) + lien(p.alt, p.lang === 'fr' ? 'en' : 'fr') : ''}</url>`,
   )
   files.set(
     'sitemap.xml',
@@ -80,7 +80,7 @@ export function siteVitrine() {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const p = req.url.split('?')[0].replace(/^\/|\/$/g, '')
-        if (p && !/^(en|blog|site|sitemap\.xml|robots\.txt)(\/|$)/.test(p)) return next()
+        if (p && !/^(en|blog|site|mentions-legales|confidentialite|conditions|sitemap\.xml|robots\.txt)(\/|$)/.test(p)) return next()
         try {
           const files = await rendre()
           const f = [p, p ? `${p}/index.html` : 'index.html'].find((k) => files.has(k))

@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { T, SITE } from './content.js'
 import { ARTICLES } from './articles.jsx'
 import { TAGS, tagsDe } from './tags.js'
+import { LEGAL, complet, visible } from './legal.jsx'
 import { LANGUES_STABLES } from '../src/data/languages.js'
 import { getCourse } from '../src/data/courses.js'
 import { TARIFS, ESSAI_JOURS, FAMILLE_TAILLE } from '../src/data/tarifs.js'
@@ -44,7 +45,8 @@ function Title({ as: H = 'h2', parts }) {
   )
 }
 
-const Cta = ({ children, className = '', href = APP }) => <a className={`btn ${className}`} href={href}>{children}</a>
+/** `closed`: the label this button takes when the shop is closed (script.js). */
+const Cta = ({ children, className = '', href = APP, closed }) => <a className={`btn ${className}`} href={href} data-closed={closed}>{children}</a>
 
 /** The install button stays hidden until the script is there to answer it. */
 const Installer = ({ lang, className = '' }) => (
@@ -81,8 +83,8 @@ function Head({ lang, path, alt, title, desc, ld, type = 'website', home }) {
       <meta name="description" content={desc} />
       <link rel="canonical" href={url} />
       <link rel="alternate" hrefLang={lang} href={url} />
-      <link rel="alternate" hrefLang={other(lang)} href={SITE + alt} />
-      <link rel="alternate" hrefLang="x-default" href={SITE + (lang === 'fr' ? path : alt)} />
+      {alt && <link rel="alternate" hrefLang={other(lang)} href={SITE + alt} />}
+      <link rel="alternate" hrefLang="x-default" href={SITE + (lang === 'fr' || !alt ? path : alt)} />
       <meta name="robots" content="index, follow, max-image-preview:large" />
       <meta name="theme-color" content="#062F2B" />
       <link rel="icon" href="/icons/icon-192.png" />
@@ -347,9 +349,7 @@ function Home({ lang }) {
           <Slide id="s11" tone="night" cls="price">
             <p className="eyebrow r">{t.price.eyebrow}</p>
             <Title parts={t.price.h2} />
-            <div className="zones r" style={d(2)} role="group" aria-label={t.price.zoneLabel}>
-              {['nord', 'sud'].map((z) => <button key={z} type="button" data-zone={z} aria-pressed={z === 'nord'}>{t.price.zones[z]}</button>)}
-            </div>
+            <p className="closed" hidden>{t.price.closed}</p>
             <div className="plans">
               {['free', 'solo', 'famille'].map((p, i) => {
                 const o = t.price[p]
@@ -362,7 +362,7 @@ function Home({ lang }) {
                     ))}
                     <ul>{o.items.map((x) => <li key={x}>{x}</li>)}</ul>
                     {/* The paid plans open the app on its subscription screen. */}
-                    <Cta className={p === 'solo' ? '' : 'ghost'} href={p === 'free' ? APP : `${APP}?abonnement=offre`}>{p === 'free' ? t.price.cta : t.price.try(ESSAI_JOURS)}</Cta>
+                    <Cta className={p === 'solo' ? '' : 'ghost'} href={p === 'free' ? APP : `${APP}?abonnement=offre`} closed={p === 'free' ? undefined : t.price.cta}>{p === 'free' ? t.price.cta : t.price.try(ESSAI_JOURS)}</Cta>
                   </article>
                 )
               })}
@@ -383,7 +383,7 @@ function Home({ lang }) {
             <p className="lead r" style={d(2)}>{t.end.lead}</p>
             <div className="acts r" style={d(3)}><Cta className="big">{t.end.cta}</Cta><Installer lang={lang} className="big" /><a className="link" href={blogPath(lang)}>{t.end.blog}</a></div>
             <ul className="last r" style={d(4)}>{ARTICLES.slice(0, 3).map((a) => <li key={a.fr.slug}><a href={articlePath(lang, a)}>{a[lang].title}</a></li>)}</ul>
-            <footer>Tama Speak · {t.end.foot} · <a href={alt} hrefLang={other(lang)}>{lang === 'fr' ? 'English' : 'Français'}</a></footer>
+            <footer>Tama Speak · {t.end.foot} · <a href={alt} hrefLang={other(lang)}>{lang === 'fr' ? 'English' : 'Français'}</a><LiensLegaux lang={lang} /></footer>
           </Slide>
         </main>
         <div className="ctrl"><button type="button" data-go="-1" aria-label={t.nav.prev}>↑</button><button type="button" data-go="1" aria-label={t.nav.next}>↓</button></div>
@@ -394,6 +394,15 @@ function Home({ lang }) {
     </html>
   )
 }
+
+/** In French only: the English pages say so. Absent as long as legal.jsx keeps them back. */
+const LiensLegaux = ({ lang }) =>
+  visible && (
+    <span className="legaux">
+      {LEGAL.map((p) => <a key={p.slug} href={`/${p.slug}`} hrefLang="fr">{p.title}</a>)}
+      {lang === 'en' && ' (in French)'}
+    </span>
+  )
 
 const Foot = ({ lang }) => (
   <aside className="cta-end"><Akermus height={110} /><div><h2>{T[lang].blog.ctaT}</h2><p>{T[lang].blog.ctaP}</p><div className="acts"><Cta>{T[lang].hero.cta}</Cta><Installer lang={lang} /></div></div></aside>
@@ -428,7 +437,7 @@ function BlogIndex({ lang }) {
             </a></li>
           ))}</ul>
           <div className="vide" hidden><p>{b.none}</p><button type="button" className="btn" data-clear>{b.clear}</button></div>
-          <Foot lang={lang} /></main>
+          <Foot lang={lang} /><footer className="bas"><LiensLegaux lang={lang} /></footer></main>
         <PanneauInstaller lang={lang} />
         <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
       </body>
@@ -468,8 +477,27 @@ function Article({ lang, a }) {
           <Foot lang={lang} />
           <h2>{b.more}</h2>
           <ul className="list">{suite.map((o) => <li key={o.fr.slug}><a href={articlePath(lang, o)}><h3>{o[lang].title}</h3><p>{o[lang].desc}</p></a></li>)}</ul>
+          <footer className="bas"><LiensLegaux lang={lang} /></footer>
         </main>
         <PanneauInstaller lang={lang} />
+        <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
+      </body>
+    </html>
+  )
+}
+
+function Legale({ p }) {
+  const path = `/${p.slug}`
+  const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, url: SITE + path, inLanguage: 'fr' }
+  return (
+    <html lang="fr">
+      <Head lang="fr" path={path} title={`${p.title} | Tama Speak`} desc={p.desc} ld={ld} />
+      <body className="read"><Top lang="fr" alt="/en" />
+        <main>
+          {!complet && <p className="brouillon">Brouillon, visible sur l’aperçu seulement : l’identité de l’éditeur manque, et le texte doit être relu par un juriste.</p>}
+          <article><h1>{p.title}</h1><p.Body /></article>
+          <footer className="bas"><LiensLegaux lang="fr" /></footer>
+        </main>
         <script dangerouslySetInnerHTML={{ __html: '__JS__' }} />
       </body>
     </html>
@@ -485,6 +513,7 @@ export function pages() {
     out.push({ path: blogPath(lang), alt: blogPath(o), lang, el: <BlogIndex lang={lang} /> })
     for (const a of ARTICLES) out.push({ path: articlePath(lang, a), alt: articlePath(o, a), lang, date: a.date, el: <Article lang={lang} a={a} /> })
   }
+  if (visible) for (const p of LEGAL) out.push({ path: `/${p.slug}`, alt: null, lang: 'fr', el: <Legale p={p} /> })
   return out.map(({ el, ...p }) => ({ ...p, html: `<!doctype html>${renderToStaticMarkup(el)}` }))
 }
 /** The text the blog search looks through, one entry per article (loaded only when searching). */

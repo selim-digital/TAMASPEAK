@@ -178,6 +178,10 @@ données de l'app : ils ne se recopient pas.
   du blog suivent tout seuls.
 - **Vérifier** : `npm run build && npm run check:site` (titres, liens, traductions, données
   structurées).
+- **Pages légales** : `site/legal.jsx`. Tant que l'identité de l'éditeur y est incomplète, elles
+  n'existent que sur les aperçus Vercel, jamais en production.
+- **Prix affiché** : celui de la région du visiteur, donné par `api/billing.js`. Sans clé Stripe, le
+  site annonce que tout est ouvert et gratuit.
 - **Anciennes adresses** : `/` renvoie vers `/app` les apps déjà installées, les liens d'invitation
   et de défi, les retours de paiement et les élèves qui ont commencé (`site/route.js`). Pour voir le
   site quand on est soi-même élève : `/?site`.
