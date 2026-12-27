@@ -12,10 +12,12 @@ function Stat({ className = '', icon, children }) {
   )
 }
 
+/* The figures are small text: streak and gems use the text-safe red and ochre (5:1 or more on
+   the page), not the brand coral and gold, which stay in the jewels beside them. */
 export function TopBar({ streak = 0, xp = 0, gems = 0 }) {
   return (
     <div className="flex items-center justify-between px-[18px] pt-1 pb-2.5">
-      <Stat className="text-coral-dark" icon={<FlameIcon size={24} />}>
+      <Stat className="text-danger-text" icon={<FlameIcon size={24} />}>
         <span className="sr-only">Série : </span>
         {streak}
         <span className="sr-only"> jours</span>
@@ -24,7 +26,7 @@ export function TopBar({ streak = 0, xp = 0, gems = 0 }) {
         <span className="sr-only">Points d'expérience : </span>
         <span key={xp} className="animate-pop inline-block">{xp}</span>
       </Stat>
-      <Stat className="text-gold-deep" icon={<GemIcon size={24} />}>
+      <Stat className="text-gold-text" icon={<GemIcon size={24} />}>
         <span className="sr-only">Gemmes : </span>
         {gems}
       </Stat>

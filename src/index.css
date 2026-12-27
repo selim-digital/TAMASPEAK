@@ -45,6 +45,8 @@
   --color-enamel-yellow: #F0B429;
   --color-yellow-vif: #FFC93C;
   --color-gold-deep: #C08A10;
+  /* Ochre for small text on light backgrounds: 5:1 on cream, where gold-deep only gives 2.9:1. */
+  --color-gold-text: #8F6500;
 
   --color-sand: #F6EEE0;
   --color-sand-2: #EFE3CF;

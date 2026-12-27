@@ -41,7 +41,8 @@ export function GemIcon({ size = 22 }) {
   return (
     <Bezel size={size}>
       <path d="M19.5 16h17L42 24.5 28 42 14 24.5z" fill="url(#jw-yellow)" />
-      <path d="M14 24.5h28M19.5 16L28 24.5 36.5 16M28 24.5V42" stroke="rgba(255,255,255,.55)" strokeWidth="1.5" />
+      {/* Facet lines only: without fill="none", SVG fills the open path in black. */}
+      <path d="M14 24.5h28M19.5 16L28 24.5 36.5 16M28 24.5V42" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="1.5" />
     </Bezel>
   )
 }

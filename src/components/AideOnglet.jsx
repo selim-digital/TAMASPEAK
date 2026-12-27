@@ -55,7 +55,7 @@ export function AideOnglet({ aide, onFermer }) {
             sfx.click()
             onFermer()
           }}
-          className="mt-2.5 min-h-11 w-full rounded-xl bg-action text-small font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-action-dark)]"
+          className="mt-2.5 min-h-11 w-full rounded-xl bg-action text-button font-extrabold text-white shadow-[0_3px_0_var(--color-action-dark)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-action-dark)]"
         >
           Compris
         </button>
